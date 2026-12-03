@@ -66,6 +66,7 @@ const groups: Array<{ label: string; items: NavItem[] }> = [
       { name: 'Dream careers', href: '/admin/dream-careers', icon: Star },
       { name: 'Assessment definitions', href: '/admin/assessment-definitions', icon: FileText },
       { name: 'Future directions', href: '/admin/future-directions', icon: Route },
+      { name: 'Direction amendments', href: '/admin/direction-amendments', icon: ShieldCheck },
       { name: 'Phase 1 review', href: '/admin/dream-career-phase1-review', icon: ShieldCheck },
       { name: 'Career sources', href: '/admin/career-sources', icon: BadgeCheck },
     ],

@@ -1,0 +1,1145 @@
+{
+  "scopeId": "direction-secondary-e9de9d7-v1",
+  "reviewRef": "e9de9d7e798d759e07de59266ce51b790119dd9c",
+  "reviewSha256": "54e1b514bd754d80b50a4c234ae134a8123aaf98bdcf9f949fdbeae29261b445",
+  "edgeSetSha256": "9186da61ea3784be6a52719c4df67f40e715fbea0e31a465e43ffd4485eee4a4",
+  "edges": [
+    {
+      "directionId": "arts-design-and-creative-media",
+      "careerId": "art-museum-curator"
+    },
+    {
+      "directionId": "arts-design-and-creative-media",
+      "careerId": "art-therapist"
+    },
+    {
+      "directionId": "arts-design-and-creative-media",
+      "careerId": "chef"
+    },
+    {
+      "directionId": "arts-design-and-creative-media",
+      "careerId": "radio-jockey"
+    },
+    {
+      "directionId": "business-finance-and-entrepreneurship",
+      "careerId": "event-manager"
+    },
+    {
+      "directionId": "business-finance-and-entrepreneurship",
+      "careerId": "sustainability-consultant"
+    },
+    {
+      "directionId": "communication-culture-and-society",
+      "careerId": "global-communication-specialist"
+    },
+    {
+      "directionId": "communication-culture-and-society",
+      "careerId": "policy-analyst"
+    },
+    {
+      "directionId": "communication-culture-and-society",
+      "careerId": "psychologist"
+    },
+    {
+      "directionId": "communication-culture-and-society",
+      "careerId": "ui-ux-researcher"
+    },
+    {
+      "directionId": "digital-and-computing",
+      "careerId": "product-manager"
+    },
+    {
+      "directionId": "education-and-human-development",
+      "careerId": "yoga-instructor"
+    },
+    {
+      "directionId": "engineering-and-built-world",
+      "careerId": "astronaut"
+    },
+    {
+      "directionId": "engineering-and-built-world",
+      "careerId": "project-manager-engineer"
+    },
+    {
+      "directionId": "environment-agriculture-and-sustainability",
+      "careerId": "disaster-management-specialist"
+    },
+    {
+      "directionId": "environment-agriculture-and-sustainability",
+      "careerId": "urban-planner"
+    },
+    {
+      "directionId": "government-law-and-public-safety",
+      "careerId": "air-traffic-controller"
+    },
+    {
+      "directionId": "health-and-wellbeing",
+      "careerId": "yoga-instructor"
+    }
+  ],
+  "directionIds": [
+    "arts-design-and-creative-media",
+    "business-finance-and-entrepreneurship",
+    "communication-culture-and-society",
+    "digital-and-computing",
+    "education-and-human-development",
+    "engineering-and-built-world",
+    "environment-agriculture-and-sustainability",
+    "government-law-and-public-safety",
+    "health-and-wellbeing",
+    "science-and-discovery",
+    "travel-hospitality-sports-and-experiences"
+  ],
+  "roster": [
+    {
+      "id": "actuary",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "adult-education-specialist",
+      "kind": "specialization",
+      "parentId": "educator",
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "adventure-tourism-guide",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "aerospace-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "agricultural-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "ai-governance-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "ai-research-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "air-force-pilot",
+      "kind": "specialization",
+      "parentId": "pilot",
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "air-traffic-controller",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "animator",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "anthropologist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "architect",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "armed-forces-officer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "army-officer",
+      "kind": "specialization",
+      "parentId": "armed-forces-officer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "art-museum-curator",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "art-therapist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "artist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "astronaut",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "astronomer",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "ayurveda-practitioner",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "ayurveda-researcher",
+      "kind": "specialization",
+      "parentId": "medical-research-scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "bioinformatics-specialist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "biomedical-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "biostatistician",
+      "kind": "specialization",
+      "parentId": "statistics",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "brand-strategist",
+      "kind": "specialization",
+      "parentId": "marketing-professional",
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "business-analyst",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "cardiologist",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "chartered-accountant",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "chef",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "chemical-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "civil-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "civil-services",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "climate-policy-analyst",
+      "kind": "specialization",
+      "parentId": "policy-analyst",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "climate-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "clinical-psychologist",
+      "kind": "specialization",
+      "parentId": "psychologist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "commercial-pilot",
+      "kind": "specialization",
+      "parentId": "pilot",
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "copywriter",
+      "kind": "specialization",
+      "parentId": "writer",
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "craft-artist",
+      "kind": "specialization",
+      "parentId": "artist",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "crime-investigation-officer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "customs-and-excise-officer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "cybersecurity-analyst",
+      "kind": "specialization",
+      "parentId": "cybersecurity-professional",
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "cybersecurity-professional",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "data-analyst",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "data-scientist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "dentist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "designer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "dietitian",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "digital-forensics-expert",
+      "kind": "specialization",
+      "parentId": "cybersecurity-professional",
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "digital-marketing-specialist",
+      "kind": "specialization",
+      "parentId": "marketing-professional",
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "disaster-management-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "doctor",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "economist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "educational-psychologist",
+      "kind": "specialization",
+      "parentId": "psychologist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "educator",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "electric-vehicle-systems-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "electrical-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "electronics-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "engineer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "environmental-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "environmental-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "epidemiologist",
+      "kind": "specialization",
+      "parentId": "public-health-specialist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "ethical-hacker",
+      "kind": "specialization",
+      "parentId": "cybersecurity-professional",
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "event-manager",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "export-import-manager",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "fashion-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "film-director",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "financial-analyst",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "firefighter",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "flight-attendant",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "food-technologist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "forensic-psychologist",
+      "kind": "specialization",
+      "parentId": "psychologist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "forensic-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "geneticist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "global-communication-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "global-supply-chain-analyst",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "graphic-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "heritage-conservationist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "hotel-manager",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "human-resources-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "hydrologist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "ias-officer",
+      "kind": "specialization",
+      "parentId": "civil-services",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "immersive-experience-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "indian-foreign-service-officer",
+      "kind": "specialization",
+      "parentId": "civil-services",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "indian-forest-service-officer",
+      "kind": "specialization",
+      "parentId": "civil-services",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "indian-railway-traffic-officer",
+      "kind": "specialization",
+      "parentId": "civil-services",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "industrial-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "industrial-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "instructional-designer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "intelligence-officer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "interior-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "international-trade-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "interpreter",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "investment-banker",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "ips-officer",
+      "kind": "specialization",
+      "parentId": "civil-services",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "it-systems-engineering",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "jewelry-maker",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "journalist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "language-translator",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "lawyer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-corporate-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-criminal-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-cyber-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-environmental-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-family-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-human-rights-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-intellectual-property-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-international-trade-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "lawyer-tax-law",
+      "kind": "specialization",
+      "parentId": "lawyer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "marine-biologist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "marine-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "marketing-professional",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "mechanical-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "mechatronics-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "medical-oncologist",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "medical-research-scientist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "mining-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "music-producer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "naval-architect",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "navy-officer",
+      "kind": "specialization",
+      "parentId": "armed-forces-officer",
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "neurologist",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "neuropsychologist",
+      "kind": "specialization",
+      "parentId": "psychologist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "neurosurgeon",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "nurse",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "nutritionist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "occupational-therapist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "ocean-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "oceanographer",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "oceanographic-surveyor",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "optometrist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "orthopedic-surgeon",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "pediatric-cardiologist",
+      "kind": "specialization",
+      "parentId": "cardiologist",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "pediatric-surgeon",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "pediatrician",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "pharmacist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "photography-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "physician",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "physicist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "physiotherapist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "pilot",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "playback-singer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "policy-analyst",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "product-manager",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "program-management",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "project-manager-engineer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "psychiatrist",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "psychologist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "public-health-specialist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "radio-jockey",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "renewable-energy-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "robotics-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "safety-engineer",
+      "kind": "specialization",
+      "parentId": "engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "school-teacher",
+      "kind": "specialization",
+      "parentId": "educator",
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "scientist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "social-worker",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "government-law-and-public-safety"
+    },
+    {
+      "id": "software-developer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "special-needs-educator",
+      "kind": "specialization",
+      "parentId": "educator",
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "speech-language-pathologist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "statistics",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "science-and-discovery"
+    },
+    {
+      "id": "structural-engineer",
+      "kind": "specialization",
+      "parentId": "civil-engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "surgeon",
+      "kind": "specialization",
+      "parentId": "doctor",
+      "primaryDirectionId": "health-and-wellbeing"
+    },
+    {
+      "id": "sustainability-consultant",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "environment-agriculture-and-sustainability"
+    },
+    {
+      "id": "tax-consultant",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "business-finance-and-entrepreneurship"
+    },
+    {
+      "id": "textile-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "traditional-artist",
+      "kind": "specialization",
+      "parentId": "artist",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "travel-consultant",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "ui-ux-researcher",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "digital-and-computing"
+    },
+    {
+      "id": "university-lecturer",
+      "kind": "specialization",
+      "parentId": "educator",
+      "primaryDirectionId": "education-and-human-development"
+    },
+    {
+      "id": "urban-planner",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "ux-designer",
+      "kind": "specialization",
+      "parentId": "designer",
+      "primaryDirectionId": "arts-design-and-creative-media"
+    },
+    {
+      "id": "veterinarian",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "environment-agriculture-and-sustainability"
+    },
+    {
+      "id": "water-resources-engineer",
+      "kind": "specialization",
+      "parentId": "civil-engineer",
+      "primaryDirectionId": "engineering-and-built-world"
+    },
+    {
+      "id": "wildlife-conservationist",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "environment-agriculture-and-sustainability"
+    },
+    {
+      "id": "writer",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "communication-culture-and-society"
+    },
+    {
+      "id": "yoga-instructor",
+      "kind": "dream_career",
+      "parentId": null,
+      "primaryDirectionId": "travel-hospitality-sports-and-experiences"
+    },
+    {
+      "id": "zoologist",
+      "kind": "specialization",
+      "parentId": "scientist",
+      "primaryDirectionId": "science-and-discovery"
+    }
+  ]
+}

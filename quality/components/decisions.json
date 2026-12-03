@@ -47,5 +47,19 @@
     "gap": "A dashboard invitation needs the same accessible action and responsive illustration composition in the saved-direction and empty states.",
     "consumer": "MyDirectionOverview and UserDashboard",
     "verification": "UserDashboard.test.tsx and Chrome dashboard walkthrough at desktop and compact widths."
+  },
+  "src/components/admin/DirectionAmendmentPage.tsx#DirectionAmendmentPage": {
+    "purpose": "Review the immutable 18-link scope and exact saved amendment before human approval and atomic apply.",
+    "closest": "Admin shell, Button, Badge, Card/CardHeader/CardTitle/CardContent",
+    "gap": "Frozen legacy Phase 1 queue cannot represent current registry or independent canonical version receipts. This is an Admin-only composition with read-only diffs.",
+    "consumer": "/admin/direction-amendments",
+    "verification": "DirectionAmendmentPage.test.tsx; adapter independent-readback tests; UX rendered evidence pending under no-browser restriction."
+  },
+  "src/app/admin/direction-amendments/page.tsx#Page": {
+    "purpose": "Mount the existing Admin amendment composition in the authenticated Admin shell.",
+    "closest": "DirectionAmendmentPage",
+    "gap": "Route wrapper only, no new primitive or learner flow.",
+    "consumer": "/admin/direction-amendments",
+    "verification": "DirectionAmendmentPage.test.tsx; no-browser rendered UX gate remains blocked."
   }
 }

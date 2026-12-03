@@ -26,6 +26,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/dream-careers': 'Dream careers',
   '/admin/assessment-definitions': 'Assessment definitions',
   '/admin/future-directions': 'Future directions',
+  '/admin/direction-amendments': 'Direction amendments',
   '/admin/dream-career-phase1-review': 'Dream Career Phase 1 review',
   '/admin/career-sources': 'Career sources',
   '/admin/users': 'Users',
