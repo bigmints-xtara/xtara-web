@@ -1,0 +1,131 @@
+{
+  "purpose": "Identical offline screen fixture for API/web/Flutter consumer tests; no publication or runtime source authority.",
+  "screen": {
+    "schemaVersion": 1,
+    "careerId": "software-developer",
+    "title": "Software Engineering",
+    "summary": "Focused offline progression fixture.",
+    "locale": "en",
+    "englishFallback": false,
+    "grade": "grade12",
+    "sections": [
+      {
+        "id": "study",
+        "title": "Your study path",
+        "blocks": [
+          {
+            "kind": "heading",
+            "text": "Study boundary"
+          },
+          {
+            "kind": "text",
+            "text": "Exact track prefix without an ID stays in Study."
+          },
+          {
+            "kind": "heading",
+            "text": "Empty track boundary"
+          },
+          {
+            "kind": "text",
+            "text": "A missing track ID is not a professional track."
+          },
+          {
+            "kind": "heading",
+            "text": "Study near match"
+          },
+          {
+            "kind": "text",
+            "text": "Similar words do not imply progression."
+          },
+          {
+            "kind": "heading",
+            "text": "Study notes near match"
+          },
+          {
+            "kind": "text",
+            "text": "Only the exact known notes ID moves."
+          },
+          {
+            "kind": "heading",
+            "text": "School preparation"
+          },
+          {
+            "kind": "text",
+            "text": "Ordinary study guidance remains in Study."
+          }
+        ]
+      },
+      {
+        "id": "colleges",
+        "title": "Courses and colleges",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "We haven’t verified any college programmes for this career yet."
+          }
+        ]
+      },
+      {
+        "id": "progression",
+        "title": "Career progression",
+        "blocks": [
+          {
+            "kind": "heading",
+            "text": "Technical expertise"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Junior Software Developer: Deliver small software components under supervision and learn to test and fix them.",
+              "Software Developer: Build and test components that meet user needs, help run the services you build and investigate problems.",
+              "Senior Software Developer: Plan related development work, connect components into a service and help colleagues understand and improve the system.",
+              "Lead Software Developer: Guide technical choices and working practices for a team or a small group of related project teams.",
+              "Principal Software Developer: Use broad or specialist technical expertise to guide multiple teams and assess new approaches."
+            ]
+          },
+          {
+            "kind": "heading",
+            "text": "How progression varies"
+          },
+          {
+            "kind": "text",
+            "text": "The UK Government Digital and Data Profession Capability Framework illustrates how responsibility may grow from supported delivery to technical leadership. It does not set Indian job grades, entry qualifications or promotion requirements."
+          },
+          {
+            "kind": "text",
+            "text": "Employers use different titles and may offer separate technical and people-management paths. Moving into management is a choice, and there is no fixed timetable for progression."
+          }
+        ]
+      },
+      {
+        "id": "sources",
+        "title": "Sources",
+        "blocks": [
+          {
+            "kind": "link",
+            "label": "UK Government Digital and Data Profession — software developer",
+            "url": "https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/"
+          }
+        ]
+      }
+    ],
+    "tabs": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "sectionIds": [
+          "progression",
+          "sources"
+        ]
+      },
+      {
+        "id": "study",
+        "title": "Study & colleges",
+        "sectionIds": [
+          "study",
+          "colleges"
+        ]
+      }
+    ]
+  }
+}
