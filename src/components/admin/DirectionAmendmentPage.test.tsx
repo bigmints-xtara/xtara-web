@@ -54,3 +54,27 @@ it('stages, approves, applies and displays a verified receipt through the saved 
  await screen.findByText('Verified record receipts: 1');expect(mocked.mutate.mock.calls[1][2]).toMatchObject({action:'apply',expectedVersion:2,checksum:hash});expect(mocked.mutate.mock.calls[1][2].idempotencyKey).toMatch(/^direction-/);
  expect(screen.queryByRole('button',{name:'Apply approved version'})).toBeNull();
 });
+it('returns to independently read saved approval after leaving during a pending command',async()=>{
+ let complete:(v:unknown)=>void=()=>{};
+ const approved={...saved,status:'approved',version:2,approvedBy:{provider:'firebase',uid:mocked.uid},approvedAt:'2026-12-04T00:00:00Z'};
+ mocked.mutate.mockReturnValueOnce(new Promise(resolve=>{complete=resolve;}));
+ const first=render(<Page/>);await screen.findByText('Independent readback verified.');
+ fireEvent.click(screen.getByRole('checkbox'));fireEvent.click(screen.getByRole('button',{name:'Approve saved version'}));
+ expect(mocked.mutate).toHaveBeenCalledTimes(1);first.unmount();
+ // A later navigation mounts a new page. The saved server state, not prior UI memory,
+ // determines the current version and available action.
+ mocked.read.mockResolvedValue(approved);const second=render(<Page/>);
+ await screen.findByRole('button',{name:'Apply approved version'});
+ expect(mocked.scope).toHaveBeenCalledTimes(2);expect(mocked.read).toHaveBeenCalledTimes(2);
+ expect(screen.getByRole('checkbox')).not.toBeChecked();expect(screen.getByRole('button',{name:'Apply approved version'})).toBeDisabled();
+ await act(async()=>complete(approved));
+ expect(mocked.mutate).toHaveBeenCalledTimes(1);expect(screen.queryByRole('button',{name:'Approve saved version'})).toBeNull();
+ second.unmount();
+});
+it('returning after navigation reads lost publish permission without replaying a mutation',async()=>{
+ const first=render(<Page/>);await screen.findByText('Independent readback verified.');first.unmount();
+ mocked.scope.mockResolvedValue({scope,scopeChecksum:hash,latestId:id,permissions:{stage:true,publish:false}});
+ render(<Page/>);await screen.findByText(/verified publishing Admin/);
+ expect(screen.getByRole('button',{name:'Approve saved version'})).toBeDisabled();expect(mocked.mutate).not.toHaveBeenCalled();
+ expect(mocked.scope).toHaveBeenCalledTimes(2);expect(mocked.read).toHaveBeenCalledTimes(2);
+});
