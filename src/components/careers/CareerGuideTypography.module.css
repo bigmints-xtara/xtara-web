@@ -29,6 +29,9 @@
   border-block-start-width: 0;
   padding-block-start: 0;
 }
+.reader [data-section]:has(+ [data-section='sources']) {
+  border-block-end-width: 0;
+}
 
 .sourceSummary {
   display: flex;
