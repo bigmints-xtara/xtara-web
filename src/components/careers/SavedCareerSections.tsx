@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/config';
 import type { SavedCareerScreen } from '@/lib/saved-career-screen';
 import { explorerCopy } from './explorer/copy';
 import { savedCareerCopy } from './saved-career-copy';
+import typography from './CareerGuideTypography.module.css';
 
 export type CareerSection = { id: string; semanticId?: string; title: string; content: ReactNode };
 const tabIds = ['overview', 'study', 'specializations'] as const;
@@ -55,7 +56,7 @@ export default function SavedCareerSections({ sections, tabs, locale, englishFal
   }, [fragment, selected]);
   if (!selected) return null;
 
-  return <Tabs.Root data-testid="saved-career-reader" className="site-frame pb-14" value={selected} onValueChange={id => {
+  return <Tabs.Root data-testid="saved-career-reader" className={`${typography.reader} site-frame pb-14`} value={selected} onValueChange={id => {
     window.history.pushState(window.history.state, '', '#career-' + id);
     window.dispatchEvent(new Event(tabChanged));
   }}>

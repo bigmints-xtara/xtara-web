@@ -12,6 +12,12 @@ it('keeps the exact API professional track in Overview through Study and return'
  expect(within(progression).getAllByRole('listitem').map(e=>e.textContent)).toEqual('items' in expected?expected.items:[]);
  for(const block of fixture.screen.sections.find(s=>s.id==='progression')!.blocks){if(block.kind==='text' && 'text' in block)expect(within(progression).getByText(block.text!)).toBeVisible();}
  expect(screen.getByRole('link',{name:'UK Government Digital and Data Profession — software developer'})).toHaveAttribute('href','https://understand-digital-data-roles-skills.service.gov.uk/role/software-developer/');
+const source=screen.getByRole('link',{name:'UK Government Digital and Data Profession — software developer'});
+expect(source).toHaveAttribute('target','_blank');
+expect(source).toHaveAttribute('rel','noopener noreferrer');
+expect(source).toHaveAttribute('data-variant','surface');
+expect(source.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2);
+expect(source).toHaveAccessibleName('UK Government Digital and Data Profession — software developer');
  fireEvent.keyDown(screen.getByRole('tab',{name:'Study & colleges'}),{key:'Enter'});
  expect(await screen.findByText('Ordinary study guidance remains in Study.')).toBeVisible();
  expect(document.querySelector('[data-section="progression"]')).toBeNull();

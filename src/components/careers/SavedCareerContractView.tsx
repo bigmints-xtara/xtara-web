@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, ExternalLink } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { ExplorerScene } from './explorer/ExplorerScene';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { savedCareerHref, studyOptionsHref } from '@/lib/study-options';
 import SavedOfferingLink from './SavedOfferingLink';
 import styles from './SpecializationChoices.module.css';
 import SavedCareerSections from './SavedCareerSections';
+import sourceStyles from './SavedCareerSourceLink.module.css';
 
 // Keep published web anchors stable across contract versions and native clients.
 const anchors: Record<string, string> = { work: 'about-career', study: 'how-to-get-there', colleges: 'courses-and-colleges', skills: 'what-you-can-do-now', progression: 'career-progression', pay: 'pay-outlook', sources: 'sources' } as const;
@@ -20,7 +21,13 @@ export default function SavedCareerContractView({ screen, retry }: { screen: Sav
       case 'heading': return <h3 key={key} id={block.phase && `study-${block.phase}`} aria-current={block.current ? 'step' : undefined}
         className={block.current ? 'border-s-2 border-primary ps-3 font-semibold text-primary' : 'font-semibold text-foreground'}>{block.text}</h3>;
       case 'list': return <ul key={key} className="list-disc space-y-2 ps-5">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
-      case 'link': return <a key={key} href={block.url} target="_blank" rel="noreferrer" className="block w-fit text-sm font-medium text-primary underline">{block.label}</a>;
+      case 'link': return <Button key={key} variant="surface" asChild className={sourceStyles.link}>
+        <a href={block.url} target="_blank" rel="noopener noreferrer">
+          <span className={sourceStyles.icon} aria-hidden="true"><ExternalLink size={21} /></span>
+          <span className={sourceStyles.label}>{block.label}</span>
+          <ChevronRight size={20} className={sourceStyles.chevron} aria-hidden="true" />
+        </a>
+      </Button>;
       case 'specializations': return <ul key={key} className={styles.choices}>
         {block.items.map(item => <li key={item.id} className="min-w-0">
           <Card className="h-full gap-0 rounded-none border-0 border-b bg-transparent py-0">

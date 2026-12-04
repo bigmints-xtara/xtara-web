@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type React
 import Link from 'next/link';
 import Skeleton from '@/components/ui/Skeleton';
 import headerStyles from './SavedCareerHeader.module.css';
+import typography from './CareerGuideTypography.module.css';
 import SavedCareerReader from './SavedCareerReader';
 import { GraduationCap, Lightbulb, Sparkles } from 'lucide-react';
 
@@ -654,7 +655,7 @@ export function DreamCareerStudentGuide({
 
   if (!chapters.length) {
     return (
-      <div data-testid="dream-career-student-guide" className="min-w-0 bg-background px-4 py-12 text-foreground dark:bg-background sm:px-6 sm:py-16">
+      <div data-testid="dream-career-student-guide" className={`${typography.reader} min-w-0 bg-background px-4 py-12 text-foreground dark:bg-background sm:px-6 sm:py-16`}>
         <p role="status" className="mx-auto max-w-3xl border-l-2 border-accent px-5 text-base leading-7 text-muted-foreground">
           {text.sparseGuide}
         </p>
@@ -663,7 +664,7 @@ export function DreamCareerStudentGuide({
   }
 
   return (
-    <div data-testid="dream-career-student-guide" className="min-w-0 scroll-smooth bg-background text-foreground motion-reduce:scroll-auto dark:bg-background">
+    <div data-testid="dream-career-student-guide" className={`${typography.reader} min-w-0 scroll-smooth bg-background text-foreground motion-reduce:scroll-auto dark:bg-background`}>
       {locale !== 'en' && guide.locale === 'en' ? (
         <p role="status" className="mx-auto max-w-7xl px-4 pt-6 text-sm text-muted-foreground sm:px-6 lg:px-8">
           {text.englishFallback}

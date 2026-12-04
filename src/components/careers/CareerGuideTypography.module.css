@@ -1,0 +1,25 @@
+/* Reuse the existing product Mona Sans assets used by the native guide. */
+@font-face {
+  font-family: CareerGuideMona;
+  src: url('/fonts/MonaSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: CareerGuideMona;
+  src: url('/fonts/MonaSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: CareerGuideMona;
+  src: url('/fonts/MonaSans-SemiBold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+.reader {
+  font-family: CareerGuideMona, var(--font-indic), sans-serif;
+}
