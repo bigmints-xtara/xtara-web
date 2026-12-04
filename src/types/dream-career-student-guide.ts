@@ -131,6 +131,7 @@ export interface DreamCareerStudentGuideV1 {
     activities: CareerActivity[];
     dayInLife: CareerDayMoment[];
     whyItMatters: string;
+    whyItMattersSourceIds?: string[];
     earnings: EarningsScenario[];
     notablePeople: NotablePerson[];
     relatedCareerIds: string[];
