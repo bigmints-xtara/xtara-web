@@ -12,6 +12,7 @@ export const XTARA_API_OPERATIONS = {
   "postAdminCareerCatalogRelationshipAmendments": { method: "POST", path: "/api/v1/admin/career-catalog/relationship-amendments", authenticated: true },
   "getAdminCareerCatalogRelationshipAmendmentsAmendmentId": { method: "GET", path: "/api/v1/admin/career-catalog/relationship-amendments/{amendmentId}", authenticated: true },
   "postAdminCareerCatalogRelationshipAmendmentsAmendmentId": { method: "POST", path: "/api/v1/admin/career-catalog/relationship-amendments/{amendmentId}", authenticated: true },
+  "getAdminCareerGuideLookups": { method: "GET", path: "/api/v1/admin/career-guide-lookups", authenticated: true },
   "getAdminCareerOverviewFactsCareerId": { method: "GET", path: "/api/v1/admin/career-overview-facts/{careerId}", authenticated: true },
   "postAdminCareerOverviewFactsCareerId": { method: "POST", path: "/api/v1/admin/career-overview-facts/{careerId}", authenticated: true },
   "getAdminCatalogColleges": { method: "GET", path: "/api/v1/admin/catalog/colleges", authenticated: true },
