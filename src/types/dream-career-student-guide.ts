@@ -74,6 +74,8 @@ export interface CareerSkillGuidance {
 
 export interface CareerToolGuidance {
   toolId: string;
+  /** Draft/canonical prose; display only the API's resolved label projection. */
+  label?: string;
   importance: 'core' | 'important' | 'useful';
   whyLearn: string;
   sourceIds: StudentGuideSourceIds;

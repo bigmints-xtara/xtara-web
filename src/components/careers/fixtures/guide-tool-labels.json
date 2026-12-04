@@ -1,0 +1,666 @@
+{
+  "purpose": "Identical API-generated offline consumer fixture. Synthetic source-review states grant no publication authority.",
+  "response": {
+    "career": {
+      "id": "tool-label-fixture",
+      "title": "Tool label fixture",
+      "summary": "Offline contract fixture.",
+      "primaryFutureDirectionId": "technology",
+      "futureDirectionIds": [
+        "technology"
+      ]
+    },
+    "guide": {
+      "schemaVersion": 1,
+      "careerId": "tool-label-fixture",
+      "locale": "en",
+      "aboutCareer": {
+        "whatYouDo": "Offline contract fixture.",
+        "activities": [],
+        "dayInLife": [],
+        "whyItMatters": "",
+        "earnings": [],
+        "notablePeople": [],
+        "relatedCareerIds": []
+      },
+      "howToGetThere": {
+        "subjects": [],
+        "educationRoutes": [],
+        "firstJobBridge": [],
+        "careerProgression": [],
+        "employerLinkIds": [],
+        "opportunityQuery": {
+          "careerId": "tool-label-fixture"
+        }
+      },
+      "whatYouCanDoNow": {
+        "skills": [],
+        "tools": [
+          {
+            "toolId": "tool-git",
+            "label": "Git",
+            "importance": "useful",
+            "whyLearn": "Compare revisions of a small project.",
+            "sourceIds": [
+              "source-reviewed"
+            ]
+          },
+          {
+            "toolId": "tool-unreviewed",
+            "label": "Unreviewed tool label",
+            "importance": "useful",
+            "whyLearn": "Unreviewed tool prose.",
+            "sourceIds": [
+              "source-pending"
+            ]
+          }
+        ],
+        "learningResourceIds": [],
+        "entranceExams": [],
+        "starterActivity": null
+      },
+      "additionalTopics": [],
+      "sources": [
+        {
+          "id": "source-reviewed",
+          "label": "Synthetic reviewed fixture source",
+          "organization": "Fixture",
+          "url": "https://example.com/reviewed-tool",
+          "reviewStatus": "reviewed",
+          "lastVerifiedAt": "2026-12-04T00:00:00Z",
+          "staleAfter": "2027-01-01T00:00:00Z"
+        },
+        {
+          "id": "source-pending",
+          "label": "Synthetic pending fixture source",
+          "organization": "Fixture",
+          "url": "https://example.com/pending-tool",
+          "reviewStatus": "pending"
+        }
+      ],
+      "provenance": {
+        "sourceVersion": "synthetic-tool-label-fixture",
+        "sourceIds": []
+      }
+    },
+    "resolved": {
+      "labels": {
+        "subjects": [],
+        "skills": [],
+        "occupationalTools": [
+          {
+            "id": "tool-git",
+            "label": "Git"
+          }
+        ]
+      },
+      "relatedCareers": [],
+      "courseOptions": {
+        "status": "available",
+        "items": []
+      },
+      "employers": [],
+      "opportunities": [],
+      "learningResources": []
+    },
+    "coverage": {
+      "items": [
+        {
+          "questionId": "whatYouDo",
+          "chapter": "aboutCareer",
+          "status": "partial",
+          "itemCount": 1,
+          "reason": "A complete answer needs both a work summary and representative activities.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.whatYouDo",
+              "$.aboutCareer.activities"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "dayInLife",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.dayInLife"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "whyItMatters",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.whyItMatters"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "earnings",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.earnings"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "notablePeople",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.notablePeople"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "relatedCareers",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.relatedCareerIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "subjects",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.subjects"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "educationRoutes",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.educationRoutes"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "coursesAndColleges",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.educationRoutes[*].courseConceptIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "firstJobBridge",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.firstJobBridge"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "careerProgression",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.careerProgression"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "employers",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.employerLinkIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "opportunities",
+          "chapter": "howToGetThere",
+          "status": "partial",
+          "itemCount": 0,
+          "reason": "The guide declares a query; active opportunity readback determines availability.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.opportunityQuery"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "learningResources",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.learningResourceIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "skills",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.skills"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "tools",
+          "chapter": "whatYouCanDoNow",
+          "status": "available",
+          "itemCount": 2,
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.tools"
+            ],
+            "sourceIds": [
+              "source-reviewed",
+              "source-pending"
+            ]
+          }
+        },
+        {
+          "questionId": "entranceExams",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.entranceExams"
+            ],
+            "sourceIds": []
+          }
+        },
+        {
+          "questionId": "starterActivity",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.starterActivity"
+            ],
+            "sourceIds": []
+          }
+        }
+      ],
+      "byQuestion": {
+        "whatYouDo": {
+          "questionId": "whatYouDo",
+          "chapter": "aboutCareer",
+          "status": "partial",
+          "itemCount": 1,
+          "reason": "A complete answer needs both a work summary and representative activities.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.whatYouDo",
+              "$.aboutCareer.activities"
+            ],
+            "sourceIds": []
+          }
+        },
+        "dayInLife": {
+          "questionId": "dayInLife",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.dayInLife"
+            ],
+            "sourceIds": []
+          }
+        },
+        "whyItMatters": {
+          "questionId": "whyItMatters",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.whyItMatters"
+            ],
+            "sourceIds": []
+          }
+        },
+        "earnings": {
+          "questionId": "earnings",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.earnings"
+            ],
+            "sourceIds": []
+          }
+        },
+        "notablePeople": {
+          "questionId": "notablePeople",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.notablePeople"
+            ],
+            "sourceIds": []
+          }
+        },
+        "relatedCareers": {
+          "questionId": "relatedCareers",
+          "chapter": "aboutCareer",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.aboutCareer.relatedCareerIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        "subjects": {
+          "questionId": "subjects",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.subjects"
+            ],
+            "sourceIds": []
+          }
+        },
+        "educationRoutes": {
+          "questionId": "educationRoutes",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.educationRoutes"
+            ],
+            "sourceIds": []
+          }
+        },
+        "coursesAndColleges": {
+          "questionId": "coursesAndColleges",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.educationRoutes[*].courseConceptIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        "firstJobBridge": {
+          "questionId": "firstJobBridge",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.firstJobBridge"
+            ],
+            "sourceIds": []
+          }
+        },
+        "careerProgression": {
+          "questionId": "careerProgression",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.careerProgression"
+            ],
+            "sourceIds": []
+          }
+        },
+        "employers": {
+          "questionId": "employers",
+          "chapter": "howToGetThere",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.employerLinkIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        "opportunities": {
+          "questionId": "opportunities",
+          "chapter": "howToGetThere",
+          "status": "partial",
+          "itemCount": 0,
+          "reason": "The guide declares a query; active opportunity readback determines availability.",
+          "evidence": {
+            "paths": [
+              "$.howToGetThere.opportunityQuery"
+            ],
+            "sourceIds": []
+          }
+        },
+        "learningResources": {
+          "questionId": "learningResources",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.learningResourceIds"
+            ],
+            "sourceIds": []
+          }
+        },
+        "skills": {
+          "questionId": "skills",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.skills"
+            ],
+            "sourceIds": []
+          }
+        },
+        "tools": {
+          "questionId": "tools",
+          "chapter": "whatYouCanDoNow",
+          "status": "available",
+          "itemCount": 2,
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.tools"
+            ],
+            "sourceIds": [
+              "source-reviewed",
+              "source-pending"
+            ]
+          }
+        },
+        "entranceExams": {
+          "questionId": "entranceExams",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.entranceExams"
+            ],
+            "sourceIds": []
+          }
+        },
+        "starterActivity": {
+          "questionId": "starterActivity",
+          "chapter": "whatYouCanDoNow",
+          "status": "missing",
+          "itemCount": 0,
+          "reason": "No reviewed answer is present in this guide.",
+          "evidence": {
+            "paths": [
+              "$.whatYouCanDoNow.starterActivity"
+            ],
+            "sourceIds": []
+          }
+        }
+      }
+    },
+    "relationshipErrors": []
+  },
+  "screen": {
+    "schemaVersion": 1,
+    "careerId": "tool-label-fixture",
+    "title": "Tool label fixture",
+    "summary": "Offline contract fixture.",
+    "locale": "en",
+    "englishFallback": false,
+    "grade": "grade10",
+    "sections": [
+      {
+        "id": "study",
+        "title": "Your study path",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "Reviewed school-stage guidance is not available for this career yet."
+          }
+        ]
+      },
+      {
+        "id": "colleges",
+        "title": "Courses and colleges",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "We haven’t verified any college programmes for this career yet."
+          }
+        ]
+      },
+      {
+        "id": "skills",
+        "title": "Skills and practice",
+        "blocks": [
+          {
+            "kind": "heading",
+            "text": "Git"
+          },
+          {
+            "kind": "text",
+            "text": "Compare revisions of a small project."
+          },
+          {
+            "kind": "text",
+            "text": "Useful"
+          }
+        ]
+      },
+      {
+        "id": "sources",
+        "title": "Sources",
+        "blocks": [
+          {
+            "kind": "link",
+            "label": "Synthetic reviewed fixture source",
+            "url": "https://example.com/reviewed-tool"
+          }
+        ]
+      }
+    ],
+    "tabs": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "sectionIds": [
+          "skills",
+          "sources"
+        ]
+      },
+      {
+        "id": "study",
+        "title": "Study & colleges",
+        "sectionIds": [
+          "study",
+          "colleges"
+        ]
+      }
+    ]
+  }
+}

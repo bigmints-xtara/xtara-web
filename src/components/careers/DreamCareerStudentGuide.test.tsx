@@ -7,6 +7,7 @@ import {
   DreamCareerStudentGuideLoading,
 } from './DreamCareerStudentGuide';
 import type { DreamCareerStudentGuideResponse } from '@/types/dream-career-student-guide';
+import toolLabelsFixture from './fixtures/guide-tool-labels.json';
 
 const questionIds = [
   'whatYouDo',
@@ -350,6 +351,15 @@ describe('DreamCareerStudentGuide', () => {
     expect(document.getElementById('guide-question-earnings')).toBe(earnings);
   });
 
+  it('renders the API-generated tool label and withholds unreviewed guide-body label proposals', () => {
+    render(<DreamCareerStudentGuide response={toolLabelsFixture.response as DreamCareerStudentGuideResponse} locale="en" />);
+    expect(screen.getByText('Git')).toBeInTheDocument();
+    expect(screen.getByText('Compare revisions of a small project.')).toBeInTheDocument();
+    expect(screen.queryByText('Unreviewed tool label')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unreviewed tool prose.')).not.toBeInTheDocument();
+    expect(screen.queryByText('tool-git')).not.toBeInTheDocument();
+  });
+
   it('renders API-owned human labels and omits guidance with no reviewed label projection', () => {
     const value = response();
     value.guide.howToGetThere.subjects.push({
@@ -367,6 +377,7 @@ describe('DreamCareerStudentGuide', () => {
     });
     value.guide.whatYouCanDoNow.tools.push({
       toolId: 'tool-unsupported',
+      label: 'Unreviewed client proposal',
       importance: 'useful',
       whyLearn: 'Unsupported tool guidance',
       sourceIds: ['source-one'],
@@ -388,6 +399,7 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.getByText('SQL')).toBeInTheDocument();
     expect(screen.queryByText('tool-sql')).not.toBeInTheDocument();
     expect(screen.queryByText('Unsupported tool guidance')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unreviewed client proposal')).not.toBeInTheDocument();
   });
 
   it('omits unavailable optional answers instead of rendering empty cards or guesses', () => {
