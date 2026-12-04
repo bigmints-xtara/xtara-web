@@ -7,7 +7,7 @@ import Skeleton from '@/components/ui/Skeleton';
 import headerStyles from './SavedCareerHeader.module.css';
 import typography from './CareerGuideTypography.module.css';
 import SavedCareerReader from './SavedCareerReader';
-import { GraduationCap, Lightbulb, Sparkles } from 'lucide-react';
+import { ChevronDown, GraduationCap, Lightbulb, Sparkles } from 'lucide-react';
 
 import type {
   CareerAdditionalTopic,
@@ -636,7 +636,7 @@ export function DreamCareerStudentGuide({
 
   const sourcesPanel = reviewedSources.length ? (
     <details className="border-t border-border pt-6 text-sm text-muted-foreground">
-      <summary className="cursor-pointer font-semibold text-foreground">{text.sources}</summary>
+      <summary className={`${typography.sourceSummary} cursor-pointer font-semibold text-foreground`}>{text.sources}<ChevronDown size={24} aria-hidden="true" /></summary>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {reviewedSources.map((source) => (
           <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="border-l-2 border-border py-1 pl-4 hover:border-primary">
@@ -962,7 +962,7 @@ function GuideEvidenceLinks({ ids, sources, label }: { ids: string[]; sources: G
   if (!linked.length) return null;
   return (
     <details className="mt-3 text-sm text-muted-foreground">
-      <summary className="cursor-pointer font-semibold">{label}</summary>
+      <summary className={`${typography.sourceSummary} cursor-pointer font-semibold`}>{label}<ChevronDown size={24} aria-hidden="true" /></summary>
       <ul className="mt-2 list-disc space-y-2 pl-5">
         {linked.map((source) => (
           <li key={source.id}>

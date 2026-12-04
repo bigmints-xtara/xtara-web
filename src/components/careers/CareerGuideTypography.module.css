@@ -23,3 +23,26 @@
 .reader {
   font-family: CareerGuideMona, var(--font-indic), sans-serif;
 }
+
+/* Native reader continues directly from the preceding section into Sources. */
+.reader [data-section='sources'] {
+  border-block-start-width: 0;
+  padding-block-start: 0;
+}
+
+.sourceSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+.sourceSummary::-webkit-details-marker {
+  display: none;
+}
+.sourceSummary svg {
+  flex-shrink: 0;
+}
+details[open] > .sourceSummary svg {
+  transform: rotate(180deg);
+}
