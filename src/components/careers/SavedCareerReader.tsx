@@ -24,9 +24,9 @@ function Questions({ items }: { items: Question[] }) {
   </section>);
 }
 
-export default function SavedCareerReader({ careerId, locale, intro, about = [], path = [], now = [], college, guideSources, fallbackText, guideInEnglish = false, grade }: {
+export default function SavedCareerReader({ careerId, locale, intro, about = [], path = [], now = [], college, guideSources, fallbackText, guideInEnglish = false, grade, sourcedSubjectFacets = [] }: {
   careerId: string; locale: Locale; intro: string; about?: Question[]; path?: Question[]; now?: Question[];
-  college: ReactNode; guideSources?: ReactNode; fallbackText?: string; guideInEnglish?: boolean; grade?: string;
+  college: ReactNode; guideSources?: ReactNode; fallbackText?: string; guideInEnglish?: boolean; grade?: string; sourcedSubjectFacets?: import('@/types/dream-career-student-guide').CareerSubjectGradeFacet[];
 }) {
   const copy = savedCareerCopy[locale];
   const queryClient = useQueryClient();
@@ -36,7 +36,7 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
   useEffect(() => {
     const controller = new AbortController();
     queryClient.fetchQuery({
-      queryKey: ['career-overview', careerId, locale], queryFn: ({ signal }) => getCareerOverview(careerId, signal, locale),
+      queryKey: ['career-overview', careerId, locale, grade ?? ''], queryFn: ({ signal }) => grade ? getCareerOverview(careerId, signal, locale, grade as import('@/types/dream-career-student-guide').StudentGuideGrade) : getCareerOverview(careerId, signal, locale),
       staleTime: 300_000, retry: false, meta: { authScope: 'public' },
     }).then(value => {
       if (controller.signal.aborted) return;
@@ -46,7 +46,7 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
       if (!controller.signal.aborted) setStatus(error instanceof XtaraApiError && error.status === 404 ? 'missing' : 'failed');
     });
     return () => controller.abort();
-  }, [careerId, locale, attempt, queryClient]);
+  }, [careerId, locale, grade, attempt, queryClient]);
   const sources = (ids: string[]) => {
     const links = overview?.sources.filter(source => ids.includes(source.id) && /^https:\/\//i.test(source.url));
     return links?.length ? <details className="mt-2 text-sm"><summary className="w-fit cursor-pointer font-semibold text-primary">{copy.sources}</summary>
@@ -57,7 +57,11 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
   const professionalTopics = new Set(['first-job-bridge', 'career-progression', 'employers', 'opportunities']);
   const isProfessional = (item: Question) => professionalTopics.has(item.id)
     || (careerId === 'ai-governance-specialist' && item.id.endsWith('legacy-entry-routes'));
-  const preparation = path.filter(item => !isProfessional(item));
+  const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(value => b.includes(value));
+  const coveredFacets = sourcedSubjectFacets.length > 0 && sourcedSubjectFacets.every(facet => Object.values(overview?.studyPaths ?? {}).some(rows => rows.some(row =>
+    row.id === `guide:${facet.id}` && row.description === facet.guidance && sameSet(row.gradeIds, facet.gradeIds)
+    && sameSet(row.sourceIds, facet.sourceIds.map(id => `guide:${id}`)))));
+  const preparation = path.filter(item => !isProfessional(item) && !(item.id === 'subjects' && coveredFacets));
   const progression = path.filter(isProfessional);
   const practice = now;
   const activities = overview?.whatYouDo.activities.filter(value => value !== intro) ?? [];

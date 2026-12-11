@@ -182,8 +182,8 @@ function DreamCareerContent() {
     try {
       const location = studentContext?.location;
       const next = await queryClient.fetchQuery({
-        queryKey: ['career-guide', roleId, guideLocale, location?.country ?? '', location?.state ?? '', location?.city ?? ''],
-        queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, signal }),
+        queryKey: ['career-guide', roleId, guideLocale, studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
+        queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, signal }),
         staleTime: 300_000, retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
       });
       if (!signal?.aborted) setResponse(next);
@@ -197,7 +197,7 @@ function DreamCareerContent() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [guideLocale, roleId, studentContext?.location, queryClient]);
+  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, queryClient]);
 
   const screen = savedEntry && studentContext?.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
     && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
@@ -346,7 +346,7 @@ function DreamCareerContent() {
   const retryRelationship = async (subsection: CareerGuideRelationshipSubsection) => {
     setRetryingRelationships((current) => ({ ...current, [subsection]: true }));
     try {
-      const next = await getDreamCareerStudentGuide(roleId, { locale: guideLocale, location: studentContext?.location });
+      const next = await getDreamCareerStudentGuide(roleId, { locale: guideLocale, location: studentContext?.location, grade: studentContext?.grade });
       setResponse((current) => current ? mergeRelationshipSubsection(current, next, subsection) : next);
     } catch {
       // Keep the existing canonical narrative and retry state for this subsection.

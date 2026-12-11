@@ -11,6 +11,7 @@ export async function getDreamCareerStudentGuide(
   careerId: string,
   options: {
     locale: DreamCareerGuideLocale;
+    grade?: import('@/types/dream-career-student-guide').StudentGuideGrade;
     location?: { city?: string; state?: string; country?: string };
     signal?: AbortSignal;
   },
@@ -18,6 +19,7 @@ export async function getDreamCareerStudentGuide(
   const path = xtaraApiOperationPath('getDreamCareersCareerIdStudentGuide', { careerId });
   const query = new URLSearchParams({ locale: options.locale });
   appendLocation(query, options.location);
+  if (options.grade) query.set('grade', options.grade);
   return xtaraApi.get<DreamCareerStudentGuideResponse>(`${path}?${query.toString()}`, {
     signal: options.signal,
   });

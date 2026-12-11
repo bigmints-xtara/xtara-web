@@ -124,9 +124,9 @@ export function StudentGuideDocument({ guide }: { guide: DreamCareerStudentGuide
       </ReviewChapter>
 
       <ReviewChapter number="02" title="How to get there">
-        <ReviewCollection label="Subjects" items={path.subjects.map((subject) => (
-          <ReviewItem key={subject.subjectId} title={subject.subjectId} meta={`${subject.importance} · ${subject.gradeIds.join(', ')} · ${evidence(subject.sourceIds)}`}>{subject.guidance}</ReviewItem>
-        ))} />
+        <ReviewCollection label="Subjects" items={path.subjects.flatMap((subject, subjectIndex) => subject.gradeFacets
+          ? subject.gradeFacets.map((facet, facetIndex) => <ReviewItem key={facet.id} title={`${subject.subjectId} · ${facet.id}`} meta={`${subject.importance} · ${facet.gradeIds.join(', ')} · ${evidence(facet.sourceIds)} · studentGuide.howToGetThere.subjects.${subjectIndex}.gradeFacets.${facetIndex}.guidance`}>{facet.guidance}</ReviewItem>)
+          : [<ReviewItem key={subject.subjectId} title={subject.subjectId} meta={`${subject.importance} · ${subject.gradeIds.join(', ')} · ${evidence(subject.sourceIds)}`}>{subject.guidance}</ReviewItem>])} />
         <ReviewCollection label="Education routes" items={path.educationRoutes.map((route) => (
           <ReviewItem key={route.id} title={route.title} meta={`${route.routeType} · ${evidence(route.sourceIds)}`}>
             {route.description}

@@ -55,3 +55,17 @@ it('opens a legacy college deep link in the study panel and keeps ungrouped guid
   expect(screen.queryByText('Campus detail')).toBeNull();
   expect(window.location.hash).toBe('#career-overview');
 });
+
+
+it.each([false, true])('only exact facet identity/evidence suppresses the saved fallback (%s)', async exact => {
+  const facet = { id: 'facet-grade-nine', gradeIds: ['grade9' as const], guidance: 'Same classroom prose.', sourceIds: ['source-school'] };
+  const overview: CareerOverview = { schemaVersion: 1, id: 'adult-education-specialist', title: 'Adult Education', overview: 'Fixture', locale: 'en', translationFallback: false, directionIds: [], whatYouDo: { summary: '', activities: [] }, skills: [], workplaces: [], jobRoles: [], earnings: { status: 'unavailable', reason: 'reviewed_evidence_required' },
+    studyPaths: { grades8To10: [{ id: exact ? 'guide:facet-grade-nine' : 'overview:independent', kind: 'subject', description: facet.guidance, gradeIds: ['grade9'], requirement: 'helpful', sourceIds: exact ? ['guide:source-school'] : ['independent-source'] }], afterGrade10: [], afterGrade12: [] }, sources: [], studyOptions: 'unavailable' };
+  vi.mocked(getCareerOverview).mockResolvedValue(overview);
+  render(<QueryClientProvider client={new QueryClient()}><SavedCareerReader careerId={overview.id} locale="en" grade="grade9" intro="Fixture" sourcedSubjectFacets={[facet]} path={[{ id: 'subjects', title: 'Exact subject fallback', content: 'Original bounded answer' }]} college={<div />} /></QueryClientProvider>);
+  fireEvent.keyDown(screen.getByRole('tab', { name: savedCareerCopy.en.tabs.study }), { key: 'Enter' });
+  expect(await screen.findByText(facet.guidance)).toBeVisible();
+  if (exact) expect(screen.queryByText('Original bounded answer')).toBeNull();
+  else expect(screen.getByText('Original bounded answer')).toBeVisible();
+  expect(getCareerOverview).toHaveBeenCalledWith(overview.id, expect.any(AbortSignal), 'en', 'grade9');
+});

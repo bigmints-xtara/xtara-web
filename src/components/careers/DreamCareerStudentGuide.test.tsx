@@ -1,3 +1,4 @@
+import gradeFixture from './__fixtures__/grade-facet-client.json';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -643,4 +644,21 @@ describe('DreamCareerStudentGuide', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledOnce();
   });
+  it('renders server-selected grade facets once and keeps unselected alternatives explicitly bounded', () => {
+    const grade9 = gradeFixture.cases.grade9.response as DreamCareerStudentGuideResponse;
+    const { rerender } = render(<DreamCareerStudentGuide response={grade9} locale="en" />);
+    expect(screen.getAllByText('Adapt a short explanation to its intended reader.')).toHaveLength(1);
+    expect(screen.getAllByText('Organise counts and use a display to explain a difference.')).toHaveLength(1);
+    expect(screen.queryByText('Read and compare simple amounts and counts.')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Helpful.*Grade 9/)).toHaveLength(2);
+    rerender(<DreamCareerStudentGuide response={gradeFixture.cases.grade8.response as DreamCareerStudentGuideResponse} locale="en" />);
+    expect(screen.queryByText('Language and communication')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Read and compare simple amounts and counts.')).toHaveLength(1);
+    rerender(<DreamCareerStudentGuide response={gradeFixture.cases.unselected.response as DreamCareerStudentGuideResponse} locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'See all' }));
+    expect(screen.getAllByText('Read and compare simple amounts and counts.')).toHaveLength(1);
+    expect(screen.getAllByText(/Helpful.*Grade 8/)).toHaveLength(1);
+    expect(screen.getAllByText(/Helpful.*Grade 12/)).toHaveLength(2);
+  });
+
 });

@@ -61,4 +61,9 @@ describe('Dream Career Student Guide API adapter', () => {
       expect.objectContaining({ signal: undefined }),
     );
   });
+  it('includes explicit grade so different learner contexts use different requests', async () => {
+    await getDreamCareerStudentGuide('adult-education-specialist', { locale: 'en', grade: 'grade9' });
+    expect(mocks.get).toHaveBeenCalledWith('/api/v1/dream-careers/adult-education-specialist/student-guide?locale=en&grade=grade9', expect.anything());
+  });
+
 });

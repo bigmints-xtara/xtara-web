@@ -287,7 +287,7 @@ export function DreamCareerStudentGuide({
   const toolLabels = new Map(resolved.labels.occupationalTools.map((item) => [item.id, item.label]));
   const subjects = guide.howToGetThere.subjects.flatMap((subject) => {
     const label = subjectLabels.get(subject.subjectId);
-    return label ? [{ ...subject, label }] : [];
+    return label ? (subject.gradeFacets ?? [subject]).map(facet => ({ ...subject, ...facet, id: 'id' in facet ? facet.id : subject.subjectId, label })) : [];
   });
   const skills = guide.whatYouCanDoNow.skills.flatMap((skill) => {
     const label = skillLabels.get(skill.skillId);
@@ -651,7 +651,7 @@ export function DreamCareerStudentGuide({
 
   if (savedCareer) return <SavedCareerReader careerId={response.career.id} locale={locale} intro={response.career.summary}
     about={aboutQuestions} path={pathQuestions} now={nowQuestions} college={savedCareer.college}
-    grade={savedCareer.grade} guideSources={sourcesPanel} fallbackText={text.englishFallback} guideInEnglish={guide.locale === 'en'} />;
+    grade={savedCareer.grade} sourcedSubjectFacets={guide.howToGetThere.subjects.flatMap(subject => subject.gradeFacets ?? [])} guideSources={sourcesPanel} fallbackText={text.englishFallback} guideInEnglish={guide.locale === 'en'} />;
 
   if (!chapters.length) {
     return (
