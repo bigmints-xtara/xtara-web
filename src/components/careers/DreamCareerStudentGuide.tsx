@@ -424,7 +424,7 @@ export function DreamCareerStudentGuide({
           renderItem={(route) => (
             <GuideItem title={route.title} meta={enumLabel(route.routeType, locale)}>
               <p>{route.description}</p>
-              <GuideEvidenceLinks ids={route.sourceIds} sources={guide.sources} label={text.sources} />
+              <GuideEvidenceLinks ids={route.sourceIds} sources={guide.sources} text={text} locale={locale} />
             </GuideItem>
           )}
         />
@@ -600,9 +600,9 @@ export function DreamCareerStudentGuide({
     });
   }
 
-  appendAdditionalTopics(aboutQuestions, 'aboutCareer', guide.additionalTopics, response, text);
-  appendAdditionalTopics(pathQuestions, 'howToGetThere', guide.additionalTopics, response, text);
-  appendAdditionalTopics(nowQuestions, 'whatYouCanDoNow', guide.additionalTopics, response, text);
+  appendAdditionalTopics(aboutQuestions, 'aboutCareer', guide.additionalTopics, response, text, locale);
+  appendAdditionalTopics(pathQuestions, 'howToGetThere', guide.additionalTopics, response, text, locale);
+  appendAdditionalTopics(nowQuestions, 'whatYouCanDoNow', guide.additionalTopics, response, text, locale);
 
   const chapters: GuideChapterModel[] = [
     { id: 'about-career', number: '01', title: text.aboutCareer, intro: text.aboutCareerIntro, questions: aboutQuestions },
@@ -646,20 +646,8 @@ export function DreamCareerStudentGuide({
   }, [activeQuestionId, focusRequest]);
 
   const sourcesPanel = reviewedSources.length ? (
-    <details className="border-t border-border pt-6 text-sm text-muted-foreground">
-      <summary className={`${typography.sourceSummary} cursor-pointer font-semibold text-foreground`}>{text.sources}<ChevronDown size={24} aria-hidden="true" /></summary>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {reviewedSources.map((source) => (
-          <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="border-l-2 border-border py-1 pl-4 hover:border-primary">
-            <span className="font-medium text-foreground">{source.label}</span>
-            <span className="mt-1 block">{source.organization}</span>
-            {source.lastVerifiedAt ? <span className="mt-2 block text-xs">{text.verified} {formatDate(source.lastVerifiedAt, locale)}</span> : null}
-          </a>
-        ))}
-      </div>
-    </details>
+    <GuideEvidenceLinks sources={reviewedSources} text={text} locale={locale} />
   ) : null;
-
   if (savedCareer) return <SavedCareerReader careerId={response.career.id} locale={locale} intro={response.career.summary}
     about={aboutQuestions} path={pathQuestions} now={nowQuestions} college={savedCareer.college}
     grade={savedCareer.grade} sourcedSubjectFacets={guide.howToGetThere.subjects.flatMap(subject => subject.gradeFacets ?? [])} guideSources={sourcesPanel} fallbackText={text.englishFallback} guideInEnglish={guide.locale === 'en'} />;
@@ -923,6 +911,7 @@ function appendAdditionalTopics(
   topics: CareerAdditionalTopic[],
   response: DreamCareerStudentGuideResponse,
   text: GuideLabels,
+  locale: DreamCareerGuideLocale,
 ) {
   const resources = new Map(
     response.coverage.byQuestion.learningResources?.status === 'stale'
@@ -949,7 +938,7 @@ function appendAdditionalTopics(
         <>
           {topic.summary.trim() ? <p>{topic.summary}</p> : null}
           {blocks.length ? <div className="mt-4 space-y-4">{blocks}</div> : null}
-          <GuideEvidenceLinks ids={topic.sourceIds} sources={response.guide.sources} label={text.sources} />
+          <GuideEvidenceLinks ids={topic.sourceIds} sources={response.guide.sources} text={text} locale={locale} />
         </>
       ),
     });
@@ -983,21 +972,29 @@ function isReviewedHttpsSource(source: GuideSource) {
   }
 }
 
-function GuideEvidenceLinks({ ids, sources, label }: { ids: string[]; sources: GuideSource[]; label: string }) {
-  const linked = sources.filter((source) => ids.includes(source.id) && isReviewedHttpsSource(source));
+function GuideEvidenceLinks({ ids, sources, text, locale }: {
+  ids?: string[]; sources: GuideSource[]; text: GuideLabels; locale: DreamCareerGuideLocale;
+}) {
+  const linked = sources.filter(source => (!ids || ids.includes(source.id)) && isReviewedHttpsSource(source));
   if (!linked.length) return null;
+  const inline = ids !== undefined;
   return (
-    <details className="mt-3 text-sm text-muted-foreground">
-      <summary className={`${typography.sourceSummary} cursor-pointer font-semibold`}>{label}<ChevronDown size={24} aria-hidden="true" /></summary>
-      <ul className="mt-2 list-disc space-y-2 pl-5">
-        {linked.map((source) => (
-          <li key={source.id}>
-            <a className="break-words text-primary underline" href={source.url} target="_blank" rel="noreferrer">
-              {source.label}
-            </a>
-          </li>
+    <details className={`${inline ? 'mt-3' : 'border-t border-border pt-6'} text-sm text-muted-foreground`}>
+      <summary className={`${typography.sourceSummary} ${inline ? 'min-h-[44px]' : ''} cursor-pointer font-semibold text-foreground`}>
+        {text.sources}<ChevronDown size={24} aria-hidden="true" />
+      </summary>
+      <div className={`${inline ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+        {linked.map(source => (
+          <a key={source.id} href={source.url} target="_blank" rel="noreferrer"
+            className="min-h-[44px] break-words border-l-2 border-border py-1 pl-4 hover:border-primary">
+            <span className="font-medium text-foreground">{source.label}</span>{' '}
+            {source.organization ? <span className="mt-1 block">{source.organization}</span> : null}{' '}
+            {source.lastVerifiedAt && Number.isFinite(Date.parse(source.lastVerifiedAt)) ? (
+              <span className="mt-2 block text-xs">{text.verified} {formatDate(source.lastVerifiedAt, locale)}</span>
+            ) : null}
+          </a>
         ))}
-      </ul>
+      </div>
     </details>
   );
 }

@@ -351,8 +351,20 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.getByText('Ask about practical projects')).toBeInTheDocument();
     const route = screen.getByRole('region', { name: 'How can I compare study routes?' });
     fireEvent.click(within(route).getByText('Sources and evidence'));
-    expect(within(route).getByRole('link', { name: 'Reviewed career source' })).toHaveAttribute('href', 'https://example.com/source');
+    expect(within(route).getByRole('link', { name: /Reviewed career source Xtara Editorial Verified/ })).toHaveAttribute('href', 'https://example.com/source');
     expect(screen.getAllByRole('link', { name: 'SQL for beginners' }).some((link) => link.getAttribute('href') === 'https://example.com/sql')).toBe(true);
+  });
+
+  it.each([undefined, 'invalid'])('retains an accessible source without a valid date (%s)', date => {
+    const value = response();
+    value.guide.sources[0].lastVerifiedAt = date;
+    render(<DreamCareerStudentGuide response={value} locale="en" />);
+    const disclosure = screen.getAllByText('Sources and evidence')[0];
+    fireEvent.click(disclosure);
+    const link = within(disclosure.closest('details')!).getByRole('link', { name: 'Reviewed career source Xtara Editorial' });
+    expect(link).toHaveAttribute('href', 'https://example.com/source');
+    expect(link).toHaveAttribute('rel', 'noreferrer');
+    expect(link).not.toHaveTextContent('Verified');
   });
 
   it('selects exact question fragments from the initial hash, clicks, and later hash changes with focus', async () => {
