@@ -345,7 +345,11 @@ export interface CareerGuideRelationshipError {
 
 export interface DreamCareerStudentGuideResponse {
   career: CareerIdentityView;
-  guide: DreamCareerStudentGuideV1;
+  guide: Omit<DreamCareerStudentGuideV1, 'whatYouCanDoNow'> & {
+    whatYouCanDoNow: Omit<DreamCareerStudentGuideV1['whatYouCanDoNow'], 'entranceExams'> & {
+      entranceExams: Array<Omit<CareerEntranceExam, 'officialUrl'> & { officialUrl?: string }>;
+    };
+  };
   resolved: {
     labels: {
       subjects: CareerGuideLabelView[];

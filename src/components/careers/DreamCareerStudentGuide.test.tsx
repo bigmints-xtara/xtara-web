@@ -204,6 +204,39 @@ describe('DreamCareerStudentGuide', () => {
     window.history.replaceState({}, '', '/');
   });
 
+  it.each(['reviewed', 'omitted', 'pending', 'partial', 'expired', 'undated', 'future', 'different', 'unsafe', 'notApplicable'])(
+    'keeps only the reviewed issuer actionable in full and cached exams (%s)', (state) => {
+      const value = response();
+      const exam = value.guide.whatYouCanDoNow.entranceExams[0];
+      const issuer = value.guide.sources[0];
+      issuer.url = exam.officialUrl!;
+      if (state === 'omitted') delete exam.officialUrl;
+      if (state === 'pending') issuer.reviewStatus = 'pending';
+      if (state === 'partial') {
+        value.guide.sources.push({ ...issuer, id: 'second', url: 'https://example.org/second', reviewStatus: 'pending' });
+        exam.sourceIds.push('second');
+      }
+      if (state === 'expired') issuer.staleAfter = '2020-01-01T00:00:00Z';
+      if (state === 'undated') delete issuer.lastVerifiedAt;
+      if (state === 'future') issuer.lastVerifiedAt = '2099-01-01T00:00:00Z';
+      if (state === 'different') issuer.url = 'https://example.org/other';
+      if (state === 'unsafe') issuer.url = exam.officialUrl = 'https://user@example.org/entry';
+      if (state === 'notApplicable') exam.requirement = 'notApplicable';
+      render(<DreamCareerStudentGuide response={value} locale="en" embedded />);
+      if (state === 'notApplicable') {
+        expect(screen.queryByText(exam.name)).toBeNull();
+        expect(screen.queryByText('What entrance exams should I consider?')).toBeNull();
+        return;
+      }
+      const text = screen.getByText(exam.name);
+      expect(text).toBeVisible();
+      const link = text.closest('a');
+      if (state === 'reviewed') {
+        expect(link).toHaveAttribute('href', issuer.url);
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      } else expect(link).toBeNull();
+    });
+
   it('keeps evolving guide content visible while omitting pending source links', () => {
     const value = response();
     value.guide.sources[0].reviewStatus = 'pending';

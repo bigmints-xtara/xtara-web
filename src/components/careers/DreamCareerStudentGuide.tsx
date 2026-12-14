@@ -572,7 +572,13 @@ export function DreamCareerStudentGuide({
         <ProgressiveList
           items={applicableExams}
           labels={text}
-          renderItem={(exam) => <GuideItem title={<a className="text-primary underline-offset-4 hover:underline" href={exam.officialUrl} target="_blank" rel="noreferrer">{exam.name}</a>} meta={enumLabel(exam.requirement, locale)} />}
+          renderItem={(exam) => {
+            const url = examLink(exam, guide.sources);
+            return <GuideItem
+              title={url ? <a className="text-primary underline-offset-4 hover:underline" href={url} target="_blank" rel="noopener noreferrer">{exam.name}</a> : exam.name}
+              meta={enumLabel(exam.requirement, locale)}
+            />;
+          }}
         />
       ),
     });
@@ -947,6 +953,21 @@ function appendAdditionalTopics(
 }
 
 type GuideSource = DreamCareerStudentGuideResponse['guide']['sources'][number];
+
+// Cached guides from older APIs always included an official URL. Never
+// restore one omitted by the server, or borrow another route's citation.
+function examLink(
+  exam: DreamCareerStudentGuideResponse['guide']['whatYouCanDoNow']['entranceExams'][number],
+  sources: GuideSource[],
+) {
+  if (!exam.officialUrl || !exam.sourceIds?.length) return;
+  const now = Date.now();
+  const cited = exam.sourceIds.map(id => sources.find(source => source.id === id));
+  if (!cited.every(source => source && isReviewedHttpsSource(source)
+    && source.lastVerifiedAt && Date.parse(source.lastVerifiedAt) <= now
+    && (source.staleAfter === undefined || Date.parse(source.staleAfter) > now))) return;
+  return cited.some(source => source?.url === exam.officialUrl) ? exam.officialUrl : undefined;
+}
 
 function isReviewedHttpsSource(source: GuideSource) {
   if (source.reviewStatus !== 'reviewed') return false;
