@@ -575,7 +575,11 @@ export function DreamCareerStudentGuide({
           renderItem={(exam) => {
             const url = examLink(exam, guide.sources);
             return <GuideItem
-              title={url ? <a className="text-primary underline-offset-4 hover:underline" href={url} target="_blank" rel="noopener noreferrer">{exam.name}</a> : exam.name}
+              title={url ? (
+                <a className="flex min-h-[44px] items-center underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">
+                  {exam.name}
+                </a>
+              ) : <span className="flex min-h-[44px] items-center">{exam.name}</span>}
               meta={enumLabel(exam.requirement, locale)}
             />;
           }}

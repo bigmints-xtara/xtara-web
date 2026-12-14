@@ -232,6 +232,7 @@ describe('DreamCareerStudentGuide', () => {
       expect(text).toBeVisible();
       const link = text.closest('a');
       if (state === 'reviewed') {
+        expect(link).toHaveClass('underline', 'min-h-[44px]');
         expect(link).toHaveAttribute('href', issuer.url);
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       } else expect(link).toBeNull();
