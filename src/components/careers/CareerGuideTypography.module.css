@@ -49,3 +49,12 @@
 details[open] > .sourceSummary svg {
   transform: rotate(180deg);
 }
+
+/* Match the saved Flutter reader's Xtara teal in both themes. */
+.currentPhaseIcon {
+  flex: none;
+  color: #216864;
+}
+:global(.dark) .currentPhaseIcon {
+  color: #91d2c9;
+}

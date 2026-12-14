@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ChevronRight, ExternalLink, GraduationCap } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { ExplorerScene } from './explorer/ExplorerScene';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { savedCareerHref, studyOptionsHref } from '@/lib/study-options';
 import SavedOfferingLink from './SavedOfferingLink';
 import styles from './SpecializationChoices.module.css';
 import SavedCareerSections from './SavedCareerSections';
+import typography from './CareerGuideTypography.module.css';
 import sourceStyles from './SavedCareerSourceLink.module.css';
 
 // Keep published web anchors stable across contract versions and native clients.
@@ -19,7 +20,10 @@ export default function SavedCareerContractView({ screen, retry }: { screen: Sav
     switch (block.kind) {
       case 'text': return <p key={key}>{block.text}</p>;
       case 'heading': return <h3 key={key} id={block.phase && `study-${block.phase}`} aria-current={block.current ? 'step' : undefined}
-        className={block.current ? 'border-s-2 border-primary ps-3 font-semibold text-primary' : 'font-semibold text-foreground'}>{block.text}</h3>;
+        className="flex items-start gap-2 font-semibold text-foreground">
+        {block.current && <GraduationCap aria-hidden="true" size={20} className={typography.currentPhaseIcon} />}
+        <span className="min-w-0">{block.text}</span>
+      </h3>;
       case 'list': return <ul key={key} className="list-disc space-y-2 ps-5">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
       case 'link': return <Button key={key} variant="surface" asChild className={sourceStyles.link}>
         <a href={block.url} target="_blank" rel="noopener noreferrer">

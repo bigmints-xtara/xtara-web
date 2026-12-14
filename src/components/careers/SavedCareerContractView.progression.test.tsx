@@ -25,3 +25,20 @@ expect(source).toHaveAccessibleName('UK Government Digital and Data Profession �
  expect(await screen.findByText('Junior Software Developer: Deliver small software components under supervision and learn to test and fix them.')).toBeVisible();
  expect(within(document.querySelector('[data-section="progression"]') as HTMLElement).getAllByRole('listitem')).toHaveLength(5);
 });
+
+it('marks only the current Study phase with a decorative school icon and accessible step', async () => {
+  const model = parseSavedCareerScreen(fixture.screen)!;
+  const study = model.sections.find(section => section.id === 'study')!;
+  study.blocks = [
+    {kind: 'heading', phase: 'grades8To10', current: false, text: 'Classes 8–10'},
+    {kind: 'heading', phase: 'afterGrade10', current: true, text: 'After Class 10'},
+  ];
+  render(<SavedCareerContractView screen={model} retry={() => {throw Error('Unexpected retry');}}/>);
+  fireEvent.keyDown(screen.getByRole('tab', {name: 'Study & colleges'}), {key: 'Enter'});
+  const active = await screen.findByRole('heading', {name: 'After Class 10', current: 'step'});
+  expect(active).toHaveAttribute('id', 'study-afterGrade10');
+  expect(active.querySelector('svg[aria-hidden="true"]')).toHaveAttribute('width', '20');
+  const earlier = screen.getByRole('heading', {name: 'Classes 8–10'});
+  expect(earlier).not.toHaveAttribute('aria-current');
+  expect(earlier.querySelector('svg')).toBeNull();
+});
