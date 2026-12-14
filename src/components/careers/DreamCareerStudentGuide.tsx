@@ -470,7 +470,8 @@ export function DreamCareerStudentGuide({
       title: text.careerProgression,
       content: (
         <ProgressiveList
-          items={[...guide.howToGetThere.careerProgression].sort((left, right) => left.order - right.order)}
+          disclosureClassName="h-auto min-h-12 whitespace-normal rounded-lg px-3.5 font-semibold"
+            items={[...guide.howToGetThere.careerProgression].sort((left, right) => left.order - right.order)}
           labels={text}
           renderItem={(stage) => <GuideItem title={stage.title} meta={enumLabel(stage.level, locale)}>{stage.description}</GuideItem>}
         />
@@ -868,14 +869,14 @@ function GuideItem({ title, meta, children }: { title: ReactNode; meta?: string;
   );
 }
 
-function ProgressiveList<Item>({ items, renderItem, labels: text, initialCount = 3 }: { items: Item[]; renderItem: (item: Item, index: number) => ReactNode; labels: GuideLabels; initialCount?: number }) {
+function ProgressiveList<Item>({ items, renderItem, labels: text, initialCount = 3, disclosureClassName = '' }: { disclosureClassName?: string; items: Item[]; renderItem: (item: Item, index: number) => ReactNode; labels: GuideLabels; initialCount?: number }) {
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? items : items.slice(0, initialCount);
   return (
     <div>
       <div className="space-y-3">{visible.map((item, index) => <div key={itemKey(item, index)}>{renderItem(item, index)}</div>)}</div>
       {items.length > initialCount ? (
-        <Button variant="outline" type="button" className="mt-5" onClick={() => setExpanded((value) => !value)}>
+        <Button variant="outline" type="button" className={`mt-5 ${disclosureClassName}`} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
           {expanded ? text.showLess : text.seeAll}
         </Button>
       ) : null}

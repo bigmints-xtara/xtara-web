@@ -470,6 +470,29 @@ describe('DreamCareerStudentGuide', () => {
     expect(retry).toHaveBeenCalledWith('courseOptions');
   });
 
+  it('orders progression examples and exposes the disclosure state', () => {
+    const data = response();
+    const [first] = data.guide.howToGetThere.careerProgression;
+    data.guide.howToGetThere.careerProgression = [4, 2, 1, 3].map(order => ({
+      ...first, order, id: `role-${order}`, level: 'varies', title: `Role ${order}`, description: `Work ${order}`,
+    }));
+    render(<DreamCareerStudentGuide response={data} locale="en" />);
+    const section = screen.getByRole('region', { name: 'How can my career grow?' });
+    const toggle = within(section).getByRole('button', { name: 'See all' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(section.textContent).toContain('Role 1VariesWork 1Role 2VariesWork 2Role 3VariesWork 3');
+    expect(section.textContent).not.toContain('Role 4');
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAccessibleName('Show less');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(section.textContent).toContain('Role 4VariesWork 4');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(section.textContent).not.toContain('Role 4');
+  });
+
   it('discloses long lists progressively with an explicit See all control', () => {
     render(<DreamCareerStudentGuide response={response()} locale="en" />);
 
