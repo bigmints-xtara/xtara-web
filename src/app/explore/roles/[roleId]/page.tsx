@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { matchesGuideGrade } from '@/lib/guide-grade';
+import { matchesGuideGrade, matchesStudyRecovery } from '@/lib/guide-grade';
 import { useCareerExplorer } from '@/components/careers/explorer/useCareerExplorer';
 import { resolveCareerArtwork } from '@/components/careers/explorer/career-artwork';
 import { ExplorerScene } from '@/components/careers/explorer/ExplorerScene';
@@ -180,6 +180,58 @@ function DreamCareerContent() {
   const savedScreen = savedEntry && studentContext?.saved && studentContext.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
     && studentContext.screen.grade === studentContext.grade && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
   const requestScreen = savedEntry && studentContext?.saved === true && !savedScreen;
+  const recoveryRequest = useRef<AbortController | null>(null);
+  const [recovering, setRecovering] = useState(false);
+  const owner = user?.uid;
+  const guideKey = useMemo(() => {
+    const location = studentContext?.location;
+    return ['career-guide', roleId, guideLocale, requestScreen ? 'screen' : 'guide', studentContext?.grade ?? '',
+      location?.country ?? '', location?.state ?? '', location?.city ?? '', ...(requestScreen ? [owner] : [])];
+  }, [roleId, guideLocale, requestScreen, studentContext?.grade, studentContext?.location, owner]);
+
+  useEffect(() => {
+    setRecovering(false);
+    return () => {
+      recoveryRequest.current?.abort();
+      recoveryRequest.current = null;
+    };
+  }, [guideKey]);
+
+  // The initial request already asked for screen=1. A legacy reply ends
+  // automatic recovery. Only an explicit retry starts another bounded read.
+  const recoverStudy = async () => {
+    if (!requestScreen || !response || recoveryRequest.current) return;
+    const controller = new AbortController();
+    recoveryRequest.current = controller;
+    setRecovering(true);
+    try {
+      const next = await getDreamCareerStudentGuide(roleId, {
+        locale: guideLocale, location: studentContext?.location, grade: studentContext?.grade,
+        screen: true, recovery: true, signal: controller.signal,
+      });
+      if (controller.signal.aborted || currentOwner.current !== owner ||
+        !matchesStudyRecovery(response, next, roleId, guideLocale, studentContext?.grade)) return;
+      const focused = document.activeElement?.closest('[data-testid="saved-career-reader"]');
+      const tab = focused?.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-career-tab');
+      const offset = window.scrollY;
+      if (tab === 'study') window.history.replaceState(window.history.state, '', '#career-study');
+      queryClient.setQueryData(guideKey, next);
+      setResponse(next);
+      if (tab) requestAnimationFrame(() => {
+        if (controller.signal.aborted || currentOwner.current !== owner) return;
+        document.querySelector<HTMLElement>('[data-career-tab="' + tab + '"][aria-selected="true"]')?.focus({ preventScroll: true });
+        if (window.scrollY !== offset) window.scrollTo(0, offset);
+      });
+    } catch {
+      // Keep the guide and the adjacent retry available, including on 404.
+    } finally {
+      if (recoveryRequest.current === controller) {
+        recoveryRequest.current = null;
+        setRecovering(false);
+      }
+    }
+  };
+
   const loadGuide = useCallback(async (signal?: AbortSignal, refresh = false) => {
     setLoading(true);
     setLoadFailed(false);
@@ -187,7 +239,7 @@ function DreamCareerContent() {
     try {
       const location = studentContext?.location;
       const next = await queryClient.fetchQuery({
-        queryKey: ['career-guide', roleId, guideLocale, requestScreen ? 'screen' : 'guide', studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
+        queryKey: guideKey,
         queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, screen: requestScreen, signal }),
         // An older API may return only the guide. Try for the document again on reopening.
         staleTime: query => refresh || (requestScreen && !query.state.data?.screen) ||
@@ -206,7 +258,7 @@ function DreamCareerContent() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, requestScreen, queryClient]);
+  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, requestScreen, queryClient, guideKey]);
 
   const screen = savedScreen ?? (requestScreen && response?.screen?.grade === studentContext?.grade ? response?.screen : undefined);
   const needsCatalogue = savedEntry && screen
@@ -398,7 +450,8 @@ function DreamCareerContent() {
           </div>
         </div>
       </header>
-      {screen ? <SavedCareerContractView screen={withCatalogueSpecializations(screen, catalogue)} retry={() => { if (savedScreen) void savedContext.refetch(); else void loadGuide(undefined, true); }} /> : response ? <DreamCareerStudentGuide response={response} locale={guideLocale} savedCareer={{ college, grade: studentContext?.grade }}
+      {screen ? <SavedCareerContractView screen={withCatalogueSpecializations(screen, catalogue)} retry={() => { if (savedScreen) void savedContext.refetch(); else void loadGuide(undefined, true); }} /> : response ? <DreamCareerStudentGuide response={response} locale={guideLocale} savedCareer={{ college, grade: studentContext?.grade,
+          recovery: requestScreen ? { busy: recovering, retry: recoverStudy } : undefined }}
         showCourseOptions={false} onRetryRelationship={subsection => void retryRelationship(subsection)} retryingRelationships={retryingRelationships} />
         : <SavedCareerReader careerId={savedIdentity.id} locale={guideLocale} intro={savedIdentity.summary} college={college} />}
       {response && (available('whatYouDo') || available('educationRoutes') || available('starterActivity')) && slides.length > 0 &&

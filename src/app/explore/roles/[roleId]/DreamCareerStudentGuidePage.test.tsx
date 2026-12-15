@@ -419,7 +419,7 @@ describe('Dream Career Student Guide page', () => {
     mocks.getContext.mockResolvedValue({ careerId: doc.careerId, saved: true, grade: doc.grade, location: {} });
     mocks.getGuide.mockResolvedValue({ ...guideResponse(), gradeScope, screen: doc });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const key = ['career-guide', doc.careerId, doc.locale, 'screen', doc.grade, '', '', ''];
+    const key = ['career-guide', doc.careerId, doc.locale, 'screen', doc.grade, '', '', '', 'fixture'];
     client.setQueryData(key, { ...guideResponse(), gradeScope: { ...gradeScope, grade: 'grade8' },
       screen: { ...doc, title: 'Invalid grade' } });
     render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
@@ -604,6 +604,43 @@ describe('Dream Career Student Guide page', () => {
     expect(target.searchParams.get('returnTo')).toBe('/dream-careers/data-engineer?from=dashboard#study-offering-offer-10');
     expect(screen.getByRole('link', { name: 'Find courses and colleges' })).toHaveAttribute('href', expect.stringContaining('/data-engineer/study-options?'));
     expect(screen.getAllByText(guide.career.summary)).toHaveLength(1);
+  });
+
+  it('keeps standalone Study through failures and adopts the whole verified screen on retry', async () => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    mocks.getContext.mockResolvedValue({ careerId: 'data-engineer', saved: true, grade: 'grade9', location: {} });
+    const guide = guideResponse();
+    const binding = { schemaVersion: 1, careerId: guide.career.id, grade: 'grade9', locale: 'en',
+      sourceVersion: guide.guide.provenance.sourceVersion, guideSha256: '1'.repeat(64), decisionSha256: '2'.repeat(64),
+      screenSha256: '3'.repeat(64), compositionId: '4'.repeat(64) };
+    const doc = { schemaVersion: 1, careerId: guide.career.id, locale: 'en', grade: 'grade9',
+      title: 'Data Engineer', summary: 'Data', englishFallback: false, sections: [
+        { id:'work',title:'Work',blocks:[{kind:'text',text:'Design data flows.'}] },
+        { id:'study',title:'Routes',blocks:[{kind:'text', text:'Study databases.'}, {kind:'text',text:'Study architecture.'}] },
+      ] };
+    mocks.getGuide.mockResolvedValueOnce(guide).mockRejectedValueOnce(new XtaraApiError('missing',404))
+      .mockResolvedValueOnce({...guide,screen:doc})
+      .mockResolvedValueOnce({...guide,screen:{...doc,binding:{...binding,sourceVersion:'older'}}})
+      .mockResolvedValueOnce({...guide,screen:{...doc,binding}});
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
+    fireEvent.keyDown(await screen.findByRole('tab',{name:/Study/}),{key:'Enter'});
+    const retry = await screen.findByRole('button',{name:'Retry study options'});
+    for(let i=0;i<4;i++){
+      expect(screen.getAllByText('Study systems and databases.')).toHaveLength(1);
+      expect(screen.queryByText('Study architecture.')).toBeNull();
+      fireEvent.click(retry);
+      await waitFor(()=>expect(mocks.getGuide).toHaveBeenCalledTimes(i+2));
+      if(i<3)await waitFor(()=>expect(retry).not.toHaveAttribute('aria-busy','true'));
+    }
+    expect(await screen.findByText('Study databases.')).toBeVisible();
+    expect(screen.getByText('Study architecture.')).toBeVisible();
+    expect(screen.queryByText('Study systems and databases.')).toBeNull();
+    expect(screen.getByRole('tab',{name:/Study/,selected:true})).toBeVisible();
+    expect(client.getQueryData(['career-guide',guide.career.id,'en','screen','grade9','','','','fixture']))
+      .toMatchObject({screen:{binding}});
   });
 
   it('retains the guide and offers retry after a failed college lookup', async () => {

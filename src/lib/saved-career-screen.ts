@@ -25,7 +25,14 @@ const block = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('action'), action: z.enum(['browse_study', 'all_states', 'retry']), label: text }),
 ]);
 
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const binding = z.object({
+  schemaVersion: z.literal(1), careerId: text, locale: z.enum(locales), grade: text.optional(),
+  sourceVersion: text, guideSha256: digest, overviewSha256: digest.optional(), decisionSha256: digest,
+  screenSha256: digest, compositionId: digest,
+});
 const screen = z.object({
+  binding: binding.optional(),
   schemaVersion: z.literal(1), careerId: text, title: text, summary: z.string(), locale: z.enum(locales),
   illustration: illustration.optional().catch(undefined),
   englishFallback: z.boolean(), grade: z.string().optional(),

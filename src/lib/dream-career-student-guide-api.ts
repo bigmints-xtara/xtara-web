@@ -8,11 +8,26 @@ import type {
   DreamCareerStudentGuideResponse,
 } from '@/types/dream-career-student-guide';
 
+// Check the raw wire document before schema parsing strips extension fields.
+// The three digests describe this reply only, never a merge of cached records.
+async function presentationDigest(value: unknown): Promise<string> {
+  const stable = (data: unknown): string => {
+    if (Array.isArray(data)) return '[' + data.map(stable).join(',') + ']';
+    if (!data || typeof data !== 'object') return JSON.stringify(data);
+    return '{' + Object.entries(data).sort(([a], [b]) => a.localeCompare(b, 'en'))
+      .map(([key, v]) => JSON.stringify(key) + ':' + stable(v)).join(',') + '}';
+  };
+  const bytes = new TextEncoder().encode(stable(value));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function getDreamCareerStudentGuide(
   careerId: string,
   options: {
     locale: DreamCareerGuideLocale;
     screen?: boolean;
+    recovery?: boolean;
     grade?: import('@/types/dream-career-student-guide').StudentGuideGrade;
     location?: { city?: string; state?: string; country?: string };
     signal?: AbortSignal;
@@ -32,6 +47,14 @@ export async function getDreamCareerStudentGuide(
   const valid = screen && screen.careerId === careerId && response.career.id === careerId
     && screen.locale === options.locale && screen.grade === options.grade
     && new Set(screen.sections.map(section => section.id)).size === screen.sections.length;
+  if (valid && options.recovery) {
+    const { binding, ...body } = response.screen;
+    if (!binding) return { ...response, screen: undefined };
+    const { compositionId, ...identity } = binding;
+    if (await presentationDigest(identity) !== compositionId ||
+      await presentationDigest(body) !== binding.screenSha256 ||
+      await presentationDigest(response.guide) !== binding.guideSha256) return { ...response, screen: undefined };
+  }
   return { ...response, screen: valid ? screen : undefined };
 }
 

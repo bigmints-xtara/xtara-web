@@ -265,7 +265,7 @@ export function DreamCareerStudentGuide({
   showCourseOptions = true,
   savedCareer,
 }: {
-  savedCareer?: { college: ReactNode; grade?: string };
+  savedCareer?: { college: ReactNode; grade?: string; recovery?: { busy: boolean; retry: () => void } };
   embedded?: boolean;
   showCourseOptions?: boolean;
   response: DreamCareerStudentGuideResponse;
@@ -651,7 +651,7 @@ export function DreamCareerStudentGuide({
   ) : null;
   if (savedCareer) return <SavedCareerReader careerId={response.career.id} locale={locale} intro={response.career.summary}
     about={aboutQuestions} path={pathQuestions} now={nowQuestions} college={savedCareer.college}
-    grade={savedCareer.grade} sourcedSubjectFacets={guide.howToGetThere.subjects.flatMap(subject => subject.gradeFacets ?? [])} guideSources={sourcesPanel} fallbackText={text.englishFallback} guideInEnglish={guide.locale === 'en'} />;
+    grade={savedCareer.grade} recovery={savedCareer.recovery} sourcedSubjectFacets={guide.howToGetThere.subjects.flatMap(subject => subject.gradeFacets ?? [])} guideSources={sourcesPanel} fallbackText={text.englishFallback} guideInEnglish={guide.locale === 'en'} />;
 
   if (!chapters.length) {
     return (

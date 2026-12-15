@@ -1,5 +1,6 @@
 'use client';
 
+import { LoaderCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import type { ReactNode } from 'react';
@@ -25,8 +26,9 @@ function Questions({ items }: { items: Question[] }) {
   </section>);
 }
 
-export default function SavedCareerReader({ careerId, locale, intro, about = [], path = [], now = [], college, guideSources, fallbackText, guideInEnglish = false, grade, sourcedSubjectFacets = [] }: {
+export default function SavedCareerReader({ careerId, locale, intro, about = [], path = [], now = [], college, guideSources, fallbackText, guideInEnglish = false, grade, recovery, sourcedSubjectFacets = [] }: {
   careerId: string; locale: Locale; intro: string; about?: Question[]; path?: Question[]; now?: Question[];
+  recovery?: { busy: boolean; retry: () => void };
   college: ReactNode; guideSources?: ReactNode; fallbackText?: string; guideInEnglish?: boolean; grade?: string; sourcedSubjectFacets?: import('@/types/dream-career-student-guide').CareerSubjectGradeFacet[];
 }) {
   const copy = savedCareerCopy[locale];
@@ -56,7 +58,7 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
   const isProfessional = (item: Question) => professionalTopics.has(item.id)
     || (careerId === 'ai-governance-specialist' && item.id.endsWith('legacy-entry-routes'));
   const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(value => b.includes(value));
-  const coveredFacets = sourcedSubjectFacets.length > 0 && sourcedSubjectFacets.every(facet => Object.values(overview?.studyPaths ?? {}).some(rows => rows.some(row =>
+  const coveredFacets = !recovery && sourcedSubjectFacets.length > 0 && sourcedSubjectFacets.every(facet => Object.values(overview?.studyPaths ?? {}).some(rows => rows.some(row =>
     (!grade || !row.gradeIds.length || row.gradeIds.includes(grade)) && row.id === `guide:${facet.id}` && row.description === facet.guidance && sameSet(row.gradeIds, facet.gradeIds)
     && sameSet(row.sourceIds, facet.sourceIds.map(id => `guide:${id}`)))));
   const preparation = path.filter(item => !isProfessional(item) && !(item.id === 'subjects' && coveredFacets));
@@ -75,13 +77,19 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
     </> });
   }
   const phases = (['grades8To10', 'afterGrade10', 'afterGrade12'] as const).flatMap((key, index) => {
-    const items = (overview?.studyPaths[key] ?? []).filter(item =>
+    const items = (recovery ? [] : overview?.studyPaths[key] ?? []).filter(item =>
       !grade || !item.gradeIds?.length || item.gradeIds.includes(grade));
     return items.length ? [{ key, label: copy.stages[index], items }] : [];
   });
   const studentPhase = grade === 'grade12' ? 'afterGrade12' : grade === 'grade11' || grade === 'grade10' ? 'afterGrade10' : 'grades8To10';
   sections.push({ id: 'how-to-get-there', title: copy.study, content: <>
-    {failed && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" disabled={isFetching} onClick={retryStudy}>{studyOptionsCopy[locale].retry}</Button></div>}
+    {recovery && <div role="status"><p>{copy.guideOnly}</p>
+      <Button type="button" variant="surface" aria-label={copy.retryStudy}
+        className="mt-3 flex min-h-[50px] w-full items-center justify-center whitespace-normal rounded-[12px] bg-[var(--xtara-sky)] px-5 py-3.5 text-sm font-medium text-[var(--xtara-navy)] hover:brightness-95 aria-busy:opacity-50"
+        aria-disabled={recovery.busy} aria-busy={recovery.busy} onClick={recovery.retry}>
+        {recovery.busy ? <LoaderCircle aria-hidden="true" className="size-5 motion-safe:animate-spin" /> : copy.retryStudy}
+      </Button></div>}
+    {!recovery && failed && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" disabled={isFetching} onClick={retryStudy}>{studyOptionsCopy[locale].retry}</Button></div>}
     {phases.length > 1 && <div className="flex flex-wrap gap-x-4">{phases.map(phase =>
       <a key={phase.key} className={`inline-flex min-h-11 items-center text-sm text-primary underline ${phase.key === studentPhase ? 'font-bold' : ''}`} href={`#study-${phase.key}`}>{phase.label}</a>)}</div>}
     {phases.map(phase => <section id={`study-${phase.key}`} key={phase.key} className="scroll-mt-24">
@@ -95,8 +103,8 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
       </li>)}</ul>
     </section>)}
     {preparation.length > 0 && <Questions items={preparation} />}
-    {!phases.length && !preparation.length && (!isPending && !failed) && <p>{copy.school}</p>}
-    {!preparation.length && isPending && <p role="status">{copy.loading}</p>}
+    {!recovery && !phases.length && !preparation.length && (!isPending && !failed) && <p>{copy.school}</p>}
+    {!recovery && !preparation.length && isPending && <p role="status">{copy.loading}</p>}
   </> });
   sections.push({ id: 'courses-and-colleges', title: copy.colleges, content: college });
   if (practice.length || overview?.skills.length) sections.push({ id: 'what-you-can-do-now', title: copy.skills, content: <>
