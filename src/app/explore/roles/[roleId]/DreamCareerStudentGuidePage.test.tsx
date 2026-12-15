@@ -408,6 +408,28 @@ describe('Dream Career Student Guide page', () => {
     expect(mocks.getContext).not.toHaveBeenCalled();
   });
 
+  it('refetches a fresh saved screen when the cached guide belongs to a different grade', async () => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    const doc = { schemaVersion: 1, careerId: 'data-engineer', locale: 'en', grade: 'grade9',
+      englishFallback: false, title: 'Restored screen', summary: 'Fixture',
+      sections: [{ id: 'work', title: 'Work', blocks: [{ kind: 'text', text: 'Work example' }] }] };
+    const gradeScope = { grade: doc.grade, subjectIds: ['lang'], excludedSourceIds: [] };
+    mocks.getContext.mockResolvedValue({ careerId: doc.careerId, saved: true, grade: doc.grade, location: {} });
+    mocks.getGuide.mockResolvedValue({ ...guideResponse(), gradeScope, screen: doc });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const key = ['career-guide', doc.careerId, doc.locale, 'screen', doc.grade, '', '', ''];
+    client.setQueryData(key, { ...guideResponse(), gradeScope: { ...gradeScope, grade: 'grade8' },
+      screen: { ...doc, title: 'Invalid grade' } });
+    render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
+    await screen.findByRole('heading', { name: doc.title, level: 1 });
+    expect(screen.queryByText('Invalid grade')).toBeNull();
+    expect(mocks.getGuide).toHaveBeenCalledTimes(1);
+    expect(mocks.getGuide).toHaveBeenCalledWith(doc.careerId, expect.objectContaining({ grade: doc.grade, screen: true }));
+    expect(client.getQueryData(key)).toMatchObject({ gradeScope, screen: doc });
+  });
+
   it.each(['wrong grade', 'older guide'])('recovers on reopening after receiving %s', async kind => {
     mocks.mvp = true;
     mocks.user = { uid: 'fixture', isAnonymous: false };

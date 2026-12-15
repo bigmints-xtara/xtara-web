@@ -91,3 +91,39 @@ describe('opt-in public screen', () => {
     expect(result.guide).toEqual(guide);
   });
 });
+
+describe('Student Guide grade projection', () => {
+  const id = 'adult-education-specialist';
+  const scoped = (grade?: string) => ({grade, subjectIds: ['lang'], excludedSourceIds: []});
+  const request = {locale: 'en', grade: 'grade9'} as const;
+  const subject = (gradeIds: string[]) => ({subjectId:'lang', gradeFacets:[{id:'lesson', gradeIds}]});
+  const response = (gradeScope: unknown, subjects: unknown[] = []) => ({
+    career: {id}, guide: {careerId:id, howToGetThere: {subjects}}, gradeScope,
+  });
+
+  it.each([scoped('grade8'), scoped(), null, 'grade9'])('rejects incompatible scope %j before fallback', async scope => {
+    mocks.get.mockResolvedValueOnce(response(scope));
+    await expect(getDreamCareerStudentGuide(id, request)).rejects.toThrow(/grade/i);
+  });
+
+  it('does not reuse a projected response when no grade was requested', async () => {
+    mocks.get.mockResolvedValueOnce(response(scoped('grade9')));
+    await expect(getDreamCareerStudentGuide(id, {locale:'en'})).rejects.toThrow(/grade/i);
+  });
+
+  it.each([scoped('grade9'),undefined])('rejects an out-of-grade facet with scope %j', async scope => {
+    mocks.get.mockResolvedValueOnce(response(scope,[subject(['grade8'])]));
+    await expect(getDreamCareerStudentGuide(id, {...request,screen:true})).rejects.toThrow(/grade/i);
+  });
+
+  it('retains correctly scoped shared facets, older guides and unspecified-grade responses', async () => {
+    for(const scope of [scoped('grade9'),undefined]){
+      const guide = response(scope,[subject(['grade8','grade9'])]);
+      mocks.get.mockResolvedValueOnce(guide);
+      await expect(getDreamCareerStudentGuide(id,request)).resolves.toEqual(guide);
+    }
+    const all = response(scoped(),[subject(['grade8']),subject(['grade9'])]);
+    mocks.get.mockResolvedValueOnce(all);
+    await expect(getDreamCareerStudentGuide(id,{locale:'en'})).resolves.toEqual(all);
+  });
+});

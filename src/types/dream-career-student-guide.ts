@@ -344,6 +344,7 @@ export interface CareerGuideRelationshipError {
 }
 
 export interface DreamCareerStudentGuideResponse {
+  gradeScope?: { grade?: StudentGuideGrade; subjectIds: string[]; excludedSourceIds: string[] };
   screen?: import('@/lib/saved-career-screen').SavedCareerScreen;
   career: CareerIdentityView;
   guide: Omit<DreamCareerStudentGuideV1, 'whatYouCanDoNow'> & {

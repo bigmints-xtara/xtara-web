@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { matchesGuideGrade } from '@/lib/guide-grade';
 import { useCareerExplorer } from '@/components/careers/explorer/useCareerExplorer';
 import { resolveCareerArtwork } from '@/components/careers/explorer/career-artwork';
 import { ExplorerScene } from '@/components/careers/explorer/ExplorerScene';
@@ -152,7 +153,7 @@ function DreamCareerContent() {
   const text = pageCopy[guideLocale];
   const stateText = selectionCopy[guideLocale];
   const journeyText = journeyCopy[guideLocale];
-  const [response, setResponse] = useState<DreamCareerStudentGuideResponse | null>(null);
+  const [loadedResponse, setResponse] = useState<DreamCareerStudentGuideResponse | null>(null);
   const [missingGuideCareer, setMissingGuideCareer] = useState<CareerIdentityView | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -174,6 +175,7 @@ function DreamCareerContent() {
     enabled: savedEntry && !authLoading, staleTime: 60_000, gcTime: 300_000, retry: false,
   });
   const studentContext = savedEntry ? (savedContext.isError ? undefined : savedContext.data) : directContext;
+  const response = loadedResponse && matchesGuideGrade(loadedResponse, studentContext?.grade) ? loadedResponse : null;
   const contextFailed = savedEntry ? savedContext.isError : directContextFailed;
   const savedScreen = savedEntry && studentContext?.saved && studentContext.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
     && studentContext.screen.grade === studentContext.grade && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
@@ -188,7 +190,8 @@ function DreamCareerContent() {
         queryKey: ['career-guide', roleId, guideLocale, requestScreen ? 'screen' : 'guide', studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
         queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, screen: requestScreen, signal }),
         // An older API may return only the guide. Try for the document again on reopening.
-        staleTime: query => refresh || (requestScreen && !query.state.data?.screen) ? 0 : 300_000,
+        staleTime: query => refresh || (requestScreen && !query.state.data?.screen) ||
+          (query.state.data && !matchesGuideGrade(query.state.data, studentContext?.grade)) ? 0 : 300_000,
         retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
       });
       if (!signal?.aborted) setResponse(next);

@@ -1,3 +1,4 @@
+import { matchesGuideGrade } from '@/lib/guide-grade';
 import { parseSavedCareerScreen } from '@/lib/saved-career-screen';
 import { xtaraApi } from '@/lib/api/client';
 import { xtaraApiOperationPath } from '@/lib/api/generated/xtara-api-operations';
@@ -25,6 +26,7 @@ export async function getDreamCareerStudentGuide(
   const response = await xtaraApi.get<DreamCareerStudentGuideResponse>(`${path}?${query.toString()}`, {
     signal: options.signal,
   });
+  if (!matchesGuideGrade(response, options.grade)) throw new Error('Student Guide grade mismatch.');
   if (!response.screen) return response;
   const screen = options.screen ? parseSavedCareerScreen(response.screen) : undefined;
   const valid = screen && screen.careerId === careerId && response.career.id === careerId
