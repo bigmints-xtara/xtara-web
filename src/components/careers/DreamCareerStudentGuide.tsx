@@ -611,7 +611,6 @@ export function DreamCareerStudentGuide({
     { id: 'what-you-can-do-now', number: '03', title: text.whatYouCanDoNow, intro: text.whatYouCanDoNowIntro, questions: nowQuestions },
   ].filter((chapter) => chapter.questions.length > 0);
 
-  const reviewedSources = guide.sources.filter(isReviewedHttpsSource);
   const questionEntries = chapters.flatMap((chapter) => chapter.questions.map((question) => ({ chapter, question })));
   const questionSignature = questionEntries.map(({ question }) => question.id).join('|');
   const [selectedQuestionId, setSelectedQuestionId] = useState('');
@@ -646,8 +645,8 @@ export function DreamCareerStudentGuide({
     pendingFocusQuestionId.current = '';
   }, [activeQuestionId, focusRequest]);
 
-  const sourcesPanel = reviewedSources.length ? (
-    <GuideEvidenceLinks sources={reviewedSources} text={text} locale={locale} />
+  const sourcesPanel = reviewedGuideSources(guide.sources).length ? (
+    <GuideEvidenceLinks sources={guide.sources} text={text} locale={locale} />
   ) : null;
   if (savedCareer) return <SavedCareerReader careerId={response.career.id} locale={locale} intro={response.career.summary}
     about={aboutQuestions} path={pathQuestions} now={nowQuestions} college={savedCareer.college}
@@ -976,14 +975,17 @@ function examLink(
   if (!exam.officialUrl || !exam.sourceIds?.length) return;
   const now = Date.now();
   const cited = exam.sourceIds.map(id => sources.find(source => source.id === id));
-  if (!cited.every(source => source && isReviewedHttpsSource(source)
-    && source.lastVerifiedAt && Date.parse(source.lastVerifiedAt) <= now
-    && (source.staleAfter === undefined || Date.parse(source.staleAfter) > now))) return;
+  if (!cited.every(source => source && isReviewedHttpsSource(source, now, true))) return;
   return cited.some(source => source?.url === exam.officialUrl) ? exam.officialUrl : undefined;
 }
 
-function isReviewedHttpsSource(source: GuideSource) {
+// Legacy disclosures may show an undated reference without a Verified
+// label. Issuer actions require dated evidence even on older cached guides.
+function isReviewedHttpsSource(source: GuideSource, now: number, requireVerification = false) {
   if (source.reviewStatus !== 'reviewed') return false;
+  const checked = Date.parse(source.lastVerifiedAt ?? '');
+  if (Number.isFinite(checked) ? checked > now : requireVerification) return false;
+  if (source.staleAfter !== undefined && !(Date.parse(source.staleAfter) > now)) return false;
   try {
     const url = new URL(source.url);
     return url.protocol === 'https:' && !url.username && !url.password;
@@ -992,20 +994,25 @@ function isReviewedHttpsSource(source: GuideSource) {
   }
 }
 
+function reviewedGuideSources(sources: GuideSource[]) {
+  const now = Date.now();
+  return sources.filter(source => isReviewedHttpsSource(source, now));
+}
+
 function GuideEvidenceLinks({ ids, sources, text, locale }: {
   ids?: string[]; sources: GuideSource[]; text: GuideLabels; locale: DreamCareerGuideLocale;
 }) {
-  const reviewed = sources.filter(isReviewedHttpsSource);
+  const reviewed = reviewedGuideSources(sources);
   const byId = new Map(reviewed.map(source => [source.id, source]));
   const linked = ids ? Array.from(new Set(ids)).flatMap(id => byId.get(id) ?? []) : reviewed;
   if (!linked.length) return null;
   const inline = ids !== undefined;
   return (
     <details className={`${inline ? 'mt-3' : 'border-t border-border pt-6'} text-sm text-muted-foreground`}>
-      <summary className={`${typography.sourceSummary} ${inline ? 'min-h-[44px]' : ''} cursor-pointer font-semibold text-foreground`}>
+      <summary className={`${typography.sourceSummary} min-h-[44px] cursor-pointer font-semibold text-foreground`}>
         {text.sources}<ChevronDown size={24} aria-hidden="true" />
       </summary>
-      <div className={`${inline ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {linked.map(source => (
           <a key={source.id} href={source.url} target="_blank" rel="noreferrer"
             className="min-h-[44px] break-words border-l-2 border-border py-1 pl-4 hover:border-primary">

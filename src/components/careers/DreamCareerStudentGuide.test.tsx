@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import SavedCareerContractView from './SavedCareerContractView';
 import { parseSavedCareerScreen } from '@/lib/saved-career-screen';
 import gradeFixture from './__fixtures__/grade-facet-client.json';
@@ -409,6 +410,62 @@ describe('DreamCareerStudentGuide', () => {
     fireEvent.click(within(route).getByText('Sources and evidence'));
     expect(within(route).getByRole('link', { name: /Reviewed career source Xtara Editorial Verified/ })).toHaveAttribute('href', 'https://example.com/source');
     expect(screen.getAllByRole('link', { name: 'SQL for beginners' }).some((link) => link.getAttribute('href') === 'https://example.com/sql')).toBe(true);
+  });
+
+  it.each([false, true])('filters outdated evidence in a mixed guide (saved: %s)', saved => {
+    const value = structuredClone(toolLabelsFixture.response) as DreamCareerStudentGuideResponse;
+    const [current] = value.guide.sources;
+    delete current.staleAfter;
+    for (const [id, dates] of Object.entries({
+      expired: { staleAfter: '2020-01-01T00:00:00Z' },
+      future: { lastVerifiedAt: '2099-01-01T00:00:00Z' },
+      'invalid-expiry': { staleAfter: 'unknown' },
+      'blank-expiry': { staleAfter: '   ' },
+      'empty-expiry': { staleAfter: '' },
+      'current-second': { staleAfter: '2099-01-01T00:00:00Z' },
+    })) {
+      value.guide.sources.push({ ...current, id, label: id, url: `https://example.com/${id}`, ...dates });
+    }
+    value.guide.howToGetThere.subjects = [{
+      gradeFacets: [{ id: 'facet-school', gradeIds: ['grade10'], guidance: 'School activity', sourceIds: [current.id] }],
+      subjectId: 'school', gradeIds: ['grade10'], importance: 'helpful',
+      guidance: 'School activity', sourceIds: [current.id],
+    }];
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+    render(<QueryClientProvider client={client}>
+      <DreamCareerStudentGuide response={value} locale="en"
+        savedCareer={saved ? { college: null, grade: 'grade10' } : undefined} />
+    </QueryClientProvider>);
+    const disclosure = screen.getByText('Sources and evidence');
+    fireEvent.click(disclosure);
+    expect(disclosure).toHaveClass('min-h-[44px]');
+    expect(disclosure.nextElementSibling).toHaveClass('mt-3');
+    const links = within(disclosure.closest('details')!).getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual([current.url, 'https://example.com/current-second']);
+  });
+
+  it('returns to global evidence on Overview even without grade facets', () => {
+    const value = structuredClone(toolLabelsFixture.response) as DreamCareerStudentGuideResponse;
+    delete value.guide.sources[0].staleAfter;
+    expect(value.guide.howToGetThere.subjects).toHaveLength(0);
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+    render(<QueryClientProvider client={client}>
+      <DreamCareerStudentGuide response={value} locale="en" savedCareer={{ college: null, grade: 'grade10' }} />
+    </QueryClientProvider>);
+    expect(screen.getByText('Sources and evidence')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Study & colleges' }), { key: 'Enter' });
+    expect(screen.queryByText('Sources and evidence')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Overview' }), { key: 'Enter' });
+    const disclosure = screen.getByText('Sources and evidence');
+    fireEvent.click(disclosure);
+    expect(within(disclosure.closest('details')!).getByRole('link')).toHaveAttribute('href', value.guide.sources[0].url);
+  });
+
+  it('removes empty global and inline disclosures when all references have expired', () => {
+    const value = response();
+    value.guide.sources[0].staleAfter = '2020-01-01T00:00:00Z';
+    render(<DreamCareerStudentGuide response={value} locale="en" />);
+    expect(screen.queryAllByText('Sources and evidence')).toHaveLength(0);
   });
 
   it.each([undefined, 'invalid'])('retains an accessible source without a valid date (%s)', date => {
