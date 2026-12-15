@@ -95,7 +95,7 @@ const english: GuideLabels = {
   coursesAndColleges: 'Which courses and colleges are available?',
   firstJobBridge: 'How do I move from graduation to employment?',
   careerProgression: 'How can my career grow?',
-  employers: 'Which companies hire for this career?',
+  employers: 'Where could I work?',
   opportunities: 'Where can I find an internship?',
   learningResources: 'What other courses and online resources can I take?',
   skills: 'What skills should I develop?',
@@ -493,7 +493,7 @@ export function DreamCareerStudentGuide({
               renderItem={(employer) => (
                 <GuideItem
                   title={employer.website ? <a className="text-primary underline-offset-4 hover:underline" href={employer.website} target="_blank" rel="noreferrer">{employer.name}</a> : employer.name}
-                  meta={`${employer.geography} · ${text.verified} ${formatDate(employer.verifiedAt, locale)}`}
+                  meta={employerMetadata(employer.geography, employer.verifiedAt, text.verified, locale)}
                 />
               )}
             />
@@ -1047,6 +1047,14 @@ function itemKey(item: unknown, index: number) {
   if (item && typeof item === 'object' && 'skillId' in item && typeof item.skillId === 'string') return item.skillId;
   if (item && typeof item === 'object' && 'toolId' in item && typeof item.toolId === 'string') return item.toolId;
   return index;
+}
+
+function employerMetadata(geography: string, verifiedAt: string, label: string, locale: DreamCareerGuideLocale) {
+  if (!verifiedAt) return geography;
+  // A calendar date has no timezone. Only instants should move to the viewer's local day.
+  const value = /^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) ? verifiedAt + 'T00:00:00' : verifiedAt;
+  if (Number.isNaN(Date.parse(value))) return geography;
+  return [geography, `${label} ${formatDate(value, locale)}`].filter(Boolean).join(' · ');
 }
 
 function formatDate(value: string, locale: DreamCareerGuideLocale) {

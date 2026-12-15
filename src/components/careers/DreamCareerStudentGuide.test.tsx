@@ -254,6 +254,16 @@ describe('DreamCareerStudentGuide', () => {
   beforeEach(() => window.history.replaceState(null, '', '/'));
   afterEach(() => vi.unstubAllGlobals());
 
+  it.each(['2026-08-01', '', 'unavailable'])('formats employer verification without exposing raw dates (%s)', verifiedAt => {
+    const value = response();
+    value.resolved.employers[0].verifiedAt = verifiedAt;
+    render(<DreamCareerStudentGuide embedded response={value} locale="en" />);
+    const employer = screen.getByRole('link', { name: 'Data Systems India' });
+    expect(employer).toHaveAttribute('href', 'https://example.com/employer');
+    expect(employer.parentElement?.nextElementSibling?.textContent)
+      .toBe(verifiedAt === '2026-08-01' ? 'India · Verified 1 Aug 2026' : 'India');
+  });
+
   it('renders the three chapters in order and exposes all 18 learner questions when facts are available', () => {
     render(<DreamCareerStudentGuide response={response()} locale="en" />);
 
@@ -276,7 +286,7 @@ describe('DreamCareerStudentGuide', () => {
       'Which courses and colleges are available?',
       'How do I move from graduation to employment?',
       'How can my career grow?',
-      'Which companies hire for this career?',
+      'Where could I work?',
       'Where can I find an internship?',
       'What other courses and online resources can I take?',
       'What skills should I develop?',
@@ -482,7 +492,7 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.queryByRole('heading', { name: 'How much can I earn?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Who can I learn from?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What related careers can I pursue?' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Which companies hire for this career?' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Where could I work?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Where can I find an internship?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What tools should I learn?' })).not.toBeInTheDocument();
     expect(screen.queryByText(/not available yet/i)).not.toBeInTheDocument();
@@ -658,7 +668,7 @@ describe('DreamCareerStudentGuide', () => {
       'Which courses and colleges are available?',
       'How do I move from graduation to employment?',
       'How can my career grow?',
-      'Which companies hire for this career?',
+      'Where could I work?',
       'Where can I find an internship?',
       'Path extra',
       'What I can do now',
