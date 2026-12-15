@@ -11,6 +11,7 @@ export async function getDreamCareerStudentGuide(
   careerId: string,
   options: {
     locale: DreamCareerGuideLocale;
+    screen?: boolean;
     grade?: import('@/types/dream-career-student-guide').StudentGuideGrade;
     location?: { city?: string; state?: string; country?: string };
     signal?: AbortSignal;
@@ -20,9 +21,16 @@ export async function getDreamCareerStudentGuide(
   const query = new URLSearchParams({ locale: options.locale });
   appendLocation(query, options.location);
   if (options.grade) query.set('grade', options.grade);
-  return xtaraApi.get<DreamCareerStudentGuideResponse>(`${path}?${query.toString()}`, {
+  if (options.screen) query.set('screen', '1');
+  const response = await xtaraApi.get<DreamCareerStudentGuideResponse>(`${path}?${query.toString()}`, {
     signal: options.signal,
   });
+  if (!response.screen) return response;
+  const screen = options.screen ? parseSavedCareerScreen(response.screen) : undefined;
+  const valid = screen && screen.careerId === careerId && response.career.id === careerId
+    && screen.locale === options.locale && screen.grade === options.grade
+    && new Set(screen.sections.map(section => section.id)).size === screen.sections.length;
+  return { ...response, screen: valid ? screen : undefined };
 }
 
 export async function getDreamCareerStudentContext(

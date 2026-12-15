@@ -67,3 +67,27 @@ describe('Dream Career Student Guide API adapter', () => {
   });
 
 });
+
+describe('opt-in public screen', () => {
+  const screen = { schemaVersion: 1, careerId: 'doctor', title: 'Medicine', summary: '', grade: 'grade10',
+    locale: 'en', englishFallback: false, sections: [{ id: 'study', title: 'Study', blocks: [{ kind: 'text', text: 'Study example' }] }] };
+  const guide = { careerId: 'doctor' };
+  const request = { locale: 'en', grade: 'grade10', screen: true } as const;
+
+  it('uses the public guide path and keeps both the guide and the requested screen', async () => {
+    mocks.get.mockResolvedValueOnce({ career: { id: 'doctor' }, guide, screen });
+    const result = await getDreamCareerStudentGuide('doctor', request);
+    expect(mocks.get).toHaveBeenLastCalledWith('/api/v1/dream-careers/doctor/student-guide?locale=en&grade=grade10&screen=1', { signal: undefined });
+    expect(result.guide).toEqual(guide);
+    expect(result.screen).toEqual(screen);
+  });
+
+  it.each([undefined, { ...screen, schemaVersion: 2 }, { ...screen, careerId: 'other' },
+    { ...screen, grade: 'grade12' }, { ...screen, locale: 'ta' }, { ...screen, sections: [] },
+    { ...screen, sections: [...screen.sections, ...screen.sections] }])('retains the guide when the screen is absent or mismatched', async value => {
+    mocks.get.mockResolvedValueOnce({ career: { id: 'doctor' }, guide, screen: value });
+    const result = await getDreamCareerStudentGuide('doctor', request);
+    expect(result.screen).toBeUndefined();
+    expect(result.guide).toEqual(guide);
+  });
+});

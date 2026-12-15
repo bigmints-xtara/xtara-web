@@ -175,32 +175,35 @@ function DreamCareerContent() {
   });
   const studentContext = savedEntry ? (savedContext.isError ? undefined : savedContext.data) : directContext;
   const contextFailed = savedEntry ? savedContext.isError : directContextFailed;
-  const loadGuide = useCallback(async (signal?: AbortSignal) => {
+  const savedScreen = savedEntry && studentContext?.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
+    && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
+  const requestScreen = savedEntry && studentContext?.saved === true && !savedScreen;
+  const loadGuide = useCallback(async (signal?: AbortSignal, refresh = false) => {
     setLoading(true);
     setLoadFailed(false);
     setMissingGuideCareer(null);
     try {
       const location = studentContext?.location;
       const next = await queryClient.fetchQuery({
-        queryKey: ['career-guide', roleId, guideLocale, studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
-        queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, signal }),
-        staleTime: 300_000, retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
+        queryKey: ['career-guide', roleId, guideLocale, requestScreen ? 'screen' : 'guide', studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
+        queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, screen: requestScreen, signal }),
+        staleTime: refresh ? 0 : 300_000, retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
       });
       if (!signal?.aborted) setResponse(next);
     } catch (error) {
       if (!signal?.aborted) {
-        setResponse(null);
         const identity = careerIdentityFromMissingGuide(error);
+        // A failed section retry must leave its existing message and retry action in reach.
+        if (!refresh || (error instanceof XtaraApiError && error.status >= 400 && error.status < 500)) setResponse(null);
         if (identity) setMissingGuideCareer(identity);
         else setLoadFailed(true);
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, queryClient]);
+  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, requestScreen, queryClient]);
 
-  const screen = savedEntry && studentContext?.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
-    && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
+  const screen = savedScreen ?? (requestScreen && response?.screen?.grade === studentContext?.grade ? response?.screen : undefined);
   const needsCatalogue = savedEntry && screen
     ? !screen.illustration
     : !studentContext?.study && Boolean(response || missingGuideCareer);
@@ -209,11 +212,11 @@ function DreamCareerContent() {
   const artwork = screen?.illustration ? { illustration: screen.illustration } : resolveCareerArtwork(catalogue, publishedCareer);
   const waitForScreen = Boolean(user && !user.isAnonymous) && !contextFailed && !studentContext;
   useEffect(() => {
-    if (authLoading || waitForScreen || screen) return;
+    if (authLoading || waitForScreen || savedScreen) return;
     const controller = new AbortController();
     void loadGuide(controller.signal);
     return () => controller.abort();
-  }, [authLoading, waitForScreen, screen, loadGuide]);
+  }, [authLoading, waitForScreen, savedScreen, loadGuide]);
 
   const contextUserId = user?.uid;
   const contextAnonymous = user?.isAnonymous;
@@ -390,7 +393,7 @@ function DreamCareerContent() {
           </div>
         </div>
       </header>
-      {screen ? <SavedCareerContractView screen={withCatalogueSpecializations(screen, catalogue)} retry={() => void savedContext.refetch()} /> : response ? <DreamCareerStudentGuide response={response} locale={guideLocale} savedCareer={{ college, grade: studentContext?.grade }}
+      {screen ? <SavedCareerContractView screen={withCatalogueSpecializations(screen, catalogue)} retry={() => { if (savedScreen) void savedContext.refetch(); else void loadGuide(undefined, true); }} /> : response ? <DreamCareerStudentGuide response={response} locale={guideLocale} savedCareer={{ college, grade: studentContext?.grade }}
         showCourseOptions={false} onRetryRelationship={subsection => void retryRelationship(subsection)} retryingRelationships={retryingRelationships} />
         : <SavedCareerReader careerId={savedIdentity.id} locale={guideLocale} intro={savedIdentity.summary} college={college} />}
       {response && (available('whatYouDo') || available('educationRoutes') || available('starterActivity')) && slides.length > 0 &&

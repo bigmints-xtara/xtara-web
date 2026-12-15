@@ -408,6 +408,36 @@ describe('Dream Career Student Guide page', () => {
     expect(mocks.getContext).not.toHaveBeenCalled();
   });
 
+  it('uses only the public document after a saved context without a screen and refreshes that document on retry', async () => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    mocks.getContext.mockResolvedValue({ careerId: 'data-engineer', saved: true, grade: 'grade10', location: {} });
+    const sample = { schemaVersion: 1, careerId: 'data-engineer', title: 'Data Engineer', summary: 'Career summary', locale: 'en',
+      grade: 'grade10', englishFallback: false,
+      tabs: [{ id: 'overview', title: 'Overview', sectionIds: ['work'] }, { id: 'study', title: 'Study', sectionIds: ['study'] }],
+    };
+    const work = { id: 'work', title: 'Work', blocks: [{ kind: 'text', text: 'Work example' }] };
+    const document = (blocks: unknown[]) => ({ ...guideResponse(), screen: { ...sample, sections: [work, { id: 'study', title: 'Study routes', blocks }] } });
+    mocks.getGuide.mockResolvedValueOnce(document([{ kind: 'action', action: 'retry', label: 'Retry the guide' }]))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(document([{ kind: 'text', text: 'A single route' }]));
+    mountCareer();
+    fireEvent.keyDown(await screen.findByRole('tab', { name: 'Study' }), { key: 'Enter' });
+    const retry = await screen.findByRole('button', { name: 'Retry the guide' });
+    await act(async () => { fireEvent.click(retry); });
+    expect(mocks.getGuide).toHaveBeenCalledTimes(2);
+    expect(retry).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Study' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(retry);
+    expect(await screen.findByText('A single route')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Study' })).toHaveAttribute('aria-selected', 'true');
+    expect(mocks.getContext).toHaveBeenCalledTimes(1);
+    expect(mocks.getGuide).toHaveBeenCalledTimes(3);
+    expect(mocks.getGuide).toHaveBeenCalledWith('data-engineer', expect.objectContaining({ grade: 'grade10', screen: true }));
+    expect(mocks.getOverview).not.toHaveBeenCalled();
+  });
+
   it('uses the authenticated panel order and study actions without fetching legacy editorial sources', async () => {
     mocks.mvp = true;
     mocks.user = { uid: 'student-1', isAnonymous: false };

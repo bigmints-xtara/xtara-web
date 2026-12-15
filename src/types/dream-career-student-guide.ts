@@ -344,6 +344,7 @@ export interface CareerGuideRelationshipError {
 }
 
 export interface DreamCareerStudentGuideResponse {
+  screen?: import('@/lib/saved-career-screen').SavedCareerScreen;
   career: CareerIdentityView;
   guide: Omit<DreamCareerStudentGuideV1, 'whatYouCanDoNow'> & {
     whatYouCanDoNow: Omit<DreamCareerStudentGuideV1['whatYouCanDoNow'], 'entranceExams'> & {
