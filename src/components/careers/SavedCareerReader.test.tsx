@@ -37,7 +37,7 @@ it.each(['en', 'hi', 'ml', 'ta'] as Locale[])('uses the requested %s layout, lan
   expect(screen.getByText('Published entry example').closest('#how-to-get-there')).toBeTruthy();
   expect(screen.queryByText(copy.school)).toBeNull();
   expect(Boolean(screen.queryByText(copy.englishFallback))).toBe(locale !== 'en');
-  expect(screen.getByText('Programme handbook')).toHaveAttribute('href', 'https://example.edu/programme');
+  expect(screen.getByRole('link', { name: 'Programme handbook' })).toHaveAttribute('href', 'https://example.edu/programme');
   expect(screen.getByRole('tabpanel', { name: copy.tabs.study })).toBeVisible();
 });
 
@@ -68,4 +68,48 @@ it.each([false, true])('only exact facet identity/evidence suppresses the saved 
   if (exact) expect(screen.queryByText('Original bounded answer')).toBeNull();
   else expect(screen.getByText('Original bounded answer')).toBeVisible();
   expect(getCareerOverview).toHaveBeenCalledWith(overview.id, expect.any(AbortSignal), 'en', 'grade9');
+});
+
+it('recovers from an overview failure without losing the grade, requirement or source destination', async () => {
+  const overview: CareerOverview = {
+    schemaVersion: 1, id: 'data-scientist', title: 'Data Science', overview: 'Data', locale: 'en',
+    translationFallback: false, directionIds: [], whatYouDo: { summary: '', activities: ['Review data'] },
+    skills: [], workplaces: [], jobRoles: [], earnings: { status: 'unavailable', reason: 'reviewed_evidence_required' },
+    studyPaths: {
+      grades8To10: [
+        { id: 'current', kind: 'subject', description: 'Compare two values', gradeIds: ['grade9', 'grade10'], requirement: 'helpful', geography: 'India', sourceIds: ['school'] },
+        { id: 'other', kind: 'subject', description: 'Different activity', gradeIds: ['grade8'], requirement: 'required', sourceIds: [] },
+      ],
+      afterGrade10: [],
+      afterGrade12: [{ id: 'later', kind: 'education_stage', description: 'Compare routes', gradeIds: [], requirement: 'one_possible_route', sourceIds: [] }],
+    },
+    sources: [{ id: 'school', label: 'School guide', url: 'https://example.edu/study' }], studyOptions: 'unavailable',
+  };
+  const get = vi.mocked(getCareerOverview).mockReset().mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValue(overview);
+  const client = new QueryClient();
+  const reader = (grade: string) => <QueryClientProvider client={client}><SavedCareerReader careerId={overview.id} locale="en"
+    grade={grade} intro="Data" path={education} college={<div />} /></QueryClientProvider>;
+  const view = render(reader('grade9'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: savedCareerCopy.en.tabs.study }), {key: 'Enter'});
+  expect(await screen.findByText(savedCareerCopy.en.error)).toBeVisible();
+  expect(screen.getByText('Published entry example')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name: /try again|retry/i}));
+  expect(await screen.findByText('Compare two values')).toBeVisible();
+  expect(get.mock.calls.map(args => args[3])).toEqual(['grade9', 'grade9']);
+  for (const label of ['Grade 9, Grade 10', 'Helpful', 'India', 'One Possible Route']) expect(screen.getByText(label)).toBeVisible();
+  expect(screen.queryByText('Different activity')).toBeNull();
+  const source = screen.getByRole('link', {name: 'School guide'});
+  expect(source).toHaveAttribute('target', '_blank');
+  expect(source).toHaveAttribute('rel', 'noopener noreferrer');
+  const opened: string[] = [];
+  source.addEventListener('click', event => { event.preventDefault(); opened.push(source.getAttribute('href')!); });
+  fireEvent.click(source);
+  expect(opened).toEqual(['https://example.edu/study']);
+  view.rerender(reader('grade8'));
+  expect(screen.queryByText('Compare two values')).toBeNull();
+  expect(await screen.findByText('Different activity')).toBeVisible();
+  expect(screen.getByText('Required')).toBeVisible();
+  expect(screen.queryByText('Helpful')).toBeNull();
+  fireEvent.keyDown(screen.getByRole('tab', { name: savedCareerCopy.en.tabs.overview }), {key: 'Enter'});
+  expect(await screen.findByText('Review data')).toBeVisible();
 });

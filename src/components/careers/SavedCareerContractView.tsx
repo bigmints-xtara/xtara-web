@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, ExternalLink, GraduationCap } from 'lucide-react';
+import { ArrowRight, ChevronRight, ExternalLink, GraduationCap, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { ExplorerScene } from './explorer/ExplorerScene';
 import { Button } from '@/components/ui/button';
@@ -25,13 +25,7 @@ export default function SavedCareerContractView({ screen, retry }: { screen: Sav
         <span className="min-w-0">{block.text}</span>
       </h3>;
       case 'list': return <ul key={key} className="list-disc space-y-2 ps-5">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
-      case 'link': return <Button key={key} variant="surface" asChild className={sourceStyles.link}>
-        <a href={block.url} target="_blank" rel="noopener noreferrer">
-          <span className={sourceStyles.icon} aria-hidden="true"><ExternalLink size={21} /></span>
-          <span className={sourceStyles.label}>{block.label}</span>
-          <ChevronRight size={20} className={sourceStyles.chevron} aria-hidden="true" />
-        </a>
-      </Button>;
+      case 'link': return renderSavedSource(block.label, block.url, key);
       case 'specializations': return <ul key={key} className={styles.choices}>
         {block.items.map(item => <li key={item.id} className="min-w-0">
           <Card className="h-full gap-0 rounded-none border-0 border-b bg-transparent py-0">
@@ -49,11 +43,25 @@ export default function SavedCareerContractView({ screen, retry }: { screen: Sav
       </ul>;
       case 'offering': return <div key={block.offering.offeringId} className="rounded-xl border border-border bg-card px-4"><SavedOfferingLink careerId={screen.careerId} offering={block.offering} label={block.matchLabel} /></div>;
       case 'action':
-        if (block.action === 'retry') return <Button key={key} onClick={retry}>{block.label}</Button>;
+        if (block.action === 'retry') return <Button key={key} variant="surface" className={sourceStyles.link} onClick={retry}>
+          <span className={sourceStyles.icon} aria-hidden="true"><RefreshCw size={21} /></span>
+          <span className={sourceStyles.label}>{block.label}</span>
+          <ChevronRight size={20} className={sourceStyles.chevron} aria-hidden="true" />
+        </Button>;
         return <Button key={key} asChild><Link href={block.action === 'all_states' ? studyHref + '&state=all' : studyHref}>{block.label}</Link></Button>;
     }
   };
   return <SavedCareerSections tabs={screen.tabs} locale={screen.locale} englishFallback={screen.englishFallback} sections={screen.sections.map(section => ({
     id: anchors[section.id] ?? `guide-section-${section.id}`, semanticId: section.id, title: section.title, content: section.blocks.map(render),
   }))} />;
+}
+
+export function renderSavedSource(label: string, url: string, key: number) {
+  return <Button key={key} variant="surface" asChild className={sourceStyles.link}>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          <span className={sourceStyles.icon} aria-hidden="true"><ExternalLink size={21} /></span>
+          <span className={sourceStyles.label}>{label}</span>
+          <ChevronRight size={20} className={sourceStyles.chevron} aria-hidden="true" />
+        </a>
+      </Button>;
 }

@@ -1,12 +1,13 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
 import { getCareerOverview } from '@/lib/career-overview-api';
 import { XtaraApiError } from '@/lib/api/client';
-import type { CareerOverview } from '@/types/career-overview';
+import { enumLabel, formatGrade } from './guide-labels';
+import { renderSavedSource } from './SavedCareerContractView';
 import SavedCareerSections from './SavedCareerSections';
 import { savedCareerCopy } from './saved-career-copy';
 import { studyOptionsCopy } from './study-options-copy';
@@ -29,29 +30,26 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
   college: ReactNode; guideSources?: ReactNode; fallbackText?: string; guideInEnglish?: boolean; grade?: string; sourcedSubjectFacets?: import('@/types/dream-career-student-guide').CareerSubjectGradeFacet[];
 }) {
   const copy = savedCareerCopy[locale];
-  const queryClient = useQueryClient();
-  const [overview, setOverview] = useState<CareerOverview | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    queryClient.fetchQuery({
-      queryKey: ['career-overview', careerId, locale, grade ?? ''], queryFn: ({ signal }) => grade ? getCareerOverview(careerId, signal, locale, grade as import('@/types/dream-career-student-guide').StudentGuideGrade) : getCareerOverview(careerId, signal, locale),
-      staleTime: 300_000, retry: false, meta: { authScope: 'public' },
-    }).then(value => {
-      if (controller.signal.aborted) return;
-      setOverview(value);
-      setStatus('ready');
-    }).catch(error => {
-      if (!controller.signal.aborted) setStatus(error instanceof XtaraApiError && error.status === 404 ? 'missing' : 'failed');
-    });
-    return () => controller.abort();
-  }, [careerId, locale, grade, attempt, queryClient]);
+  const { data: overview, error, isPending, isFetching, refetch } = useQuery({
+    queryKey: ['career-overview', careerId, locale, grade ?? ''],
+    queryFn: ({ signal }) => grade
+      ? getCareerOverview(careerId, signal, locale, grade as import('@/types/dream-career-student-guide').StudentGuideGrade)
+      : getCareerOverview(careerId, signal, locale),
+    staleTime: 300_000, retry: false, meta: { authScope: 'public' },
+  });
+  const missing = error instanceof XtaraApiError && error.status === 404;
+  const failed = Boolean(error) && !missing;
+  function retryStudy() {
+    // If Study was the only tab, the successful read may add Overview before it.
+    if (!window.location.hash) window.history.replaceState(window.history.state, '', '#career-study');
+    void refetch();
+  }
   const sources = (ids: string[]) => {
-    const links = overview?.sources.filter(source => ids.includes(source.id) && /^https:\/\//i.test(source.url));
-    return links?.length ? <details className="mt-2 text-sm"><summary className="w-fit cursor-pointer font-semibold text-primary">{copy.sources}</summary>
-      <ul>{links.map(source => <li key={source.id}><a href={source.url} target="_blank" rel="noreferrer" className="inline-block py-2 underline">{source.label}</a></li>)}</ul>
-    </details> : null;
+    return ids.map((id, index) => {
+      const source = overview?.sources.find(item => item.id === id);
+      if (!source || !/^https:\/\//i.test(source.url)) return null;
+      return renderSavedSource(source.label, source.url, index);
+    });
   };
   const work: Question[] = about.filter(item => item.id !== 'earnings');
   const professionalTopics = new Set(['first-job-bridge', 'career-progression', 'employers', 'opportunities']);
@@ -59,7 +57,7 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
     || (careerId === 'ai-governance-specialist' && item.id.endsWith('legacy-entry-routes'));
   const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(value => b.includes(value));
   const coveredFacets = sourcedSubjectFacets.length > 0 && sourcedSubjectFacets.every(facet => Object.values(overview?.studyPaths ?? {}).some(rows => rows.some(row =>
-    row.id === `guide:${facet.id}` && row.description === facet.guidance && sameSet(row.gradeIds, facet.gradeIds)
+    (!grade || !row.gradeIds.length || row.gradeIds.includes(grade)) && row.id === `guide:${facet.id}` && row.description === facet.guidance && sameSet(row.gradeIds, facet.gradeIds)
     && sameSet(row.sourceIds, facet.sourceIds.map(id => `guide:${id}`)))));
   const preparation = path.filter(item => !isProfessional(item) && !(item.id === 'subjects' && coveredFacets));
   const progression = path.filter(isProfessional);
@@ -77,7 +75,8 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
     </> });
   }
   const phases = (['grades8To10', 'afterGrade10', 'afterGrade12'] as const).flatMap((key, index) => {
-    const items = overview?.studyPaths[key] ?? [];
+    const items = (overview?.studyPaths[key] ?? []).filter(item =>
+      !grade || !item.gradeIds?.length || item.gradeIds.includes(grade));
     return items.length ? [{ key, label: copy.stages[index], items }] : [];
   });
   const studentPhase = grade === 'grade12' ? 'afterGrade12' : grade === 'grade11' || grade === 'grade10' ? 'afterGrade10' : 'grades8To10';
@@ -88,13 +87,16 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
       <h3 className="font-semibold text-foreground">{phase.label}</h3>
       <ul className="mt-2 space-y-3">{phase.items.map(item => <li key={item.id} className="border-s-2 border-border ps-3">
         {(item.title || item.pathwayTitle) && <strong className="text-foreground">{item.title || item.pathwayTitle}</strong>}
-        <p>{item.description}</p>{item.geography && <p className="text-sm">{item.geography}</p>}{sources(item.sourceIds)}
+        <p>{item.description}</p>
+          {Boolean(item.gradeIds?.length) && <p className="text-sm">{item.gradeIds.map(id => formatGrade(id, locale)).join(', ')}</p>}
+          {item.requirement && <p className="text-sm">{enumLabel(item.requirement === 'one_possible_route' ? 'onePossibleRoute' : item.requirement, locale)}</p>}
+          {item.geography && <p className="text-sm">{item.geography}</p>}{sources(item.sourceIds)}
       </li>)}</ul>
     </section>)}
     {preparation.length > 0 && <Questions items={preparation} />}
-    {!phases.length && !preparation.length && (status === 'ready' || status === 'missing') && <p>{copy.school}</p>}
-    {!preparation.length && status === 'loading' && <p role="status">{copy.loading}</p>}
-    {status === 'failed' && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" onClick={() => { setStatus('loading'); setAttempt(value => value + 1); }}>{studyOptionsCopy[locale].retry}</Button></div>}
+    {!phases.length && !preparation.length && (!isPending && !failed) && <p>{copy.school}</p>}
+    {!preparation.length && isPending && <p role="status">{copy.loading}</p>}
+    {failed && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" disabled={isFetching} onClick={retryStudy}>{studyOptionsCopy[locale].retry}</Button></div>}
   </> });
   sections.push({ id: 'courses-and-colleges', title: copy.colleges, content: college });
   if (practice.length || overview?.skills.length) sections.push({ id: 'what-you-can-do-now', title: copy.skills, content: <>
