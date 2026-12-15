@@ -417,7 +417,13 @@ function DreamCareerContent() {
       </PageFrame>
     );
   }
-  if (loadFailed || !response) return <PageFrame><DreamCareerStudentGuideError locale={guideLocale} onRetry={() => void loadGuide()} /></PageFrame>;
+  if (loadFailed || !response) {
+    const retry = () => {
+      if (savedEntry && savedContext.isError) void savedContext.refetch();
+      else void loadGuide();
+    };
+    return <PageFrame><DreamCareerStudentGuideError locale={guideLocale} onRetry={retry} /></PageFrame>;
+  }
 
   const guide = response.guide;
   const covered = (questionId: CareerGuideQuestionId) => {
