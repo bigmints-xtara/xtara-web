@@ -1,3 +1,5 @@
+import SavedCareerContractView from './SavedCareerContractView';
+import { parseSavedCareerScreen } from '@/lib/saved-career-screen';
 import gradeFixture from './__fixtures__/grade-facet-client.json';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -396,6 +398,19 @@ describe('DreamCareerStudentGuide', () => {
     const earnings = await screen.findByRole('region', { name: 'How much can I earn?' });
     await waitFor(() => expect(earnings).toHaveFocus());
     expect(document.getElementById('guide-question-earnings')).toBe(earnings);
+  });
+
+  it('keeps the reviewed tool importance between its name and exercise on saved Overview', () => {
+    const saved = parseSavedCareerScreen(toolLabelsFixture.screen);
+    expect(saved).not.toBeNull();
+    render(<SavedCareerContractView screen={saved!} retry={vi.fn()} />);
+    const name = screen.getByText('Git');
+    const importance = screen.getByText('Useful');
+    const exercise = screen.getByText('Compare revisions of a small project.');
+    expect(name.compareDocumentPosition(importance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(importance.compareDocumentPosition(exercise) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('Unreviewed tool label')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unreviewed tool prose.')).not.toBeInTheDocument();
   });
 
   it('renders the API-generated tool label and withholds unreviewed guide-body label proposals', () => {
