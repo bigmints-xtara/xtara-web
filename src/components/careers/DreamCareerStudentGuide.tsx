@@ -976,7 +976,9 @@ function isReviewedHttpsSource(source: GuideSource) {
 function GuideEvidenceLinks({ ids, sources, text, locale }: {
   ids?: string[]; sources: GuideSource[]; text: GuideLabels; locale: DreamCareerGuideLocale;
 }) {
-  const linked = sources.filter(source => (!ids || ids.includes(source.id)) && isReviewedHttpsSource(source));
+  const reviewed = sources.filter(isReviewedHttpsSource);
+  const byId = new Map(reviewed.map(source => [source.id, source]));
+  const linked = ids ? Array.from(new Set(ids)).flatMap(id => byId.get(id) ?? []) : reviewed;
   if (!linked.length) return null;
   const inline = ids !== undefined;
   return (

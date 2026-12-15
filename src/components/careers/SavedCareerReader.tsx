@@ -81,6 +81,7 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
   });
   const studentPhase = grade === 'grade12' ? 'afterGrade12' : grade === 'grade11' || grade === 'grade10' ? 'afterGrade10' : 'grades8To10';
   sections.push({ id: 'how-to-get-there', title: copy.study, content: <>
+    {failed && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" disabled={isFetching} onClick={retryStudy}>{studyOptionsCopy[locale].retry}</Button></div>}
     {phases.length > 1 && <div className="flex flex-wrap gap-x-4">{phases.map(phase =>
       <a key={phase.key} className={`inline-flex min-h-11 items-center text-sm text-primary underline ${phase.key === studentPhase ? 'font-bold' : ''}`} href={`#study-${phase.key}`}>{phase.label}</a>)}</div>}
     {phases.map(phase => <section id={`study-${phase.key}`} key={phase.key} className="scroll-mt-24">
@@ -96,7 +97,6 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
     {preparation.length > 0 && <Questions items={preparation} />}
     {!phases.length && !preparation.length && (!isPending && !failed) && <p>{copy.school}</p>}
     {!preparation.length && isPending && <p role="status">{copy.loading}</p>}
-    {failed && <div role="status"><p>{copy.error}</p><Button variant="link" className="min-h-11" disabled={isFetching} onClick={retryStudy}>{studyOptionsCopy[locale].retry}</Button></div>}
   </> });
   sections.push({ id: 'courses-and-colleges', title: copy.colleges, content: college });
   if (practice.length || overview?.skills.length) sections.push({ id: 'what-you-can-do-now', title: copy.skills, content: <>

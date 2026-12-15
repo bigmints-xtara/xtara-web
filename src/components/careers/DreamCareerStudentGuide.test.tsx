@@ -314,6 +314,26 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
+  it('keeps the declared activity source order and skips pending evidence', () => {
+    const value = response();
+    const first = value.guide.sources[0];
+    value.guide.sources.push(
+      { ...first, id: 'pending', reviewStatus: 'pending', url: 'https://example.com/pending' },
+      { ...first, id: 'second', url: 'https://example.com/second' },
+    );
+    value.guide.additionalTopics = [{
+      id: 'catalogue-guidance-1-item-reading', chapter: 'howToGetThere',
+      title: 'Classroom activity', summary: 'Explain the passage to a classmate.',
+      blocks: [], sourceIds: ['second', 'pending', first.id],
+    }];
+    render(<DreamCareerStudentGuide response={value} locale="en" />);
+    const activity = within(screen.getByRole('region', { name: 'Classroom activity' }));
+    fireEvent.click(activity.getByText('Sources and evidence'));
+    expect(activity.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual([
+      'https://example.com/second', 'https://example.com/source',
+    ]);
+  });
+
   it('places additive paragraph, bullet, and resource topics in their declared chapters with stable links', () => {
     const value = response();
     value.guide.additionalTopics = [

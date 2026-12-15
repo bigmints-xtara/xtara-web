@@ -93,7 +93,9 @@ it('recovers from an overview failure without losing the grade, requirement or s
   fireEvent.keyDown(screen.getByRole('tab', { name: savedCareerCopy.en.tabs.study }), {key: 'Enter'});
   expect(await screen.findByText(savedCareerCopy.en.error)).toBeVisible();
   expect(screen.getByText('Published entry example')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', {name: /try again|retry/i}));
+  const retry = screen.getByRole('button', {name: /try again|retry/i});
+  expect(retry.compareDocumentPosition(screen.getByText('Published entry example')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(retry);
   expect(await screen.findByText('Compare two values')).toBeVisible();
   expect(get.mock.calls.map(args => args[3])).toEqual(['grade9', 'grade9']);
   for (const label of ['Grade 9, Grade 10', 'Helpful', 'India', 'One Possible Route']) expect(screen.getByText(label)).toBeVisible();
