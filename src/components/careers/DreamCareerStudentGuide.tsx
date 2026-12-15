@@ -906,6 +906,22 @@ function RelationshipUnavailable({ label, message, retryLabel, retryAccessiblePr
   );
 }
 
+// Use only the supplied context on this projected guide. It cannot establish
+// equivalence to a separately cached overview or grant source visibility.
+function activityContexts({ guide, gradeScope, activityScope: scope }: DreamCareerStudentGuideResponse) {
+  if (!scope || scope.schemaVersion !== 1 || guide.locale !== 'en' ||
+    scope.sourceVersion !== guide.provenance?.sourceVersion ||
+    (gradeScope && gradeScope.grade !== scope.grade) || !Array.isArray(scope.rows)) return;
+  const contexts = new Map<string, string>();
+  for (const row of scope.rows) {
+    if (row?.requirement !== 'optional' || typeof row.contextText !== 'string' || !row.contextText.trim() ||
+      typeof row.topicId !== 'string' || contexts.has(row.topicId) ||
+      guide.additionalTopics.filter(t => t.id === row.topicId && t.chapter === 'howToGetThere').length !== 1) return;
+    contexts.set(row.topicId, row.contextText);
+  }
+  return contexts;
+}
+
 function appendAdditionalTopics(
   questions: GuideQuestion[],
   chapter: CareerAdditionalTopic['chapter'],
@@ -920,7 +936,9 @@ function appendAdditionalTopics(
       : response.resolved.learningResources.map((resource) => [resource.id, resource]),
   );
 
+  const contexts = chapter === 'howToGetThere' ? activityContexts(response) : undefined;
   for (const topic of topics.filter((item) => item.chapter === chapter)) {
+    const context = contexts?.get(topic.id);
     const blocks = topic.blocks.flatMap((block, index) => {
       if (block.type === 'paragraph') return block.text.trim() ? [<p key={`${topic.id}-${index}`}>{block.text}</p>] : [];
       if (block.type === 'bullets') {
@@ -937,6 +955,7 @@ function appendAdditionalTopics(
       title: displayTopicTitle(topic.title),
       content: (
         <>
+          {context ? <p className="mb-3">{context}</p> : null}
           {topic.summary.trim() ? <p>{topic.summary}</p> : null}
           {blocks.length ? <div className="mt-4 space-y-4">{blocks}</div> : null}
           <GuideEvidenceLinks ids={topic.sourceIds} sources={response.guide.sources} text={text} locale={locale} />

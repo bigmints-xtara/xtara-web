@@ -343,7 +343,26 @@ export interface CareerGuideRelationshipError {
   retryable: true;
 }
 
+export interface CareerSchoolActivityScope {
+  schemaVersion: 1;
+  grade?: StudentGuideGrade;
+  sourceVersion: string;
+  originalGuideSha256: string;
+  projectedGuideSha256: string;
+  decisionSha256: string;
+  rows: Array<{
+    topicId: string;
+    originalGradeIds: StudentGuideGrade[];
+    primaryGradeIds: StudentGuideGrade[];
+    optionalRevisionGradeIds: StudentGuideGrade[];
+    placement: 'primary' | 'optionalRevision' | 'unselected';
+    requirement: 'optional';
+    contextText: string;
+  }>;
+}
+
 export interface DreamCareerStudentGuideResponse {
+  activityScope?: CareerSchoolActivityScope;
   gradeScope?: { grade?: StudentGuideGrade; subjectIds: string[]; excludedSourceIds: string[] };
   screen?: import('@/lib/saved-career-screen').SavedCareerScreen;
   career: CareerIdentityView;

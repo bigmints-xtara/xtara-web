@@ -6,6 +6,7 @@ export function matchesGuideGrade(response: DreamCareerStudentGuideResponse, gra
   if (scope !== undefined && (!scope || typeof scope !== 'object' || Array.isArray(scope) || scope.grade !== grade)) {
     return false;
   }
+  if (response.activityScope && response.activityScope.grade !== grade) return false;
   if (!grade) return true;
   const subjects = response.guide?.howToGetThere?.subjects ?? [];
   return Array.isArray(subjects) && subjects.every(subject => {

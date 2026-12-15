@@ -314,6 +314,30 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
+  it('shows only the server context for a unique topic in the current guide', () => {
+    const value = response();
+    const topicId = 'catalogue-guidance-1-item-reading';
+    value.guide.additionalTopics = [{
+      id: topicId, chapter: 'howToGetThere', title: 'Reading',
+      summary: 'Describe a scene.', blocks: [], sourceIds: [],
+    }];
+    const contextText = 'Optional revision · Original grade: Grade 8.';
+    value.activityScope = {
+      schemaVersion: 1, grade: 'grade9', sourceVersion: value.guide.provenance.sourceVersion,
+      originalGuideSha256: 'a'.repeat(64), projectedGuideSha256: 'b'.repeat(64), decisionSha256: 'c'.repeat(64),
+      rows: [{ topicId, contextText, placement: 'optionalRevision', requirement: 'optional',
+        originalGradeIds: ['grade8'], primaryGradeIds: ['grade8'], optionalRevisionGradeIds: ['grade9'] }],
+    };
+    const scope = value.activityScope;
+    const { rerender } = render(<DreamCareerStudentGuide response={value} locale="en" />);
+    expect(screen.getByText(contextText).nextElementSibling).toHaveTextContent('Describe a scene.');
+    for (const invalid of [{...scope, sourceVersion:'other'}, {...scope, rows:[...scope.rows, ...scope.rows]}]) {
+      rerender(<DreamCareerStudentGuide response={{...value, activityScope:invalid}} locale="en" />);
+      expect(screen.queryByText(contextText)).toBeNull();
+      expect(screen.getByText('Describe a scene.')).toBeVisible();
+    }
+  });
+
   it('keeps the declared activity source order and skips pending evidence', () => {
     const value = response();
     const first = value.guide.sources[0];

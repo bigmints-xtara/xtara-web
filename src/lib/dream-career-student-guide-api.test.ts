@@ -106,6 +106,11 @@ describe('Student Guide grade projection', () => {
     await expect(getDreamCareerStudentGuide(id, request)).rejects.toThrow(/grade/i);
   });
 
+  it('rejects a different activity grade even when subject scope matches', async () => {
+    mocks.get.mockResolvedValueOnce({...response(scoped('grade9')), activityScope:{grade:'grade8'}});
+    await expect(getDreamCareerStudentGuide(id, request)).rejects.toThrow(/grade/i);
+  });
+
   it('does not reuse a projected response when no grade was requested', async () => {
     mocks.get.mockResolvedValueOnce(response(scoped('grade9')));
     await expect(getDreamCareerStudentGuide(id, {locale:'en'})).rejects.toThrow(/grade/i);
