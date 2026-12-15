@@ -175,8 +175,8 @@ function DreamCareerContent() {
   });
   const studentContext = savedEntry ? (savedContext.isError ? undefined : savedContext.data) : directContext;
   const contextFailed = savedEntry ? savedContext.isError : directContextFailed;
-  const savedScreen = savedEntry && studentContext?.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
-    && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
+  const savedScreen = savedEntry && studentContext?.saved && studentContext.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
+    && studentContext.screen.grade === studentContext.grade && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
   const requestScreen = savedEntry && studentContext?.saved === true && !savedScreen;
   const loadGuide = useCallback(async (signal?: AbortSignal, refresh = false) => {
     setLoading(true);
@@ -187,7 +187,9 @@ function DreamCareerContent() {
       const next = await queryClient.fetchQuery({
         queryKey: ['career-guide', roleId, guideLocale, requestScreen ? 'screen' : 'guide', studentContext?.grade ?? '', location?.country ?? '', location?.state ?? '', location?.city ?? ''],
         queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, screen: requestScreen, signal }),
-        staleTime: refresh ? 0 : 300_000, retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
+        // An older API may return only the guide. Try for the document again on reopening.
+        staleTime: query => refresh || (requestScreen && !query.state.data?.screen) ? 0 : 300_000,
+        retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
       });
       if (!signal?.aborted) setResponse(next);
     } catch (error) {

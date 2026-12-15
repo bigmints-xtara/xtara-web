@@ -408,6 +408,31 @@ describe('Dream Career Student Guide page', () => {
     expect(mocks.getContext).not.toHaveBeenCalled();
   });
 
+  it.each(['wrong grade', 'older guide'])('recovers on reopening after receiving %s', async kind => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    const doc = { schemaVersion: 1, careerId: 'data-engineer', locale: 'en', grade: 'grade10',
+      englishFallback: false, title: 'Restored screen', summary: 'Fixture',
+      sections: [{ id: 'work', title: 'Work', blocks: [{ kind: 'text', text: 'A single route' }] }] };
+    mocks.getContext.mockResolvedValue({ careerId: doc.careerId, saved: true, grade: doc.grade, location: {},
+      screen: kind === 'wrong grade' ? { ...doc, title: 'Invalid screen', grade: 'grade9' } : undefined });
+    mocks.getGuide.mockResolvedValueOnce(guideResponse()).mockResolvedValue({ ...guideResponse(), screen: doc });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const open = () => render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
+    const first = open();
+    await screen.findByRole('heading', { name: 'Data Engineer', level: 1 });
+    expect(screen.queryByText('Invalid screen')).toBeNull();
+    first.unmount();
+    const second = open();
+    await screen.findByRole('heading', { name: doc.title, level: 1 });
+    second.unmount();
+    open();
+    await screen.findByRole('heading', { name: doc.title, level: 1 });
+    expect(mocks.getGuide).toHaveBeenCalledTimes(2);
+    expect(mocks.getGuide).toHaveBeenLastCalledWith(doc.careerId, expect.objectContaining({ grade: doc.grade, screen: true }));
+  });
+
   it('uses only the public document after a saved context without a screen and refreshes that document on retry', async () => {
     mocks.mvp = true;
     mocks.user = { uid: 'fixture', isAnonymous: false };
