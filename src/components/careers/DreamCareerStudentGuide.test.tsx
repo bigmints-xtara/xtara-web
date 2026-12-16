@@ -265,6 +265,21 @@ describe('DreamCareerStudentGuide', () => {
       .toBe(verifiedAt === '2026-08-01' ? 'India · Verified 1 Aug 2026' : 'India');
   });
 
+  it('keeps work experience type, provider and closing time together across time zones', () => {
+    const value = response();
+    const base = value.resolved.opportunities[0];
+    value.resolved.opportunities = [
+      { ...base, closesAt: '2026-08-31T19:00:00Z' },
+      { ...base, id: 'two', title: 'Workshop assistant', kind: 'apprenticeship', closesAt: '2026-10-01' },
+      { ...base, id: 'three', title: 'Campus', kind: 'placement', closesAt: null },
+    ];
+    render(<DreamCareerStudentGuide embedded response={value} locale="en" />);
+    expect(screen.getByText('Learning Lab · Internship · Closes 1 Sept 2026, 00:30 IST')).toBeInTheDocument();
+    expect(screen.getByText('Learning Lab · Apprenticeship · Closes 1 Oct 2026')).toBeInTheDocument();
+    expect(screen.getByText('Learning Lab · Placement')).toBeInTheDocument();
+    expect(screen.queryByText(/T19:00:00Z/)).not.toBeInTheDocument();
+  });
+
   it('renders the three chapters in order and exposes all 18 learner questions when facts are available', () => {
     render(<DreamCareerStudentGuide response={response()} locale="en" />);
 
@@ -288,7 +303,7 @@ describe('DreamCareerStudentGuide', () => {
       'How do I move from graduation to employment?',
       'How can my career grow?',
       'Where could I work?',
-      'Where can I find an internship?',
+      'Where can I get work experience?',
       'What other courses and online resources can I take?',
       'What skills should I develop?',
       'What tools should I learn?',
@@ -594,7 +609,7 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.queryByRole('heading', { name: 'Who can I learn from?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What related careers can I pursue?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Where could I work?' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Where can I find an internship?' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Where can I get work experience?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What tools should I learn?' })).not.toBeInTheDocument();
     expect(screen.queryByText(/not available yet/i)).not.toBeInTheDocument();
   });
@@ -683,8 +698,8 @@ describe('DreamCareerStudentGuide', () => {
     render(<DreamCareerStudentGuide response={value} locale="en" onRetryRelationship={retry} />);
 
     expect(screen.getByText('Designs, builds, and maintains reliable data systems.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Where can I find an internship?' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry where can I find an internship?' }));
+    expect(screen.getByRole('heading', { name: 'Where can I get work experience?' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry where can I get work experience?' }));
     expect(retry).toHaveBeenCalledWith('opportunities');
   });
 
@@ -770,7 +785,7 @@ describe('DreamCareerStudentGuide', () => {
       'How do I move from graduation to employment?',
       'How can my career grow?',
       'Where could I work?',
-      'Where can I find an internship?',
+      'Where can I get work experience?',
       'Path extra',
       'What I can do now',
       'What other courses and online resources can I take?',

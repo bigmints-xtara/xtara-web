@@ -96,7 +96,7 @@ const english: GuideLabels = {
   firstJobBridge: 'How do I move from graduation to employment?',
   careerProgression: 'How can my career grow?',
   employers: 'Where could I work?',
-  opportunities: 'Where can I find an internship?',
+  opportunities: 'Where can I get work experience?',
   learningResources: 'What other courses and online resources can I take?',
   skills: 'What skills should I develop?',
   tools: 'What tools should I learn?',
@@ -514,12 +514,12 @@ export function DreamCareerStudentGuide({
             <ProgressiveList
               items={resolved.opportunities}
               labels={text}
-              renderItem={(opportunity) => (
-                <GuideItem
-                  title={opportunity.title}
-                  meta={[opportunity.providerName, enumLabel(opportunity.kind, locale), opportunity.closesAt ? `${text.closes} ${formatDate(opportunity.closesAt, locale)}` : ''].filter(Boolean).join(' · ')}
-                />
-              )}
+              renderItem={(opportunity) => {
+                const deadline = opportunityDeadline(opportunity.closesAt, locale);
+                return <GuideItem title={opportunity.title} meta={[
+                  opportunity.providerName, enumLabel(opportunity.kind, locale), deadline && text.closes + ' ' + deadline,
+                ].filter(Boolean).join(' · ')} />;
+              }}
             />
           ) : null}
           {relationFailure('opportunities', text.opportunities)}
@@ -1075,6 +1075,21 @@ function itemKey(item: unknown, index: number) {
   if (item && typeof item === 'object' && 'skillId' in item && typeof item.skillId === 'string') return item.skillId;
   if (item && typeof item === 'object' && 'toolId' in item && typeof item.toolId === 'string') return item.toolId;
   return index;
+}
+
+// Preserve calendar-only entries. An instant can cross midnight in India.
+function opportunityDeadline(value: string | null, locale: DreamCareerGuideLocale): string {
+  if (!value) return '';
+  const when = new Date(value);
+  if (!Number.isFinite(when.getTime())) return '';
+  const day = new Intl.DateTimeFormat(locale + '-IN', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: 'short', day: 'numeric',
+  }).format(when);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return day;
+  const time = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(when);
+  return day + ', ' + time + ' IST';
 }
 
 function employerMetadata(geography: string, verifiedAt: string, label: string, locale: DreamCareerGuideLocale) {

@@ -708,8 +708,8 @@ describe('Dream Career Student Guide page', () => {
 
     mountCareer();
 
-    expect(await screen.findByRole('heading', { name: 'Where can I find an internship?' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry where can I find an internship?' }));
+    expect(await screen.findByRole('heading', { name: 'Where can I get work experience?' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry where can I get work experience?' }));
     expect(await screen.findByText('Data engineering internship')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What will I do?' })).toBeInTheDocument();
     expect(screen.getByText('Designs and maintains reliable data systems.')).toBeInTheDocument();
