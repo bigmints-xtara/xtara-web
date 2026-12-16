@@ -172,10 +172,19 @@ function DreamCareerContent() {
   const savedContext = useQuery({
     queryKey: ['saved-career-context', user?.uid, roleId, guideLocale],
     queryFn: ({ signal }) => getDreamCareerStudentContext(roleId, { signal, expectedUserId: user!.uid, screenLocale: guideLocale }),
-    enabled: savedEntry && !authLoading, staleTime: 60_000, gcTime: 300_000, retry: false,
+    enabled: savedEntry && !authLoading,
+    // A student's grade or Study access can change inside the normal cache window.
+    refetchOnMount: query => query.state.data?.grade ? 'always' : true,
+    staleTime: 60_000, gcTime: 300_000, retry: false,
   });
-  const studentContext = savedEntry ? (savedContext.isError ? undefined : savedContext.data) : directContext;
-  const response = loadedResponse && matchesGuideGrade(loadedResponse, studentContext?.grade) ? loadedResponse : null;
+  const studentContext = savedEntry
+    ? (savedContext.isError || savedContext.fetchStatus !== 'idle' ? undefined : savedContext.data)
+    : directContext;
+  // A separately fetched screen belongs to the context that requested it, even on a same-grade refresh.
+  const contextVersion = savedEntry ? savedContext.dataUpdatedAt : 0;
+  const [loadedVersion, setLoadedVersion] = useState(0);
+  const response = loadedVersion === contextVersion && loadedResponse && matchesGuideGrade(loadedResponse, studentContext?.grade)
+    ? loadedResponse : null;
   const contextFailed = savedEntry ? savedContext.isError : directContextFailed;
   const savedScreen = savedEntry && studentContext?.saved && studentContext.screen?.schemaVersion === 1 && studentContext.screen.careerId === roleId
     && studentContext.screen.grade === studentContext.grade && studentContext.screen.locale === guideLocale ? studentContext.screen : undefined;
@@ -240,13 +249,24 @@ function DreamCareerContent() {
       const location = studentContext?.location;
       const next = await queryClient.fetchQuery({
         queryKey: guideKey,
+        // An imperative screen fetch has no observer to show a paused state.
+        // Let a disconnect reach the existing error and retry UI instead.
+        networkMode: requestScreen ? 'always' : 'online',
         queryFn: ({ signal }) => getDreamCareerStudentGuide(roleId, { locale: guideLocale, location, grade: studentContext?.grade, screen: requestScreen, signal }),
-        // An older API may return only the guide. Try for the document again on reopening.
-        staleTime: query => refresh || (requestScreen && !query.state.data?.screen) ||
-          (query.state.data && !matchesGuideGrade(query.state.data, studentContext?.grade)) ? 0 : 300_000,
+        staleTime: query => {
+          const cached = query.state.data;
+          if (refresh || !cached || !matchesGuideGrade(cached, studentContext?.grade)) return 0;
+          // Retry legacy replies and revalidate grade-bound Study without discarding ordinary guides.
+          if (requestScreen && (!cached.screen ||
+            (studentContext?.grade && cached.screen.sections.some(section => section.id === 'study')))) return 0;
+          return 300_000;
+        },
         retry: false, meta: { authScope: location?.country || location?.state || location?.city ? 'localized' : 'public' },
       });
-      if (!signal?.aborted) setResponse(next);
+      if (!signal?.aborted) {
+        setLoadedVersion(contextVersion);
+        setResponse(next);
+      }
     } catch (error) {
       if (!signal?.aborted) {
         const identity = careerIdentityFromMissingGuide(error);
@@ -258,7 +278,7 @@ function DreamCareerContent() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, requestScreen, queryClient, guideKey]);
+  }, [guideLocale, roleId, studentContext?.location, studentContext?.grade, requestScreen, queryClient, guideKey, contextVersion]);
 
   const screen = savedScreen ?? (requestScreen && response?.screen?.grade === studentContext?.grade ? response?.screen : undefined);
   const needsCatalogue = savedEntry && screen
@@ -415,6 +435,9 @@ function DreamCareerContent() {
     }
   };
 
+  if (!authLoading && savedEntry && savedContext.fetchStatus === 'paused') {
+    return <PageFrame><DreamCareerStudentGuideError locale={guideLocale} onRetry={() => void savedContext.refetch()} /></PageFrame>;
+  }
   if (authLoading || (!screen && (waitForScreen || (loading && !response)))) return <PageFrame><DreamCareerStudentGuideLoading locale={guideLocale} /></PageFrame>;
   const savedIdentity = screen ? { id: screen.careerId, title: screen.title, summary: screen.summary, imageUrl: artwork.illustration?.url } : careerIdentity;
   if (savedEntry && savedIdentity) {

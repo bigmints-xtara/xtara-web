@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AppQueryProvider from '@/lib/query/query-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -428,6 +428,118 @@ describe('Dream Career Student Guide page', () => {
     expect(mocks.getGuide).toHaveBeenCalledTimes(1);
     expect(mocks.getGuide).toHaveBeenCalledWith(doc.careerId, expect.objectContaining({ grade: doc.grade, screen: true }));
     expect(client.getQueryData(key)).toMatchObject({ gradeScope, screen: doc });
+  });
+
+  it.each(['context', 'guide'])('rechecks a graded Study screen from the %s before showing it again', async source => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    const context = { careerId: 'data-engineer', saved: true, grade: 'grade11', location: {} };
+    const document = (text: string) => ({
+      schemaVersion: 1, careerId: context.careerId, locale: 'en', grade: context.grade, englishFallback: false,
+      title: 'Data Engineer', summary: 'Career summary',
+      tabs: [{ id: 'overview', title: 'Overview', sectionIds: ['work'] }, { id: 'study', title: 'Study', sectionIds: ['study'] }],
+      sections: [
+        { id: 'work', title: 'Work', blocks: [{ kind: 'text', text: 'Work example' }] },
+        { id: 'study', title: 'Study routes', blocks: [{ kind: 'text', text }] },
+      ],
+    });
+    const old = document('Previous exercise');
+    const current = document('Current exercise');
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 300_000 } } });
+    const open = () => render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
+    const fromContext = source === 'context';
+    const answer = (screen: typeof old) => fromContext ? { ...context, screen } : context;
+    mocks.getContext.mockResolvedValueOnce(answer(old));
+    mocks.getGuide.mockResolvedValueOnce({ ...guideResponse(), screen: old });
+    const first = open();
+    fireEvent.keyDown(await screen.findByRole('tab', { name: 'Study' }), { key: 'Enter' });
+    expect(await screen.findByText('Previous exercise')).toBeVisible();
+    first.unmount();
+
+    // Access can change before either cache expires, even for the same student and grade.
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    mocks.getContext.mockImplementationOnce(async () => { await pending; return answer(current); });
+    mocks.getGuide.mockResolvedValueOnce({ ...guideResponse(), screen: current });
+    open();
+    expect(screen.queryByRole('tab', { name: 'Study' })).toBeNull();
+    expect(screen.queryByText('Previous exercise')).toBeNull();
+    await act(async () => { release(); await pending; });
+    expect(await screen.findByText('Current exercise')).toBeVisible();
+    expect(mocks.getContext).toHaveBeenCalledTimes(2);
+    expect(mocks.getGuide).toHaveBeenCalledTimes(fromContext ? 0 : 2);
+
+    // A second read can also be triggered without unmounting the current Study tab.
+    let finish!: () => void;
+    const refresh = new Promise<void>(resolve => { finish = resolve; });
+    const latest = document('Updated exercise');
+    mocks.getContext.mockImplementationOnce(async () => {
+      if (fromContext) await refresh;
+      return answer(latest);
+    });
+    mocks.getGuide.mockImplementationOnce(async () => { await refresh; return { ...guideResponse(), screen: latest }; });
+    act(() => { void client.invalidateQueries({ queryKey: ['saved-career-context'] }); });
+    await waitFor(() => expect(fromContext ? mocks.getContext : mocks.getGuide).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(screen.queryByText('Current exercise')).toBeNull());
+    await act(async () => { finish(); await refresh; });
+    expect(await screen.findByText('Updated exercise')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Study', selected: true })).toBeVisible();
+  });
+
+  it('offers retry while a graded context is paused and recovers on reconnect', async () => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const context = { careerId: 'data-engineer', saved: true, grade: 'grade11', location: {} };
+    const doc = { schemaVersion: 1, careerId: context.careerId, locale: 'en', grade: context.grade,
+      englishFallback: false, title: 'Restored screen', summary: 'Fixture',
+      sections: [{ id: 'study', title: 'Study', blocks: [{ kind: 'text', text: 'Study example' }] }] };
+    client.setQueryData(['saved-career-context', 'fixture', context.careerId, 'en'],
+      { ...context, screen: { ...doc, title: 'Expired screen' } });
+    mocks.getContext.mockResolvedValue({ ...context, screen: doc });
+    onlineManager.setOnline(false);
+    try {
+      render(<QueryClientProvider client={client}><DreamCareerPage /></QueryClientProvider>);
+      expect(await screen.findByRole('alert')).toBeVisible();
+      expect(screen.queryByText('Expired screen')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /Try again/i }));
+      expect(mocks.getContext).not.toHaveBeenCalled();
+      act(() => onlineManager.setOnline(true));
+      expect(await screen.findByRole('heading', { name: doc.title, level: 1 })).toBeVisible();
+      expect(mocks.getContext).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
+  it('lets students retry if they go offline between context and the separate Study request', async () => {
+    mocks.mvp = true;
+    mocks.user = { uid: 'fixture', isAnonymous: false };
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('from=dashboard') as ReturnType<typeof useSearchParams>);
+    const context = { careerId: 'data-engineer', saved: true, grade: 'grade11', location: {} };
+    const doc = { schemaVersion: 1, careerId: context.careerId, locale: 'en', grade: context.grade,
+      englishFallback: false, title: 'Fresh document', summary: 'Fixture',
+      sections: [{ id: 'study', title: 'Study', blocks: [{ kind: 'text', text: 'Study example' }] }] };
+    mocks.getContext.mockImplementation(async () => {
+      onlineManager.setOnline(false);
+      return context;
+    });
+    mocks.getGuide.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ ...guideResponse(), screen: doc });
+    try {
+      mountCareer();
+      expect(await screen.findByRole('alert')).toBeVisible();
+      expect(mocks.getGuide).toHaveBeenCalledTimes(1);
+      act(() => onlineManager.setOnline(true));
+      fireEvent.click(screen.getByRole('button', { name: /Try again/i }));
+      expect(await screen.findByRole('heading', { name: doc.title, level: 1 })).toBeVisible();
+      expect(mocks.getGuide).toHaveBeenCalledTimes(2);
+      expect(mocks.getContext).toHaveBeenCalledTimes(1);
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it.each(['wrong grade', 'older guide'])('recovers on reopening after receiving %s', async kind => {
