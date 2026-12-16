@@ -427,6 +427,27 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.getAllByRole('link', { name: 'SQL for beginners' }).some((link) => link.getAttribute('href') === 'https://example.com/sql')).toBe(true);
   });
 
+  it.each([false, true])('rejects impossible expiry dates without rolling them into another month (saved: %s)', saved => {
+    const value = structuredClone(toolLabelsFixture.response) as DreamCareerStudentGuideResponse;
+    const [current] = value.guide.sources;
+    delete current.staleAfter;
+    const invalid = ['2099', '2099-13-01', '2099-02-30T00:00:00Z', '2099-01-01T24:00:00Z', '2099-01-01T10:00:00+12:79'];
+    const valid = ['2096-02-29', '2096-03-01T00:15:00.123+05:30'];
+    for (const staleAfter of [...invalid, ...valid]) {
+      value.guide.sources.push({ ...current, id: 'date-' + staleAfter, label: staleAfter,
+        url: 'https://example.com/item-' + value.guide.sources.length, staleAfter });
+    }
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+    render(<QueryClientProvider client={client}>
+      <DreamCareerStudentGuide response={value} locale="en"
+        savedCareer={saved ? { college: null, grade: 'grade10' } : undefined} />
+    </QueryClientProvider>);
+    const disclosure = screen.getByText('Sources and evidence');
+    fireEvent.click(disclosure);
+    const links = within(disclosure.closest('details')!).getAllByRole('link');
+    expect(links.map(link => link.querySelector('span')?.textContent)).toEqual([current.label, ...valid]);
+  });
+
   it.each([false, true])('filters outdated evidence in a mixed guide (saved: %s)', saved => {
     const value = structuredClone(toolLabelsFixture.response) as DreamCareerStudentGuideResponse;
     const [current] = value.guide.sources;

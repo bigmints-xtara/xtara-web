@@ -979,13 +979,24 @@ function examLink(
   return cited.some(source => source?.url === exam.officialUrl) ? exam.officialUrl : undefined;
 }
 
+// Some JS runtimes accept a bare year or normalize an impossible day.
+// Match the guide timestamp format and retain UTC days from legacy caches.
+function currentExpiry(value: string, now: number) {
+  if (typeof value !== 'string') return false;
+  const expiry = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.test(expiry)) return false;
+  const day = expiry.slice(0, 10);
+  const midnight = new Date(day + 'T00:00:00Z');
+  return Number.isFinite(midnight.getTime()) && midnight.toISOString().slice(0, 10) === day && Date.parse(expiry) > now;
+}
+
 // Legacy disclosures may show an undated reference without a Verified
 // label. Issuer actions require dated evidence even on older cached guides.
 function isReviewedHttpsSource(source: GuideSource, now: number, requireVerification = false) {
   if (source.reviewStatus !== 'reviewed') return false;
   const checked = Date.parse(source.lastVerifiedAt ?? '');
   if (Number.isFinite(checked) ? checked > now : requireVerification) return false;
-  if (source.staleAfter !== undefined && !(Date.parse(source.staleAfter) > now)) return false;
+  if (source.staleAfter !== undefined && !currentExpiry(source.staleAfter, now)) return false;
   try {
     const url = new URL(source.url);
     return url.protocol === 'https:' && !url.username && !url.password;
