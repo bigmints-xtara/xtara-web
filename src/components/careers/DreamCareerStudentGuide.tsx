@@ -7,7 +7,7 @@ import Skeleton from '@/components/ui/Skeleton';
 import headerStyles from './SavedCareerHeader.module.css';
 import typography from './CareerGuideTypography.module.css';
 import { enumLabel, formatGrade } from './guide-labels';
-import SavedCareerReader from './SavedCareerReader';
+import SavedCareerReader, { type SavedGuideQuestion as GuideQuestion } from './SavedCareerReader';
 import { ChevronDown, GraduationCap, Lightbulb, Sparkles } from 'lucide-react';
 
 import type {
@@ -60,12 +60,6 @@ type GuideLabels = {
   minutes: string;
   sparseGuide: string;
   englishFallback: string;
-};
-
-type GuideQuestion = {
-  id: string;
-  title: string;
-  content: ReactNode;
 };
 
 type GuideChapterModel = {
@@ -468,17 +462,25 @@ export function DreamCareerStudentGuide({
   }
 
   if (current('careerProgression') && guide.howToGetThere.careerProgression.length) {
+    const stages = [...guide.howToGetThere.careerProgression].sort((left, right) => left.order - right.order);
+    const renderStages = (items: typeof stages) => items.length ? (
+      <ProgressiveList
+        disclosureClassName="h-auto min-h-12 whitespace-normal rounded-lg px-3.5 font-semibold"
+        items={items}
+        labels={text}
+        renderItem={(stage) => <GuideItem title={stage.title} meta={enumLabel(stage.level, locale)}>{stage.description}</GuideItem>}
+      />
+    ) : null;
     pathQuestions.push({
       id: 'career-progression',
       title: text.careerProgression,
-      content: (
-        <ProgressiveList
-          disclosureClassName="h-auto min-h-12 whitespace-normal rounded-lg px-3.5 font-semibold"
-            items={[...guide.howToGetThere.careerProgression].sort((left, right) => left.order - right.order)}
-          labels={text}
-          renderItem={(stage) => <GuideItem title={stage.title} meta={enumLabel(stage.level, locale)}>{stage.description}</GuideItem>}
-        />
-      ),
+      content: renderStages(stages),
+      // Only skip the exact guide stages already rendered with their Overview citations.
+      withoutProjectedRoles: roles => renderStages(stages.filter(item => !roles.some(role =>
+        role.id === 'guide:' + item.id && role.stage === item.level && role.label === item.title &&
+        role.description === item.description && item.sourceIds?.length > 0 &&
+        role.sourceIds?.length === item.sourceIds.length &&
+        item.sourceIds.every((id, i) => role.sourceIds[i] === 'guide:' + id)))),
     });
   }
 

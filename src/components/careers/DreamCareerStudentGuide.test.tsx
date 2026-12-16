@@ -702,6 +702,41 @@ describe('DreamCareerStudentGuide', () => {
     expect(retry).toHaveBeenCalledWith('courseOptions');
   });
 
+  it.each(['missing', 'exact', 'independent', 'different evidence'])(
+    'preserves progression when the saved Overview is %s', mode => {
+      stubCompactLayout();
+      const value = response();
+      const stages = [4, 2, 1, 3].map(order => ({
+        id: 'example-' + order, order, level: 'junior' as const, title: 'Example ' + order,
+        description: 'Work example ' + order, sourceIds: ['first'],
+      }));
+      value.guide.howToGetThere.careerProgression = stages;
+      const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+      if (mode !== 'missing') {
+        client.setQueryData(['career-overview', value.career.id, 'en', ''], {
+          whatYouDo: { activities: [] }, workplaces: [], skills: [], studyPaths: {}, sources: [],
+          earnings: { status: 'unavailable' }, jobRoles: [{
+            id: mode === 'independent' ? 'overview:other' : 'guide:example-1',
+            stage: 'junior', label: 'Example 1', description: 'Work example 1', jobTitles: [],
+            sourceIds: mode === 'different evidence' ? ['guide:other'] : ['guide:first'],
+          }],
+        });
+      }
+      render(<QueryClientProvider client={client}>
+        <DreamCareerStudentGuide response={value} locale="en" savedCareer={{ college: null }} />
+      </QueryClientProvider>);
+      const region = document.getElementById('guide-question-career-progression')!;
+      expect(region).toBeTruthy();
+      expect(within(region).queryAllByText('Work example 1')).toHaveLength(mode === 'exact' ? 0 : 1);
+      expect(screen.getAllByText('Work example 1')).toHaveLength(['missing', 'exact'].includes(mode) ? 1 : 2);
+      if (mode !== 'exact') {
+        expect(within(region).queryByText('Work example 4')).toBeNull();
+        fireEvent.click(within(region).getByRole('button', { name: 'See all' }));
+      }
+      expect(within(region).getByText('Work example 4')).toBeInTheDocument();
+    },
+  );
+
   it('orders progression examples and exposes the disclosure state', () => {
     const data = response();
     const [first] = data.guide.howToGetThere.careerProgression;

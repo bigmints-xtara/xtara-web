@@ -4,6 +4,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import type { ReactNode } from 'react';
+import type { CareerOverview } from '@/types/career-overview';
 import type { Locale } from '@/i18n/config';
 import { getCareerOverview } from '@/lib/career-overview-api';
 import { XtaraApiError } from '@/lib/api/client';
@@ -13,21 +14,26 @@ import SavedCareerSections from './SavedCareerSections';
 import { savedCareerCopy } from './saved-career-copy';
 import { studyOptionsCopy } from './study-options-copy';
 
-type Question = { id: string; title: string; content: ReactNode };
+export type SavedGuideQuestion = {
+  id: string;
+  title: string;
+  content: ReactNode;
+  withoutProjectedRoles?: (roles: CareerOverview['jobRoles']) => ReactNode;
+};
 type Section = { id: string; title: string; content: ReactNode };
 
 function facts(values: string[]) {
   return <ul className="list-disc space-y-2 ps-5 marker:text-primary">{values.map(value => <li key={value}>{value}</li>)}</ul>;
 }
 
-function Questions({ items }: { items: Question[] }) {
+function Questions({ items }: { items: SavedGuideQuestion[] }) {
   return items.map(item => <section key={item.id} id={`guide-question-${item.id}`} className="scroll-mt-24">
     <h3 className="mb-2 text-base font-semibold text-foreground">{item.title}</h3>{item.content}
   </section>);
 }
 
 export default function SavedCareerReader({ careerId, locale, intro, about = [], path = [], now = [], college, guideSources, fallbackText, guideInEnglish = false, grade, recovery, sourcedSubjectFacets = [] }: {
-  careerId: string; locale: Locale; intro: string; about?: Question[]; path?: Question[]; now?: Question[];
+  careerId: string; locale: Locale; intro: string; about?: SavedGuideQuestion[]; path?: SavedGuideQuestion[]; now?: SavedGuideQuestion[];
   recovery?: { busy: boolean; retry: () => void };
   college: ReactNode; guideSources?: ReactNode; fallbackText?: string; guideInEnglish?: boolean; grade?: string; sourcedSubjectFacets?: import('@/types/dream-career-student-guide').CareerSubjectGradeFacet[];
 }) {
@@ -53,16 +59,20 @@ export default function SavedCareerReader({ careerId, locale, intro, about = [],
       return renderSavedSource(source.label, source.url, index);
     });
   };
-  const work: Question[] = about.filter(item => item.id !== 'earnings');
+  const work: SavedGuideQuestion[] = about.filter(item => item.id !== 'earnings');
   const professionalTopics = new Set(['first-job-bridge', 'career-progression', 'employers', 'opportunities']);
-  const isProfessional = (item: Question) => professionalTopics.has(item.id)
+  const isProfessional = (item: SavedGuideQuestion) => professionalTopics.has(item.id)
     || (careerId === 'ai-governance-specialist' && item.id.endsWith('legacy-entry-routes'));
   const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(value => b.includes(value));
   const coveredFacets = !recovery && sourcedSubjectFacets.length > 0 && sourcedSubjectFacets.every(facet => Object.values(overview?.studyPaths ?? {}).some(rows => rows.some(row =>
     (!grade || !row.gradeIds.length || row.gradeIds.includes(grade)) && row.id === `guide:${facet.id}` && row.description === facet.guidance && sameSet(row.gradeIds, facet.gradeIds)
     && sameSet(row.sourceIds, facet.sourceIds.map(id => `guide:${id}`)))));
   const preparation = path.filter(item => !isProfessional(item) && !(item.id === 'subjects' && coveredFacets));
-  const progression = path.filter(isProfessional);
+  const progression = path.filter(isProfessional).flatMap(item => {
+    if (!item.withoutProjectedRoles || !overview?.jobRoles.length) return [item];
+    const content = item.withoutProjectedRoles(overview.jobRoles);
+    return content == null ? [] : [{ ...item, content }];
+  });
   const practice = now;
   const activities = overview?.whatYouDo.activities.filter(value => value !== intro) ?? [];
   const sections: Section[] = [];
