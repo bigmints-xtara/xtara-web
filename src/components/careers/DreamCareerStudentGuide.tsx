@@ -329,6 +329,7 @@ export function DreamCareerStudentGuide({
           {guide.aboutCareer.activities.length ? (
             <ProgressiveList
               items={guide.aboutCareer.activities}
+              initialCount={savedCareer ? guide.aboutCareer.activities.length : undefined}
               labels={text}
               renderItem={(activity) => <GuideItem title={activity.title}>{activity.description}</GuideItem>}
             />

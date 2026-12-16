@@ -753,6 +753,27 @@ describe('DreamCareerStudentGuide', () => {
     );
   });
 
+  it('keeps all duties visible in the compact saved fallback after returning from Study', () => {
+    stubCompactLayout();
+    const value = response();
+    const activities = value.guide.aboutCareer.activities;
+    activities.push({ ...activities[0], id: 'activity-5', title: 'Share results', description: 'Explain the results to a colleague.' });
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+    render(<QueryClientProvider client={client}>
+      <DreamCareerStudentGuide response={value} locale="en" savedCareer={{ college: null }} />
+    </QueryClientProvider>);
+    const checkDuties = () => {
+      for (const activity of activities) {
+        expect(screen.getAllByText(activity.description)).toHaveLength(1);
+      }
+    };
+    checkDuties();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Study & colleges' }), { key: 'Enter' });
+    expect(screen.queryByText(activities[4].description)).toBeNull();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Overview' }), { key: 'Enter' });
+    checkDuties();
+  });
+
   it('discloses long lists progressively with an explicit See all control', () => {
     render(<DreamCareerStudentGuide response={response()} locale="en" />);
 
