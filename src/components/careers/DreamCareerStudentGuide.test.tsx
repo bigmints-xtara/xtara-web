@@ -725,6 +725,34 @@ describe('DreamCareerStudentGuide', () => {
     expect(section.textContent).not.toContain('Role 4');
   });
 
+  it.each([false, true])('shows every study route directly in saved fallback and keeps full guide disclosure (saved: %s)', saved => {
+    stubCompactLayout();
+    const value = response();
+    const [route] = value.guide.howToGetThere.educationRoutes;
+    value.guide.howToGetThere.educationRoutes = Array.from({ length: 5 }, (_, index) => ({
+      ...route, id: 'route-' + index, title: 'Study option ' + index, description: 'Route description ' + index,
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+    render(<QueryClientProvider client={client}>
+      <DreamCareerStudentGuide response={value} locale="en" savedCareer={saved ? { college: null } : undefined} />
+    </QueryClientProvider>);
+    const study = () => fireEvent.keyDown(screen.getByRole('tab', { name: 'Study & colleges' }), { key: 'Enter' });
+    if (saved) {
+      study();
+      expect(screen.getAllByText(/^Route description /)).toHaveLength(5);
+      fireEvent.keyDown(screen.getByRole('tab', { name: 'Overview' }), { key: 'Enter' });
+      expect(screen.queryByText('Route description 4')).toBeNull();
+      study();
+    } else {
+      const region = screen.getByRole('region', { name: 'What can I study?' });
+      expect(within(region).getAllByText(/^Route description /)).toHaveLength(3);
+      fireEvent.click(within(region).getByRole('button', { name: 'See all' }));
+    }
+    expect(screen.getAllByText(/^Route description /).map(el => el.textContent)).toEqual(
+      value.guide.howToGetThere.educationRoutes.map(item => item.description),
+    );
+  });
+
   it('discloses long lists progressively with an explicit See all control', () => {
     render(<DreamCareerStudentGuide response={response()} locale="en" />);
 

@@ -421,6 +421,7 @@ export function DreamCareerStudentGuide({
       content: (
         <ProgressiveList
           items={guide.howToGetThere.educationRoutes}
+          initialCount={savedCareer ? guide.howToGetThere.educationRoutes.length : undefined}
           labels={text}
           renderItem={(route) => (
             <GuideItem title={route.title} meta={enumLabel(route.routeType, locale)}>
