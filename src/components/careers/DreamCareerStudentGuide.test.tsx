@@ -330,6 +330,30 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
+  it.each([false, true])('keeps eligible sources when no questions remain (compact: %s)', compact => {
+    if (compact) stubCompactLayout();
+    const value = sparseResponse();
+    const [current] = value.guide.sources;
+    delete current.staleAfter;
+    const expired = { ...current, id: 'expired', label: 'Expired', url: 'https://example.com/expired', staleAfter: '2020-01-01T00:00:00Z' };
+    value.guide.sources = [expired, current];
+    const { rerender } = render(<DreamCareerStudentGuide response={value} locale="en" />);
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    const disclosure = screen.getByText('Sources and evidence');
+    fireEvent.click(disclosure);
+    const link = within(disclosure.closest('details')!).getByRole('link');
+    expect(link).toHaveAttribute('href', current.url);
+    expect(link).toHaveTextContent(current.label);
+    expect(link).toHaveAttribute('rel', 'noreferrer');
+
+    const hidden = { ...value, guide: { ...value.guide, sources: [expired] } };
+    rerender(<DreamCareerStudentGuide response={hidden} locale="en" />);
+    expect(screen.queryByText('Sources and evidence')).toBeNull();
+    expect(screen.getByRole('status')).toBeInTheDocument();
+  });
+
   it('shows only the server context for a unique topic in the current guide', () => {
     const value = response();
     const topicId = 'catalogue-guidance-1-item-reading';

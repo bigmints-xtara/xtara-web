@@ -655,9 +655,12 @@ export function DreamCareerStudentGuide({
   if (!chapters.length) {
     return (
       <div data-testid="dream-career-student-guide" className={`${typography.reader} min-w-0 bg-background px-4 py-12 text-foreground dark:bg-background sm:px-6 sm:py-16`}>
-        <p role="status" className="mx-auto max-w-3xl border-l-2 border-accent px-5 text-base leading-7 text-muted-foreground">
-          {text.sparseGuide}
-        </p>
+        <div className="mx-auto max-w-3xl space-y-10">
+          <p role="status" className="border-l-2 border-accent px-5 text-base leading-7 text-muted-foreground">
+            {text.sparseGuide}
+          </p>
+          {sourcesPanel}
+        </div>
       </div>
     );
   }
