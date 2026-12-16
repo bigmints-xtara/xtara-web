@@ -775,6 +775,8 @@ describe('DreamCareerStudentGuide', () => {
     expect(screen.getByTestId('compact-question-reader')).toBeInTheDocument();
     expect(screen.queryByTestId('desktop-question-navigation')).not.toBeInTheDocument();
     expect(screen.getAllByRole('heading', { name: 'What will I do?' })).toHaveLength(1);
+    expect(screen.getAllByText('Clean a tiny dataset')).toHaveLength(1);
+    expect(screen.getAllByText('Find and fix duplicate rows in a simple table.')).toHaveLength(1);
     compact.unmount();
   });
 

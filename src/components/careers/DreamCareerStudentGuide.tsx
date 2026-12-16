@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from "@/components/ui/button";
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import Skeleton from '@/components/ui/Skeleton';
 import headerStyles from './SavedCareerHeader.module.css';
@@ -672,16 +672,7 @@ export function DreamCareerStudentGuide({
       {compactLayout ? (
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14" data-testid="compact-question-reader">
           <div className="min-w-0 space-y-14 sm:space-y-18">
-            {chapters.map((chapter, index) => (
-              <Fragment key={chapter.id}>
-                <GuideChapter chapter={chapter} />
-                {index === 0 ? (
-                  <div className="border-y border-border bg-muted/20 px-5 py-6 sm:px-6" data-testid="compact-guide-widgets">
-                    <GuideUtilityRail response={response} text={text} />
-                  </div>
-                ) : null}
-              </Fragment>
-            ))}
+            {chapters.map((chapter) => <GuideChapter key={chapter.id} chapter={chapter} />)}
             {sourcesPanel}
           </div>
         </div>
