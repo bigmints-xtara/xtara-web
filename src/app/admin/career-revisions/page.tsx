@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readLocalProposal, sendLocalProposal, type LocalProposal } from '@/lib/local-career';
 import { Card } from '@/components/ui/card';
 import { xtaraApi } from '@/lib/api/client';
 
@@ -34,6 +36,11 @@ async function load(collection: Collection, signal: AbortSignal) {
 export default function CareerRevisionsPage() {
   const [items, setItems] = useState<(Revision & { collection: Collection })[] | null>(null);
   const [error, setError] = useState('');
+  const [proposal, setProposal] = useState<LocalProposal | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [reset, setReset] = useState(0);
+  const [receipt, setReceipt] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -49,6 +56,30 @@ export default function CareerRevisionsPage() {
   }, [attempt]);
   const reload = () => { setItems(null); setError(''); setAttempt(value => value + 1); };
 
+  const choose = async (file?: File) => {
+    setProblem('');
+    setReceipt('');
+    setProposal(null);
+    if (!file) return;
+    setBusy(true);
+    try { setProposal(await readLocalProposal(file)); }
+    catch { setProblem('Choose a valid local career proposal under 2 MB.'); }
+    finally { setBusy(false); }
+  };
+  const submit = async () => {
+    if (!proposal || busy) return;
+    setBusy(true);
+    setProblem('');
+    try {
+      setReceipt(await sendLocalProposal(proposal));
+      setReset(count => count + 1);
+      setProposal(null);
+      reload();
+    } catch (caught) {
+      setProblem(caught instanceof Error ? caught.message : 'Unable to submit. Check saved revisions before retrying.');
+      reload();
+    } finally { setBusy(false); }
+  };
   return <div className="h-full overflow-y-auto">
     <div className="mx-auto max-w-4xl space-y-7 p-4 sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -58,6 +89,18 @@ export default function CareerRevisionsPage() {
         </div>
         <Button variant="outline" onClick={reload} disabled={!items && !error}><RefreshCw />{error ? 'Retry' : 'Refresh'}</Button>
       </header>
+      <Card className="gap-3 p-4 shadow-none">
+        <label htmlFor="local-proposal" className="font-medium">Submit a local proposal</label>
+        <p className="text-sm text-muted-foreground">Choose one file from your refinement harness. New sources stay in draft.</p>
+        <Input className="min-h-11 py-2" id="local-proposal" type="file" accept=".json" disabled={busy}
+          key={reset} onChange={event => { void choose(event.target.files?.[0]); }} />
+        {proposal && <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 break-words text-sm">{proposal.kind === 'guide' ? 'Dream Career' : 'Career Direction'} · {proposal.id} · Based on revision {proposal.revision}</p>
+          <Button disabled={busy || !items} onClick={submit}>{busy ? 'Submitting…' : 'Submit for review'}</Button>
+        </div>}
+        {problem && <p role="alert" className="break-words text-sm text-destructive">{problem}</p>}
+        {receipt && <p role="status" className="break-all text-sm">In review · {receipt}</p>}
+      </Card>
       {error ? <p role="alert" className="text-destructive">{error}</p> : !items ?
         <p role="status">Loading revisions…</p> : !items.length ?
         <Card className="p-6 text-center text-muted-foreground">No pending career revisions.</Card> :
