@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readLocalProposal, sendLocalProposal, type LocalProposal } from '@/lib/local-career';
+import { requests, stateLabels, type RequestItem } from '@/lib/career-refinement';
 import { Card } from '@/components/ui/card';
 import { xtaraApi } from '@/lib/api/client';
 
@@ -36,18 +35,21 @@ async function load(collection: Collection, signal: AbortSignal) {
 export default function CareerRevisionsPage() {
   const [items, setItems] = useState<(Revision & { collection: Collection })[] | null>(null);
   const [error, setError] = useState('');
-  const [proposal, setProposal] = useState<LocalProposal | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState('');
-  const [reset, setReset] = useState(0);
-  const [receipt, setReceipt] = useState('');
+  const [queue, setQueue] = useState<RequestItem[]>([]);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    Promise.all([load('dream_careers', signal), load('future_directions', signal)])
+    Promise.all([load('dream_careers', signal), load('future_directions', signal), requests(signal)])
       .then(results => {
-        if (!signal.aborted) setItems(results.flat().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+        if (signal.aborted) return;
+        const [careers, directions, jobs] = results;
+        const versions = [...careers, ...directions];
+        const pending = jobs.filter(job => job.state !== 'inReview' && versions.some(row =>
+          row.versionId === job.versionId && row.status === 'draft'));
+        setQueue(pending);
+        setItems(versions.filter(row => !pending.some(job => job.versionId === row.versionId))
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
       })
       .catch(caught => {
         if (!signal.aborted) setError(caught instanceof Error ? caught.message : 'Unable to load revisions.');
@@ -56,30 +58,6 @@ export default function CareerRevisionsPage() {
   }, [attempt]);
   const reload = () => { setItems(null); setError(''); setAttempt(value => value + 1); };
 
-  const choose = async (file?: File) => {
-    setProblem('');
-    setReceipt('');
-    setProposal(null);
-    if (!file) return;
-    setBusy(true);
-    try { setProposal(await readLocalProposal(file)); }
-    catch { setProblem('Choose a valid local career proposal under 2 MB.'); }
-    finally { setBusy(false); }
-  };
-  const submit = async () => {
-    if (!proposal || busy) return;
-    setBusy(true);
-    setProblem('');
-    try {
-      setReceipt(await sendLocalProposal(proposal));
-      setReset(count => count + 1);
-      setProposal(null);
-      reload();
-    } catch (caught) {
-      setProblem(caught instanceof Error ? caught.message : 'Unable to submit. Check saved revisions before retrying.');
-      reload();
-    } finally { setBusy(false); }
-  };
   return <div className="h-full overflow-y-auto">
     <div className="mx-auto max-w-4xl space-y-7 p-4 sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -89,20 +67,31 @@ export default function CareerRevisionsPage() {
         </div>
         <Button variant="outline" onClick={reload} disabled={!items && !error}><RefreshCw />{error ? 'Retry' : 'Refresh'}</Button>
       </header>
-      <Card className="gap-3 p-4 shadow-none">
-        <label htmlFor="local-proposal" className="font-medium">Submit a local proposal</label>
-        <p className="text-sm text-muted-foreground">Choose one file from your refinement harness. New sources stay in draft.</p>
-        <Input className="min-h-11 py-2" id="local-proposal" type="file" accept=".json" disabled={busy}
-          key={reset} onChange={event => { void choose(event.target.files?.[0]); }} />
-        {proposal && <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="min-w-0 break-words text-sm">{proposal.kind === 'guide' ? 'Dream Career' : 'Career Direction'} · {proposal.id} · Based on revision {proposal.revision}</p>
-          <Button disabled={busy || !items} onClick={submit}>{busy ? 'Submitting…' : 'Submit for review'}</Button>
-        </div>}
-        {problem && <p role="alert" className="break-words text-sm text-destructive">{problem}</p>}
-        {receipt && <p role="status" className="break-all text-sm">In review · {receipt}</p>}
-      </Card>
+      {items && <section className="space-y-3">
+        <h2 className="flex items-center gap-2 font-semibold">Refinement queue <Badge variant="secondary">{queue.length}</Badge></h2>
+        <Card className="gap-0 divide-y overflow-hidden py-0 shadow-none">
+          {!queue.length && <div className="space-y-2 p-4 text-sm">
+            <p>Open a career or direction and choose <strong>Request refinement</strong> to add your requirements.</p>
+            <div className="flex flex-wrap gap-4">
+              <Link className="underline" href="/admin/dream-careers">Dream Careers</Link>
+              <Link className="underline" href="/admin/future-directions">Career Directions</Link>
+            </div>
+          </div>}
+          {queue.map(job => <Link key={job.requestId} className="block space-y-2 p-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            href={'/admin/' + (job.collection === 'dream_careers' ? 'dream-careers/' : 'future-directions/') + encodeURIComponent(job.recordId)}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="break-words font-medium">{job.title}</p>
+              <Badge variant="secondary">{stateLabels[job.state]}</Badge>
+            </div>
+            <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{job.requirements.at(-1)}</p>
+            {job.tool && job.state !== 'queued' && <p className="break-all text-sm">{job.tool}</p>}
+            {job.reason && <p className="break-words text-sm text-destructive">{job.reason}</p>}
+          </Link>)}
+        </Card>
+      </section>}
+
       {error ? <p role="alert" className="text-destructive">{error}</p> : !items ?
-        <p role="status">Loading revisions…</p> : !items.length ?
+        <p role="status">Loading revisions…</p> : !items.length && !queue.length ?
         <Card className="p-6 text-center text-muted-foreground">No pending career revisions.</Card> :
         groups.map(status => {
           const rows = items.filter(item => item.status === status);

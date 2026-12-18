@@ -1,4 +1,11 @@
 {
+  "src/components/admin/RequestRefinement.tsx#RequestRefinement": {
+    "purpose": "Flag a saved Dream Career or Direction with requirements and send a revision back with feedback.",
+    "closest": "Button, Textarea and the existing Radix Admin dialog",
+    "gap": "This form binds written instructions to an active revision and confirms its queue receipt.",
+    "consumer": "AdminContentEditorPage on web only. Flutter has no Admin editor.",
+    "verification": "RequestRefinement tests, inbox and editor renders at 390 and 1060 pixels"
+  },
   "src/app/admin/career-revisions/page.tsx#CareerRevisionsPage": {
     "purpose": "Find pending Dream Career and Direction revisions together.",
     "closest": "AdminMasterDetail, Card, Badge, Button",

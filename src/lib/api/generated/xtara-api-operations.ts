@@ -10,6 +10,8 @@ export const XTARA_API_OPERATIONS = {
   "getAdminCareerCatalogMvpReadiness": { method: "GET", path: "/api/v1/admin/career-catalog/mvp-readiness", authenticated: true },
   "getAdminCareerOverviewFactsCareerId": { method: "GET", path: "/api/v1/admin/career-overview-facts/{careerId}", authenticated: true },
   "postAdminCareerOverviewFactsCareerId": { method: "POST", path: "/api/v1/admin/career-overview-facts/{careerId}", authenticated: true },
+  "getAdminCareerRefinement": { method: "GET", path: "/api/v1/admin/career-refinement", authenticated: true },
+  "postAdminCareerRefinement": { method: "POST", path: "/api/v1/admin/career-refinement", authenticated: true },
   "getAdminCatalogColleges": { method: "GET", path: "/api/v1/admin/catalog/colleges", authenticated: true },
   "getAdminCatalogCollegesActiveRelease": { method: "GET", path: "/api/v1/admin/catalog/colleges/active-release", authenticated: true },
   "postAdminCatalogCollegesActiveReleaseExport": { method: "POST", path: "/api/v1/admin/catalog/colleges/active-release/export", authenticated: true },

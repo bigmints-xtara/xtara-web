@@ -24,6 +24,7 @@ import { AdminService } from '@/lib/services/adminService';
 import type { AdminEntity } from '@/types/admin';
 import { cn } from '@/lib/utils';
 import { getAdminContentDefinition } from './adminContentRegistry';
+import RequestRefinement from './RequestRefinement';
 import CareerReviewEvidencePanel from './CareerReviewEvidencePanel';
 import type { ReviewSnapshot } from '@/lib/career-review-evidence';
 
@@ -354,12 +355,22 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           {source && activeTab !== 'preview' ? null : source && sourceApproved && status === 'inReview' ? (
             <Button disabled={approving || !mayApprove} onClick={publishSource} type="button"><Rocket />Publish source</Button>
           ) : versionManaged ? (
-            <VersionActions
-              active={activeVersion}
-              busy={versionsLoading || versionsError || historical ? 'blocked' : versionAction}
-              mayApprove={mayApprove}
-              onAction={runVersionAction}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {mayApprove && persistedId && !historical && !versionsLoading && !versionsError && versionHistory && !versionAction &&
+                (versionedCollection === 'dream_careers' || versionedCollection === 'future_directions') && activeVersion?.status !== 'approved' &&
+                <RequestRefinement key={versionedCollection + persistedId} collection={versionedCollection} recordId={persistedId}
+                  title={title} active={activeVersion} onQueued={() => {
+                    setActionError('');
+                    setActionMessage('Added to the refinement queue. Learners still see the published version.');
+                    void loadVersions();
+                  }} />}
+              <VersionActions
+                active={activeVersion}
+                busy={versionsLoading || versionsError || historical ? 'blocked' : versionAction}
+                mayApprove={mayApprove}
+                onAction={runVersionAction}
+              />
+            </div>
           ) : definition.config.supportsApproval && persistedId && status !== 'published' ? (
             <Button disabled={approving || !mayApprove} onClick={approve} type="button"><ShieldCheck />{approving ? 'Approving…' : 'Approve'}</Button>
           ) : null}
