@@ -152,7 +152,7 @@ export function FutureDirectionPreview({ entity }: { entity: FutureDirection }) 
     <div className="mx-auto max-w-4xl space-y-6 p-6 sm:p-10">
       <div className="rounded-2xl border bg-gradient-to-br from-background to-primary/5 p-7 sm:p-10">
         <Badge variant="secondary">Future Direction</Badge>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">{copy?.title || entity.slug}</h1>
+        <h2 className="mt-4 text-3xl font-semibold tracking-tight">{copy?.title || entity.slug}</h2>
         <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{copy?.summary}</p>
         {copy?.reflectionPrompt ? <blockquote className="mt-6 border-l-2 border-primary pl-4 font-medium">{copy.reflectionPrompt}</blockquote> : null}
       </div>
@@ -160,6 +160,17 @@ export function FutureDirectionPreview({ entity }: { entity: FutureDirection }) 
         <TagList label="Dream Careers" values={entity.roleIds || []} />
         <TagList label="Skills" values={entity.skillIds || []} />
       </div>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Grade activities</h2>
+        {(['grade8', 'grade9', 'grade10', 'grade11', 'grade12'] as const).map(grade => (
+          <div key={grade} className="space-y-1">
+            <h3 className="font-medium">{grade.replace('grade', 'Grade ')}</h3>
+            {entity.gradeGuidance?.en?.[grade]?.length
+              ? entity.gradeGuidance.en[grade]!.map((text, index) => <p key={index} className="leading-7">{text}</p>)
+              : <p className="text-muted-foreground">No activity yet</p>}
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
@@ -169,7 +180,7 @@ export function CareerSourcePreview({ entity }: { entity: CuratedCareerSource })
     <div className="mx-auto max-w-3xl p-6 sm:p-10">
       <Card className="shadow-none">
         <CardHeader>
-          <Badge className="w-fit" variant="secondary">Verified career source</Badge>
+          <Badge className="w-fit" variant="secondary">{entity.status === 'published' ? 'Published career source' : 'Career source for review'}</Badge>
           <CardTitle className="pt-3 text-2xl">{entity.label || entity.slug}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -193,7 +204,7 @@ function PreviewArticle({ image, kicker, title, children }: { image?: string; ki
         </div>
       ) : null}
       {kicker ? <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{kicker}</p> : null}
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
       <div className="mt-7 space-y-7">{children}</div>
     </article>
   );

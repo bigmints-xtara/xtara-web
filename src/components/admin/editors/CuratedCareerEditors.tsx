@@ -256,7 +256,7 @@ export function CareerSourceEditor({ entity, onSave, onCancel }: EditorProps<Cur
       <Section title="Source identity" description="Career content can publish only against a reviewed source in this registry.">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Stable source ID"><Input value={form.slug} onChange={(slug) => setForm({ ...form, slug })} placeholder="ncs" /></Field>
-          <Field label="Status"><StatusSelect value={form.status} onChange={(status) => setForm({ ...form, status })} /></Field>
+          <Field label="Status"><ReadOnlyValue value={form.status} /></Field>
           <Field label="Schema version"><ReadOnlyValue value={String(form.schemaVersion)} /></Field>
           <Field label="Content version"><NumberInput value={form.version} min={1} onChange={(version) => setForm({ ...form, version })} /></Field>
         </div>
@@ -265,7 +265,7 @@ export function CareerSourceEditor({ entity, onSave, onCancel }: EditorProps<Cur
         <Field label="Official URL"><Input type="url" value={form.url} onChange={(url) => setForm({ ...form, url })} placeholder="https://…" /></Field>
         <Field label="Last verified at"><Input type="date" value={form.lastVerifiedAt?.slice(0, 10) || ''} onChange={(lastVerifiedAt) => setForm({ ...form, lastVerifiedAt })} /></Field>
       </Section>
-      <ReviewFields review={form.review} onChange={(review) => setForm({ ...form, review })} />
+      <ApprovalFields review={form.review} onChange={(review) => setForm({ ...form, review })} />
     </EditorShell>
   );
 }

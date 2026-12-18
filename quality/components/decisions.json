@@ -1,4 +1,11 @@
 {
+  "src/app/admin/career-revisions/page.tsx#CareerRevisionsPage": {
+    "purpose": "Find pending Dream Career and Direction revisions together.",
+    "closest": "AdminMasterDetail, Card, Badge, Button",
+    "gap": "The master list shows canonical records. Reviewers need the active saved version across both catalogues.",
+    "consumer": "Web-only Admin guidance inbox",
+    "verification": "CareerRevisionsPage.test.tsx and compact browser smoke"
+  },
   "src/components/careers/SavedCareerContractView.tsx#SavedCareerContractView": {
     "purpose": "Present the authenticated versioned career screen in its published order.",
     "closest": "SavedCareerReader, SavedCareerSections and Button",

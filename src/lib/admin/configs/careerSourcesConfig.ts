@@ -5,6 +5,7 @@ export const careerSourcesConfig: AdminConfig<CuratedCareerSource> = {
   entityName: 'Career Source',
   entityNamePlural: 'Career Sources',
   collectionName: 'career_sources',
+  supportsApproval: true,
   orderByField: 'label',
   orderByDirection: 'asc',
   createEmpty: () => createEmptyCareerSource(),

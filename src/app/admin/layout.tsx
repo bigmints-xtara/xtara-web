@@ -23,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/game-templates': 'Game templates',
   '/admin/colleges': 'College catalogue',
   '/admin/mvp-readiness': 'MVP catalogue readiness',
+  '/admin/career-revisions': 'Career revisions',
   '/admin/dream-careers': 'Dream careers',
   '/admin/assessment-definitions': 'Assessment definitions',
   '/admin/future-directions': 'Future directions',

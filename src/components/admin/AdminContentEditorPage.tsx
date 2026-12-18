@@ -1,5 +1,7 @@
 'use client';
 
+import type { CuratedCareerSource } from '@/types/curated-career';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AlertDialog } from 'radix-ui';
@@ -60,6 +62,7 @@ useEffect(() => {
 }, [recordId, contentType]);
 const [versionAction, setVersionAction] = useState<string | null>(null);
   const [versionHistory, setVersionHistory] = useState<CareerContentVersionHistory | null>(null);
+  const currentVersion = useRef<CareerContentVersion | null>(null);
   const [versionsLoading, setVersionsLoading] = useState(false);
   const [versionsError, setVersionsError] = useState('');
   const [liveEntity, setLiveEntity] = useState<AdminEntity | null>(null);
@@ -81,7 +84,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     service.getById(recordId)
       .then((loaded) => {
         if (cancelled) return;
-        setEntity(loaded);
+        if (!currentVersion.current) setEntity(loaded);
+        if (contentType === 'career-sources') setActiveTab('preview');
         setLiveEntity(loaded);
         setPersistedId(loaded?.id || recordId);
         if (!loaded) setError(`${definition.config.entityName} not found.`);
@@ -91,7 +95,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [definition, recordId, service]);
+  }, [definition, recordId, service, contentType]);
 
   const loadVersions = async () => {
     if (!versionedCollection || !persistedId) return null;
@@ -99,9 +103,13 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     setVersionsError('');
     try {
       const history = await careerContentVersionsApi.history(versionedCollection, persistedId);
+      currentVersion.current = history.active;
       setVersionHistory(history);
       if (history.active) {
         setEntity(definition!.config.fromFirestore(history.active.content, persistedId));
+        if (history.active.status !== 'draft' && versionedCollection !== 'assessment_definitions') {
+          setActiveTab('preview');
+        }
       }
       return history;
     } catch (caught) {
@@ -129,7 +137,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   }
 
   const listHref = `/admin/${definition.slug}`;
-  const title = entity ? definition.config.getTitle(entity) : `New ${definition.config.entityName}`;
+
   const status = entity ? definition.config.getStatus(entity) : 'draft';
   const mayApprove = canPublishContent(resolveAdminRole(userProfile));
   const activeVersion = versionHistory?.active || null;
@@ -138,10 +146,29 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     && persistedId
     && (versionedCollection === 'assessment_definitions' || (liveEntity && definition.config.getStatus(liveEntity) === 'published') || versionHistory?.versions.length),
   );
-  const displayedStatus = activeVersion?.status || status;
-  const selectedPreviewEntity = previewVersion
-    ? definition.config.fromFirestore(previewVersion.content, previewVersion.recordId)
+  const historical = previewVersion && previewVersion.id !== activeVersion?.id ? previewVersion : null;
+  const displayedVersion = historical || activeVersion;
+  const displayedStatus = displayedVersion?.status || status;
+  const selectTab = (tab: typeof activeTab) => {
+    setPreviewVersion(null);
+    setActiveTab(tab);
+  };
+  const source = contentType === 'career-sources' ? entity as CuratedCareerSource | null : null;
+  const sameSource = (row: CuratedCareerSource | null) => source && row && row.id === source.id &&
+    row.url === source.url && row.label === source.label && row.organization === source.organization &&
+    row.lastVerifiedAt === source.lastVerifiedAt && row.version === source.version &&
+    row.review?.notes === source.review?.notes;
+  const sourceApproved = source?.review?.reviewedBy && source.review.reviewedAt;
+  const pending = activeVersion?.content;
+  const sourceIds = Array.from(new Set([
+    ...((pending?.provenance as { sourceIds?: string[] })?.sourceIds || []),
+    ...((pending?.regulation as { authoritySourceIds?: string[] })?.authoritySourceIds || []),
+    ...((pending?.sourceIds as string[]) || []),
+  ]));
+  const selectedPreviewEntity = historical
+    ? definition.config.fromFirestore(historical.content, historical.recordId)
     : entity;
+  const title = selectedPreviewEntity ? definition.config.getTitle(selectedPreviewEntity) : `New ${definition.config.entityName}`;
 
   const save = async (data: Partial<AdminEntity>) => {
     setError('');
@@ -150,6 +177,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       const created = await service.getById(createdId);
       if (!created) throw new Error(`The ${definition.config.entityName.toLowerCase()} was created but could not be read back.`);
       setEntity(created);
+      if (contentType === 'career-sources') setActiveTab('preview');
       setPersistedId(createdId);
       setSavedAt(new Date());
       router.replace(`${listHref}/${encodeURIComponent(createdId)}`);
@@ -178,6 +206,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     const updated = await service.getById(persistedId);
     if (!updated) throw new Error(`The ${definition.config.entityName.toLowerCase()} was saved but could not be read back.`);
     setEntity(updated);
+    if (source) setActiveTab('preview');
     setSavedAt(new Date());
   };
 
@@ -233,6 +262,29 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     }
   };
 
+  const publishSource = async () => {
+    if (!source || !sourceApproved || !persistedId || !mayApprove || approving) return;
+    if (!await requestConfirmation('Publish the reviewed source to the career registry?')) return;
+    setApproving(true);
+    setActionMessage('');
+    setActionError('');
+    try {
+      const matches = (record: typeof source | null) => sameSource(record) && record?.review?.reviewedAt === source.review?.reviewedAt &&
+        record?.review?.reviewedBy === source.review?.reviewedBy;
+      const before = await service.getById(persistedId) as CuratedCareerSource | null;
+      if (!matches(before) || before?.status !== 'inReview') throw new Error('Source changed. Reload and review it again.');
+      await service.publish(persistedId);
+      const published = await service.getById(persistedId) as CuratedCareerSource | null;
+      if (!matches(published) || published?.status !== 'published' || !published.published) {
+        throw new Error('Could not verify the published source. Reload before retrying.');
+      }
+      setEntity(published);
+      setActionMessage('Source published and verified.');
+    } catch (caught) {
+      setActionError(caught instanceof Error ? caught.message : 'Unable to publish this source.');
+    } finally { setApproving(false); }
+  };
+
   const approve = async () => {
     if (!persistedId || !definition.config.supportsApproval || !mayApprove) return;
     if (!await requestConfirmation(`Approve this ${definition.config.entityName}? This records you as the human reviewer.`)) return;
@@ -240,6 +292,12 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     setActionMessage('');
     setActionError('');
     try {
+      if (source) {
+        const saved = await service.getById(persistedId) as CuratedCareerSource | null;
+        if (!sameSource(saved) || saved?.status !== source.status || saved.review?.reviewedBy) {
+          throw new Error('Source changed. Reload and review it again.');
+        }
+      }
       const result = await adminContentApprovalApi.approve(definition.config.collectionName, [persistedId]);
       if (result.failed.length) {
         setActionError(result.failed.map((failure) => failure.error).join(' '));
@@ -247,6 +305,12 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       }
       const approved = await service.getById(persistedId);
       if (!approved) throw new Error(`The ${definition.config.entityName.toLowerCase()} was approved but could not be read back.`);
+      if (source) {
+        const row = approved as CuratedCareerSource;
+        if (!sameSource(row) || row.status !== 'inReview' || !row.review?.reviewedBy || !row.review.reviewedAt) {
+          throw new Error('Could not verify the reviewed source. Reload before continuing.');
+        }
+      }
       setEntity(approved);
       setActionMessage('Approved and verified. This record is ready to publish.');
     } catch (caught) {
@@ -281,15 +345,18 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               <h1 className="truncate text-xl font-semibold tracking-tight">{title || `Untitled ${definition.config.entityName}`}</h1>
               <Badge variant="secondary">{versionLabel(displayedStatus)}</Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 break-all text-sm text-muted-foreground">
               {persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
+              {displayedVersion ? ` · Revision ${displayedVersion.revision}` : ''}
               {savedAt ? ` · Saved ${savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
             </p>
           </div>
-          {versionManaged ? (
+          {source && activeTab !== 'preview' ? null : source && sourceApproved && status === 'inReview' ? (
+            <Button disabled={approving || !mayApprove} onClick={publishSource} type="button"><Rocket />Publish source</Button>
+          ) : versionManaged ? (
             <VersionActions
               active={activeVersion}
-              busy={versionAction}
+              busy={versionsLoading || versionsError || historical ? 'blocked' : versionAction}
               mayApprove={mayApprove}
               onAction={runVersionAction}
             />
@@ -297,14 +364,27 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             <Button disabled={approving || !mayApprove} onClick={approve} type="button"><ShieldCheck />{approving ? 'Approving…' : 'Approve'}</Button>
           ) : null}
         </div>
+        {historical ? (
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm" role="status">
+            Viewing revision {historical.revision} in read-only mode.
+            <Button type="button" size="sm" variant="outline" onClick={() => selectTab('preview')}>
+              {activeVersion ? `Return to revision ${activeVersion.revision}` : 'Return to current record'}
+            </Button>
+          </div>
+        ) : activeVersion && versionedCollection !== 'assessment_definitions' ? (
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <Link className="underline" href="/admin/career-revisions">Career revisions</Link>
+            {sourceIds.map((id, index) => <Link key={id} className="underline" href={`/admin/career-sources/${encodeURIComponent(id)}`}>Review source {index + 1}</Link>)}
+          </div>
+        ) : null}
         {actionMessage ? <div className="mb-3 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{actionMessage}</div> : null}
         {actionError ? <div className="mb-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">{actionError}</div> : null}
         <div aria-label="Content editor views" className="flex flex-wrap gap-1" role="tablist">
-          <TabButton active={activeTab === 'edit'} icon={FilePenLine} label="Edit" onClick={() => setActiveTab('edit')} />
-          {versionedCollection === 'dream_careers' && persistedId ? <TabButton active={activeTab === 'evidence'} icon={ShieldCheck} label="Review evidence" onClick={() => setActiveTab('evidence')} /> : null}
-          <TabButton active={activeTab === 'preview'} disabled={!entity} icon={Eye} label="Preview" onClick={() => setActiveTab('preview')} />
+          <TabButton active={activeTab === 'edit'} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />
+          {versionedCollection === 'dream_careers' && persistedId ? <TabButton active={activeTab === 'evidence'} icon={ShieldCheck} label="Review evidence" onClick={() => selectTab('evidence')} /> : null}
+          <TabButton active={activeTab === 'preview'} disabled={!entity} icon={Eye} label="Preview" onClick={() => selectTab('preview')} />
           {versionedCollection && persistedId ? (
-            <TabButton active={activeTab === 'versions'} icon={GitBranch} label="Versions" onClick={() => setActiveTab('versions')} />
+            <TabButton active={activeTab === 'versions'} icon={GitBranch} label="Versions" onClick={() => selectTab('versions')} />
           ) : null}
         </div>
       </div>
@@ -316,7 +396,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       ) : (
         <div className="min-h-0 flex-1">
           {activeTab === 'edit' ? (
-            <div className="h-full" key={persistedId || 'new'} role="tabpanel">
+            <div className="h-full" key={activeVersion?.id || persistedId || 'new'} role="tabpanel">
               {definition.renderEditor(entity, save, () => router.push(listHref))}
             </div>
           ) : activeTab === 'preview' ? (

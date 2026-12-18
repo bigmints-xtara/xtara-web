@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Story } from '@/types/admin';
 
 const service = vi.hoisted(() => ({
+  publish: vi.fn(),
   create: vi.fn(),
   getById: vi.fn(),
   getPage: vi.fn(),
@@ -18,6 +19,7 @@ const auth = vi.hoisted(() => ({ useAuth: vi.fn() }));
 
 vi.mock('@/lib/services/adminService', () => ({
   AdminService: class {
+    publish = service.publish;
     create = service.create;
     getById = service.getById;
     getPage = service.getPage;
@@ -61,6 +63,7 @@ describe('AdminContentEditorPage', () => {
 
   beforeEach(() => {
     Object.values(evidence).forEach((mock) => mock.mockReset());
+    service.publish.mockReset();
     service.create.mockReset();
     service.getById.mockReset();
     service.getPage.mockReset();
@@ -97,6 +100,58 @@ describe('AdminContentEditorPage', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(approval.approve).not.toHaveBeenCalled();
   });
+  it('opens the submitted revision and separates earlier previews from the active decision', async () => {
+    const content = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published', published: true };
+    const live = { id: 'v1', recordId: 'doctor', revision: 1, status: 'live', content, updatedAt: '2026-12-11' };
+    const active = { ...live, id: 'v2', revision: 2, status: 'inReview', content: { ...content, sourceIds: ['ref'] } };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValue({ active, live, versions: [active, live] });
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
+    await screen.findByRole('link', { name: 'Review source 1' });
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Preview' })[1]);
+    expect(screen.getByText(/Viewing revision 1/)).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Review source 1' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Approve version' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to revision 2' }));
+    expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: 'Review source 1' })).toHaveAttribute('href', '/admin/career-sources/ref');
+  });
+
+  it('only approves the saved source preview and refuses changed URLs', async () => {
+    const source = { id: 'source', slug: 'source', label: 'Source', url: 'https://example.org', organization: 'Test',
+      version: 1, status: 'draft', published: false, lastVerifiedAt: '2026-12-11', review: {} };
+    service.getById.mockResolvedValueOnce(source).mockResolvedValueOnce({ ...source, url: 'https://changed.example' });
+    render(<AdminContentEditorPage contentType="career-sources" recordId="source" />);
+    await screen.findByRole('button', { name: 'Approve' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Source changed');
+    expect(approval.approve).not.toHaveBeenCalled();
+  });
+
+  it('approves a source, then separately publishes and verifies the reviewed source', async () => {
+    const source = { id: 'source', label: 'Source', url: 'https://example.org', organization: 'Test',
+      status: 'draft', published: false, lastVerifiedAt: '2026-12-11', review: {} };
+    const reviewed = { ...source, status: 'inReview', review: { reviewedBy: 'reviewer', reviewedAt: '2026-12-11' } };
+    service.getById.mockResolvedValueOnce(source).mockResolvedValueOnce(source).mockResolvedValueOnce(reviewed).mockResolvedValueOnce(reviewed)
+      .mockResolvedValueOnce({ ...reviewed, status: 'published', published: true });
+    approval.approve.mockResolvedValue({ failed: [] });
+    render(<AdminContentEditorPage contentType="career-sources" recordId="source" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
+    const publish = await screen.findByRole('button', { name: 'Publish source' });
+    expect(service.publish).not.toHaveBeenCalled();
+    fireEvent.click(publish);
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
+    await screen.findByText('Source published and verified.');
+    expect(service.publish).toHaveBeenCalledWith('source');
+  });
+
   it('uses the advanced receipt lock when approving the same content version', async () => {
     const live = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published' as const, published: true };
     const version = { id: 'v2', collectionName: 'dream_careers', recordId: 'doctor', revision: 2, schemaVersion: 1, lockVersion: 2, status: 'inReview', content: live, basedOnVersionId: null, createdAt: '2026-11-02', createdBy: 'editor', updatedAt: '2026-11-02', updatedBy: 'editor' };

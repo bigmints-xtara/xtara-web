@@ -63,6 +63,7 @@ const groups: Array<{ label: string; items: NavItem[] }> = [
     label: 'Guidance',
     items: [
       { name: 'MVP readiness', href: '/admin/mvp-readiness', icon: ShieldCheck },
+      { name: 'Career revisions', href: '/admin/career-revisions', icon: BadgeCheck },
       { name: 'Dream careers', href: '/admin/dream-careers', icon: Star },
       { name: 'Assessment definitions', href: '/admin/assessment-definitions', icon: FileText },
       { name: 'Future directions', href: '/admin/future-directions', icon: Route },

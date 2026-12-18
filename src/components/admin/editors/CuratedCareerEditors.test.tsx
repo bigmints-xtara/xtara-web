@@ -438,6 +438,7 @@ describe('curated career admin editors', () => {
     expect(html).toContain('Stable source ID');
     expect(html).toContain('Official URL');
     expect(html).toContain('Last verified at');
-    expect(html).toContain('Human review');
+    expect(html).toContain('Reviewer identity and time are recorded automatically');
+    expect(html).toContain('Not approved');
   });
 });
