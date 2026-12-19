@@ -108,15 +108,60 @@ describe('AdminContentEditorPage', () => {
     versions.history.mockResolvedValue({ active, live, versions: [active, live] });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
     await screen.findByRole('link', { name: 'Review source 1' });
-    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
+    expect(screen.getByText('Changes since revision 1')).toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Preview' })[1]);
     expect(screen.getByText(/Viewing revision 1/)).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Review source 1' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Approve version' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Approve version' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Return to revision 2' }));
     expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
     expect(screen.getByRole('link', { name: 'Review source 1' })).toHaveAttribute('href', '/admin/career-sources/ref');
+  });
+
+  it('opens a published record read-only and previews unsaved edits without submitting an older draft', async () => {
+    const content = { ...createEmptyDreamCareer(), id: 'doctor', slug: 'doctor', status: 'published', published: true };
+    const draft = { id: 'draft', recordId: 'doctor', revision: 2, status: 'draft', content };
+    service.getById.mockResolvedValue(content);
+    versions.createDraft.mockResolvedValue(draft);
+    versions.history.mockResolvedValueOnce({ active: null, live: null, versions: [] })
+      .mockResolvedValue({ active: draft, live: null, versions: [draft] });
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
+    await screen.findByRole('button', { name: 'Create draft' });
+    expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+    fireEvent.change(await screen.findByLabelText('Summary'), { target: { value: 'Unsaved description' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Unsaved description');
+    expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
+    expect(versions.saveDraft).not.toHaveBeenCalled();
+    expect(versions.action).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
+    expect(screen.getByLabelText('Summary')).toHaveValue('Unsaved description');
+    versions.saveDraft.mockResolvedValue({ ...draft, lockVersion: 2 });
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Submit for review' })).toBeEnabled());
+    expect(versions.saveDraft).toHaveBeenCalledWith('dream_careers', 'doctor', draft,
+      expect.objectContaining({ translations: expect.objectContaining({ en: expect.objectContaining({ summary: 'Unsaved description' }) }) }));
+  });
+
+  it('offers editing only after a reviewed direction has returned to draft', async () => {
+    const content = { id: 'arts', slug: 'arts', status: 'published', published: true };
+    const active = { id: 'v2', recordId: 'arts', revision: 2, status: 'approved', content };
+    const draft = { ...active, status: 'draft' };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValueOnce({ active, live: null, versions: [active] })
+      .mockResolvedValueOnce({ active: draft, live: null, versions: [draft] });
+    versions.action.mockResolvedValue(draft);
+    render(<AdminContentEditorPage contentType="future-directions" recordId="arts" />);
+    await screen.findByRole('button', { name: 'Back to draft' });
+    expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to draft' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
+    expect(await screen.findByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
+    expect(versions.action).toHaveBeenCalledWith('future_directions', 'arts', active, 'return-to-draft');
   });
 
   it('only approves the saved source preview and refuses changed URLs', async () => {

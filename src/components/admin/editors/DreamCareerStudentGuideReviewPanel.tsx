@@ -23,6 +23,7 @@ const views = ['Overview', 'Study & colleges', 'Sources'] as const;
 type GuideView = typeof views[number];
 
 export default function DreamCareerStudentGuideReviewPanel({ career, preview = false }: { career: CuratedDreamCareer; preview?: boolean }) {
+  const [showEvidence, setShowEvidence] = useState(false);
   const [view, setView] = useState<GuideView>('Overview');
   const [locale, setLocale] = useState<DreamCareerGuideLocale>('en');
   if (!career.studentGuide) return null;
@@ -72,13 +73,15 @@ export default function DreamCareerStudentGuideReviewPanel({ career, preview = f
           className="min-h-11 border-b-2 border-transparent text-sm font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary"
           onClick={() => setView(item)}>{item}</Button>)}
       </div>}
-      {guide ? <StudentGuideDocument guide={guide} view={preview ? view : undefined} /> :
+      {preview && view !== 'Sources' && <Button type="button" variant="link" className="h-auto p-0" aria-pressed={showEvidence}
+        onClick={() => setShowEvidence(!showEvidence)}>{showEvidence ? 'Hide field sources' : 'Show field sources'}</Button>}
+      {guide ? <StudentGuideDocument guide={guide} view={preview ? view : undefined} showEvidence={showEvidence} /> :
         <p className="text-sm text-muted-foreground">This translation is unavailable.</p>}
     </section>
   );
 }
 
-export function StudentGuideDocument({ guide, view }: { guide: DreamCareerStudentGuideV1; view?: GuideView }) {
+export function StudentGuideDocument({ guide, view, showEvidence }: { guide: DreamCareerStudentGuideV1; view?: GuideView; showEvidence?: boolean }) {
   const about = guide.aboutCareer;
   const path = guide.howToGetThere;
   const now = guide.whatYouCanDoNow;
@@ -86,7 +89,7 @@ export function StudentGuideDocument({ guide, view }: { guide: DreamCareerStuden
   const overview = !view || view === 'Overview';
   const study = !view || view === 'Study & colleges';
   const metadata = (ids: string[], context?: string) =>
-    [context, !view && evidence(ids)].filter(Boolean).join(' · ');
+    [context, (!view || showEvidence) && evidence(ids)].filter(Boolean).join(' · ');
   const topics = guide.additionalTopics.filter(topic => !view || (study ? topic.chapter === 'howToGetThere' : topic.chapter !== 'howToGetThere'));
 
   return (
@@ -140,7 +143,7 @@ export function StudentGuideDocument({ guide, view }: { guide: DreamCareerStuden
           const facets = subject.gradeFacets?.length ? subject.gradeFacets : [subject];
           return facets.map((facet, position) => {
             const grades = facet.gradeIds.map(grade => view ? grade.replace('grade', 'Grade ') : grade).join(', ');
-            const field = !view && 'id' in facet ? ` · studentGuide.howToGetThere.subjects.${index}.gradeFacets.${position}.guidance` : '';
+            const field = (!view || showEvidence) && 'id' in facet ? ` · studentGuide.howToGetThere.subjects.${index}.gradeFacets.${position}.guidance` : '';
             return <ReviewItem key={subject.subjectId + '-' + position} title={subject.subjectId}
               meta={metadata(facet.sourceIds, `${subject.importance} · ${grades}`) + field}>{facet.guidance}</ReviewItem>;
           });

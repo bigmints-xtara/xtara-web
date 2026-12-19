@@ -24,11 +24,16 @@ type EditorProps<T> = {
   entity: T | null;
   onSave: (data: Partial<T>) => Promise<void>;
   onCancel: () => void;
+  onEdit?: (data: T) => void;
 };
 
-export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<FutureDirection>) {
-  const [form, setForm] = useState<Omit<FutureDirection, 'id'>>(() => entity || createEmptyFutureDirection());
+export function FutureDirectionEditor({ entity, onSave, onCancel, onEdit }: EditorProps<FutureDirection>) {
+  const [form, setFields] = useState<Omit<FutureDirection, 'id'>>(() => entity || createEmptyFutureDirection());
   const [weights, setWeights] = useState(() => weightsToText(entity?.signalWeights || {}));
+  const setForm = (next: Omit<FutureDirection, 'id'>) => {
+    setFields(next);
+    if (entity) onEdit?.({ ...next, id: entity.id });
+  };
   const [locale, setLocale] = useState<Locale>('en');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -71,7 +76,7 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
 
       <Section collapsible title="Deterministic eligibility rules" description="Only declarative weights are allowed. Family, financial and location channels must never be added here.">
         <Field label="Signal weights" hint="One per line, for example analysis: 3">
-          <Textarea value={weights} onChange={setWeights} rows={6} placeholder={'analysis: 3\nmaking: 2'} />
+          <Textarea value={weights} onChange={value => { setWeights(value); if (entity) onEdit?.({ ...form, id: entity.id }); }} rows={6} placeholder={'analysis: 3\nmaking: 2'} />
         </Field>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Minimum distinct questions"><NumberInput value={form.minimumEvidence.distinctQuestions} min={2} onChange={(distinctQuestions) => setForm({ ...form, minimumEvidence: { ...form.minimumEvidence, distinctQuestions } })} /></Field>
@@ -95,8 +100,12 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
   );
 }
 
-export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<CuratedDreamCareer>) {
-  const [form, setForm] = useState<Omit<CuratedDreamCareer, 'id'>>(() => entity || createEmptyDreamCareer());
+export function DreamCareerEditor({ entity, onSave, onCancel, onEdit }: EditorProps<CuratedDreamCareer>) {
+  const [form, setFields] = useState<Omit<CuratedDreamCareer, 'id'>>(() => entity || createEmptyDreamCareer());
+  const setForm = (next: Omit<CuratedDreamCareer, 'id'>) => {
+    setFields(next);
+    if (entity) onEdit?.({ ...next, id: entity.id });
+  };
   const [locale, setLocale] = useState<Locale>('en');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');

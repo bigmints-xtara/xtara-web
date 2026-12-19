@@ -61,5 +61,12 @@
     "gap": "A dashboard invitation needs the same accessible action and responsive illustration composition in the saved-direction and empty states.",
     "consumer": "MyDirectionOverview and UserDashboard",
     "verification": "UserDashboard.test.tsx and Chrome dashboard walkthrough at desktop and compact widths."
+  },
+  "src/components/admin/CareerRevisionChanges.tsx#CareerRevisionChanges": {
+    "purpose": "Show only changed content from the published and proposed career versions, with explicit before and after labels.",
+    "closest": "VersionHistoryPanel, CareerReviewEvidencePanel and Badge",
+    "gap": "History supports one preview at a time. The evidence form records decisions. Neither compares the saved texts, lists and grade guidance.",
+    "consumer": "AdminContentEditorPage for Dream Careers and Future Directions on the web. No Flutter editorial route.",
+    "verification": "CareerRevisionChanges.test.tsx, AdminContentEditorPage.test.tsx and desktop and compact review captures."
   }
 }

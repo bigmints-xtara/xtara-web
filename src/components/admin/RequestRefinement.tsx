@@ -54,7 +54,10 @@ export default function RequestRefinement({ collection, recordId, title, active,
     if (next) void load();
   }}>
     <Dialog.Trigger asChild>
-      <Button type="button" variant="outline"><Flag />{feedback ? 'Send back with feedback' : 'Request refinement'}</Button>
+      <Button type="button" variant="outline"><Flag />{feedback ? <>
+        <span className="sr-only sm:not-sr-only">Send back with feedback</span>
+        <span aria-hidden className="sm:hidden">Feedback</span>
+      </> : 'Request refinement'}</Button>
     </Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
@@ -75,7 +78,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
           <Textarea className="min-h-32 font-normal" value={instructions} maxLength={6000}
             onChange={e => setInstructions(e.target.value)} disabled={busy} placeholder="What should change, and what should stay the same?" />
         </label>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="border-l-4 border-destructive pl-3 text-sm text-foreground">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <Dialog.Close asChild><Button disabled={busy} variant="outline">{occupied ? 'Close' : 'Cancel'}</Button></Dialog.Close>
           {!ready && error && <Button onClick={load}>Retry</Button>}

@@ -39,6 +39,7 @@ export type AdminContentDefinition = {
     entity: AdminEntity | null,
     onSave: (data: Partial<AdminEntity>) => Promise<void>,
     onCancel: () => void,
+    onEdit?: (data: AdminEntity) => void,
   ) => ReactNode;
   renderPreview: (entity: AdminEntity) => ReactNode;
 };
@@ -46,16 +47,17 @@ export type AdminContentDefinition = {
 function defineContent<T extends AdminEntity>(definition: {
   slug: string;
   config: AdminConfig<T>;
-  editor: (entity: T | null, onSave: (data: Partial<T>) => Promise<void>, onCancel: () => void) => ReactNode;
+  editor: (entity: T | null, onSave: (data: Partial<T>) => Promise<void>, onCancel: () => void, onEdit?: (data: T) => void) => ReactNode;
   preview: (entity: T) => ReactNode;
 }): AdminContentDefinition {
   return {
     slug: definition.slug,
     config: definition.config as unknown as AdminConfig<AdminEntity>,
-    renderEditor: (entity, onSave, onCancel) => definition.editor(
+    renderEditor: (entity, onSave, onCancel, onEdit) => definition.editor(
       entity as T | null,
       (data) => onSave(data as Partial<AdminEntity>),
       onCancel,
+      onEdit,
     ),
     renderPreview: (entity) => definition.preview(entity as T),
   };
@@ -99,12 +101,12 @@ export const ADMIN_CONTENT_DEFINITIONS: Record<string, AdminContentDefinition> =
   }),
   'dream-careers': defineContent<CuratedDreamCareer>({
     slug: 'dream-careers', config: curatedDreamCareersConfig,
-    editor: (entity, onSave, onCancel) => <DreamCareerEditor entity={entity} onCancel={onCancel} onSave={onSave} />,
+    editor: (entity, onSave, onCancel, onEdit) => <DreamCareerEditor onEdit={onEdit} entity={entity} onCancel={onCancel} onSave={onSave} />,
     preview: (entity) => <DreamCareerPreview entity={entity} />,
   }),
   'future-directions': defineContent<FutureDirection>({
     slug: 'future-directions', config: futureDirectionsConfig,
-    editor: (entity, onSave, onCancel) => <FutureDirectionEditor entity={entity} onCancel={onCancel} onSave={onSave} />,
+    editor: (entity, onSave, onCancel, onEdit) => <FutureDirectionEditor onEdit={onEdit} entity={entity} onCancel={onCancel} onSave={onSave} />,
     preview: (entity) => <FutureDirectionPreview entity={entity} />,
   }),
   'career-sources': defineContent<CuratedCareerSource>({
