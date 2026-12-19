@@ -49,6 +49,17 @@ describe("admin workspace routing", () => {
     expect(screen.queryByText("Private admin content")).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["editor", "/admin/settings"],
+    ["admin", "/admin/users/example"],
+  ])("keeps restricted pages hidden for %s", async (adminRole, path) => {
+    vi.mocked(usePathname).mockReturnValue(path);
+    mocks.useAuth.mockReturnValue({ user: {}, userProfile: { adminRole }, loading: false });
+    render(<AdminLayout><p>Private admin content</p></AdminLayout>);
+    expect(screen.queryByText("Private admin content")).toBeNull();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin"));
+  });
+
   it("renders the admin workspace only for an authorized platform role", () => {
     mocks.useAuth.mockReturnValue({
       user: { email: "admin@example.com", displayName: "Admin" },
@@ -58,6 +69,8 @@ describe("admin workspace routing", () => {
     });
     render(<AdminLayout><p>Private admin content</p></AdminLayout>);
 
+    expect(screen.getByRole("link", { name: "Ask admin assistant" })).toHaveAttribute("href", "/admin/assistant");
+    expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
     expect(screen.getByText("Private admin content")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Xtara administration" })).not.toBeInTheDocument();
   });

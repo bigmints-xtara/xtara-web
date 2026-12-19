@@ -37,8 +37,7 @@
       "path": "src/app/admin/layout.tsx",
       "line": 95,
       "control": "button",
-      "reason": "The full-viewport backdrop dismisses the overlay. It must cover the viewport independently of the visible dialog actions.",
-      "fingerprint": "6aca0f9f1814390540bc2a6c2c2bc9ecf2835effc904fd4d4f2b22f42c86e6b1"
+      "component": "Button"
     },
     {
       "path": "src/app/admin/mvp-readiness/page.tsx",

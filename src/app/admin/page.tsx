@@ -2,117 +2,86 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BookOpen,
-  Bot,
-  Building2,
-  FileText,
-  Gamepad2,
-  Route,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Trophy,
-} from 'lucide-react';
-
-import { Badge } from '@/components/ui/badge';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { adminGroups } from '@/lib/admin-sections';
 import { xtaraApi } from '@/lib/api/client';
 
 type Stats = {
   grandTotal: number;
   totalByCollection: Record<string, number>;
-  collections: Array<{ byStatus: { published?: number; draft?: number; inReview?: number } }>;
+  collections: Array<{ total: number; byStatus: { published?: number; draft?: number; inReview?: number } }>;
+  unavailableCollections?: Array<{ collection: string }>;
 };
 
-const modules = [
-  { title: 'Stories', description: 'Career narratives and slide content', href: '/admin/stories', key: 'stories', icon: BookOpen },
-  { title: 'Good reads', description: 'Articles and external learning resources', href: '/admin/good-reads', key: 'good-reads', icon: FileText },
-  { title: 'Sparks', description: 'Short motivational learning moments', href: '/admin/sparks', key: 'sparks', icon: Sparkles },
-  { title: 'Challenges', description: 'Quizzes, prompts, and rewards', href: '/admin/challenges', key: 'challenges', icon: Trophy },
-  { title: 'Games', description: 'Interactive activities and schedules', href: '/admin/games', key: 'games', icon: Gamepad2 },
-  { title: 'Colleges', description: 'Accepted institutions, courses, and career mappings', href: '/admin/colleges', key: '', icon: Building2 },
-  { title: 'Dream careers', description: 'Curated career role profiles', href: '/admin/dream-careers', key: 'dream_careers', icon: Star },
-  { title: 'Future directions', description: 'Assessment pathways and evidence rules', href: '/admin/future-directions', key: 'future_directions', icon: Route },
-  { title: 'Phase 1 review', description: 'Review 229 canonical Future Direction decisions', href: '/admin/dream-career-phase1-review', key: '', icon: ShieldCheck },
-];
+const workspaces = adminGroups.filter(group => !['Workspace', 'System'].includes(group.label));
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     xtaraApi.get<Stats>('/admin/content/stats')
-      .then((value) => active && setStats(value))
-      .catch(() => undefined);
+      .then(value => { if (active) setStats(value); })
+      .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
-  const published = stats?.collections.reduce((total, collection) => total + (collection.byStatus.published || 0), 0) || 0;
-  const drafts = stats?.collections.reduce((total, collection) => total + (collection.byStatus.draft || 0), 0) || 0;
+  const partial = Boolean(stats?.unavailableCollections?.length);
+  // The API counts status from the first 1,000 records per collection.
+  const sampled = stats?.collections.some(collection => collection.total > 1000);
+  const sum = (key: keyof Stats['collections'][number]['byStatus']) =>
+    stats?.collections.reduce((total, collection) => total + (collection.byStatus[key] ?? 0), 0);
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
-        <section className="relative overflow-hidden rounded-2xl border bg-primary px-6 py-8 text-primary-foreground shadow-sm md:px-8">
-          <div className="absolute -right-20 -top-24 size-72 rounded-full bg-white/8" />
-          <div className="absolute -bottom-24 right-24 size-56 rounded-full bg-secondary/15" />
-          <div className="relative max-w-2xl">
-            <Badge className="mb-4 border-white/20 bg-white/10 text-white" variant="outline">Platform workspace</Badge>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Run Xtara from one clear workspace.</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-primary-foreground/75 sm:text-base">
-              Curate content, review guidance data, and ask the admin assistant to complete operational work for you.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild className="bg-white text-primary hover:bg-white/90">
-                <Link href="/admin/assistant"><Bot /> Open admin assistant</Link>
-              </Button>
-              <Button asChild className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white" variant="outline">
-                <Link href="/admin/good-reads">Create content <ArrowRight /></Link>
-              </Button>
+    <div className="mx-auto max-w-6xl space-y-7 p-4 sm:p-6 lg:p-8">
+      <h1 className="text-2xl font-semibold tracking-tight">Content and guidance</h1>
+      {failed || partial ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background px-4 py-3 text-sm" role="alert">
+          {partial ? 'Some collection counts are unavailable.' : 'Content totals are unavailable.'}
+          <Button size="sm" variant="outline" onClick={() => {
+            setFailed(false);
+            setStats(null);
+            setAttempt(value => value + 1);
+          }}><RefreshCw />Try again</Button>
+        </div>
+      ) : stats ? (
+        <dl aria-label="Content totals" className="grid grid-cols-2 gap-4 border-b pb-6 sm:grid-cols-4">
+          {[
+            ['Total content', stats.grandTotal],
+            ...(!sampled ? [['Published', sum('published')], ['In review', sum('inReview')], ['Drafts', sum('draft')]] : []),
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
             </div>
-          </div>
-        </section>
+          ))}
+        </dl>
+      ) : <p role="status" className="text-sm text-muted-foreground">Loading content totals…</p>}
 
-        {stats ? (
-          <section className="grid gap-4 sm:grid-cols-3" aria-label="Content totals">
-            <Card className="gap-2 py-5 shadow-none">
-              <CardHeader className="px-5"><CardDescription>Total content</CardDescription><CardTitle className="text-3xl">{stats.grandTotal}</CardTitle></CardHeader>
-            </Card>
-            <Card className="gap-2 py-5 shadow-none">
-              <CardHeader className="px-5"><CardDescription>Published</CardDescription><CardTitle className="text-3xl">{published}</CardTitle></CardHeader>
-            </Card>
-            <Card className="gap-2 py-5 shadow-none">
-              <CardHeader className="px-5"><CardDescription>Drafts</CardDescription><CardTitle className="text-3xl">{drafts}</CardTitle></CardHeader>
-            </Card>
+      <div className="grid items-start gap-x-8 gap-y-6 md:grid-cols-2">
+        {workspaces.map(group => (
+          <section key={group.label} className={group.label === 'Guidance' ? 'md:col-start-2 md:row-span-2 md:row-start-1' : undefined}>
+            <h2 className="mb-2 font-semibold">{group.label}</h2>
+            <ul className="divide-y rounded-xl border bg-background">
+              {group.items.map(({ name, href, icon: Icon, collection }) => {
+                const count = collection ? stats?.totalByCollection[collection] : undefined;
+                return (
+                  <li key={href}>
+                    <Link className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" href={href}>
+                      <Icon className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="flex-1 font-medium">{name}</span>
+                      {count !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{count} {count === 1 ? 'record' : 'records'}</span>}
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
-        ) : null}
-
-        <section>
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold tracking-tight">Content and guidance</h2>
-            <p className="text-sm text-muted-foreground">Open a workspace to review and manage its records.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {modules.map((module) => {
-              const Icon = module.icon;
-              return (
-                <Link className="group" href={module.href} key={module.href}>
-                  <Card className="h-full gap-0 py-5 shadow-none transition-colors group-hover:border-primary/35 group-hover:bg-accent/5">
-                    <CardHeader className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5">
-                      <div className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary"><Icon className="size-5" /></div>
-                      <div className="min-w-0"><CardTitle className="text-base">{module.title}</CardTitle><CardDescription className="mt-1 line-clamp-1">{module.description}</CardDescription></div>
-                      <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                    </CardHeader>
-                    {module.key && stats ? <p className="mt-4 px-5 text-xs text-muted-foreground">{stats.totalByCollection[module.key] || 0} records</p> : module.href === '/admin/colleges' ? <p className="mt-4 px-5 text-xs text-muted-foreground">Active Supabase release</p> : null}
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+        ))}
       </div>
     </div>
   );

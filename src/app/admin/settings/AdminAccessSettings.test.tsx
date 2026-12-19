@@ -32,6 +32,17 @@ describe('AdminAccessSettings', () => {
     });
   });
 
+  it('does not show an empty roster or allow grants after an access read fails', async () => {
+    membersApi.list.mockRejectedValueOnce(new Error('offline'));
+    render(<AdminAccessSettings />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load administrators');
+    expect(screen.queryByText('No administrators found.')).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry access list' }));
+    expect(await screen.findByText(currentMember.email)).toBeInTheDocument();
+    expect(membersApi.add).not.toHaveBeenCalled();
+  });
+
   it('loads members and prevents the current super admin from changing or removing themselves', async () => {
     render(<AdminAccessSettings />);
 

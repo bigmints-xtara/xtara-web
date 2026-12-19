@@ -65,12 +65,17 @@ export default function AdminSettingsPage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    let active = true;
     adminAgentApi.getConfig()
-      .then(setConfig)
-      .catch((loadError) => setError(loadError instanceof Error ? loadError.message : 'Unable to load settings'))
-      .finally(() => setLoading(false));
-  }, []);
+      .then(value => { if (active) setConfig(value); })
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
   const activeProvider = useMemo(
     () => config.providers.find((provider) => provider.id === config.activeProviderId),
@@ -212,7 +217,16 @@ export default function AdminSettingsPage() {
 
         <AdminAccessSettings />
 
-        <form className="space-y-6" onSubmit={submit}>
+        {loadFailed ? (
+          <div className="space-y-3 rounded-lg border p-4" role="alert">
+            <p>Unable to load provider settings.</p>
+            <Button variant="outline" onClick={() => {
+              setLoading(true);
+              setLoadFailed(false);
+              setAttempt(value => value + 1);
+            }}>Try again</Button>
+          </div>
+        ) : <form className="space-y-6" onSubmit={submit}>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Agent providers</h2>
@@ -294,7 +308,7 @@ export default function AdminSettingsPage() {
           <Card className="gap-4 py-5 shadow-none"><CardHeader className="px-5"><div className="mb-2 flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><LockKeyhole className="size-4" /></div><CardTitle className="text-base">Server-owned credentials</CardTitle><CardDescription>Every provider key is encrypted separately and is never returned to the browser or exposed to the chat model.</CardDescription></CardHeader></Card>
           <Card className="gap-4 py-5 shadow-none"><CardHeader className="px-5"><div className="mb-2 flex size-9 items-center justify-center rounded-xl bg-primary/8 text-primary"><Bot className="size-4" /></div><CardTitle className="text-base">Explicit runtime selection</CardTitle><CardDescription>The Agents SDK receives the active provider and selected model for each new run. Switching here changes future chat turns.</CardDescription></CardHeader></Card>
         </div>
-        </form>
+        </form>}
       </div>
     </div>
   );

@@ -94,7 +94,7 @@ export default function AdminUserDetailPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div aria-label="User details" tabIndex={0} role="region" className="min-h-0 flex-1 overflow-y-auto p-4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-6 lg:p-8">
         <div className="mx-auto max-w-4xl space-y-5">
           {error ? <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</div> : null}
           {message ? <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{message}</div> : null}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Dialog } from 'radix-ui';
 import { Bot, Menu } from 'lucide-react';
 
 import AdminLogin, { AdminAccessRequired } from '@/components/admin/AdminLogin';
@@ -14,6 +15,10 @@ import { WORKSPACE_MANIFESTS } from '@/lib/workspace-manifest';
 
 const PAGE_TITLES: Record<string, string> = {
   '/admin': 'Overview',
+  '/admin/analytics': 'Analytics',
+  '/admin/resources': 'Resources',
+  '/admin/career-basics': 'Career catalogue replacement',
+  '/admin/career-core-english': 'Core English drafts',
   '/admin/assistant': 'Admin assistant',
   '/admin/stories': 'Stories',
   '/admin/challenges': 'Challenges',
@@ -39,6 +44,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const adminRole = resolveAdminRole(userProfile);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -91,47 +104,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex h-dvh overflow-hidden bg-muted/20">
       <AdminSidebar className="hidden shrink-0 lg:flex" />
 
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            aria-label="Close navigation"
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-            type="button"
-          />
-          <AdminSidebar
-            className="relative z-10 shadow-2xl"
-            onClose={() => setMobileOpen(false)}
-            onNavigate={() => setMobileOpen(false)}
-          />
-        </div>
-      ) : null}
-
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6">
-          <Button
-            aria-label="Open navigation"
-            className="lg:hidden"
-            onClick={() => setMobileOpen(true)}
-            size="icon"
-            variant="ghost"
-          >
-            <Menu />
-          </Button>
+          <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+            <Dialog.Trigger asChild>
+              <Button aria-label="Open navigation" className="lg:hidden" size="icon" variant="ghost"><Menu /></Button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+              <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-[min(17rem,100vw)] shadow-xl">
+                <Dialog.Title className="sr-only">Admin navigation</Dialog.Title>
+                <AdminSidebar className="w-full" onClose={() => setMobileOpen(false)} onNavigate={() => setMobileOpen(false)} />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{title}</p>
-            <p className="hidden text-xs text-muted-foreground sm:block">Manage Xtara content and platform operations</p>
           </div>
           {pathname !== '/admin/assistant' ? (
             <Button asChild size="sm" variant="outline">
-              <Link href="/admin/assistant">
+              <Link href="/admin/assistant" aria-label="Ask admin assistant">
                 <Bot />
                 <span className="hidden sm:inline">Ask admin assistant</span>
               </Link>
             </Button>
           ) : null}
         </header>
-        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

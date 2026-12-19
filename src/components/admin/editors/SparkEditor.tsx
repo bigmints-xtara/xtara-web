@@ -65,8 +65,8 @@ export default function SparkEditor({ spark, onSave, onCancel }: SparkEditorProp
     return (
         <form onSubmit={handleSubmit} className="h-full flex flex-col">
             {/* Header */}
-            <div className="p-6 border-b bg-white flex items-center justify-between">
-                <h2 className="text-xl font-bold">
+            <div className="flex justify-end border-b bg-background px-4 py-2 sm:px-6">
+                <h2 className="sr-only">
                     {spark ? 'Edit Spark' : 'Create New Spark'}
                 </h2>
                 <div className="flex gap-2">
@@ -85,23 +85,22 @@ export default function SparkEditor({ spark, onSave, onCancel }: SparkEditorProp
                         {isSaving ? 'Saving...' : 'Save'}
                     </Button>
                 </div>
-                <ContentTagEditor value={formData} onChange={(tags) => setFormData((current) => ({ ...current, ...tags }))} />
             </div>
 
             {error ? <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700">{error}</p> : null}
 
             {/* Form Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
                 {/* Basic Information */}
-                <div className="bg-white rounded-lg p-6 border">
+                <div className="rounded-lg border bg-background p-4 sm:p-6">
                     <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Title <span className="text-red-500">*</span>
+                            <label htmlFor="spark-title" className="block text-sm font-medium mb-1">
+                                Title <span className="text-destructive">*</span>
                             </label>
-                            <Input
+                            <Input id="spark-title"
                                 type="text"
                                 required
                                 value={formData.title || ''}
@@ -112,11 +111,11 @@ export default function SparkEditor({ spark, onSave, onCancel }: SparkEditorProp
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Type <span className="text-red-500">*</span>
+                            <label htmlFor="spark-type" className="block text-sm font-medium mb-1">
+                                Type <span className="text-destructive">*</span>
                             </label>
                             <div className="flex flex-col gap-2">
-                                <Input
+                                <Input id="spark-type"
                                     type="text"
                                     required
                                     value={typeValue}
@@ -125,18 +124,18 @@ export default function SparkEditor({ spark, onSave, onCancel }: SparkEditorProp
                                     placeholder="e.g. motivation, fact, tip"
  />
                                 {typeValue && (
-                                    <p className="text-xs text-gray-500">
-                                        Preview: <span className="font-medium text-blue-600">{formatSnakeCaseToTitleCase(typeValue)}</span>
+                                    <p className="text-xs text-muted-foreground">
+                                        Preview: <span className="font-medium text-primary">{formatSnakeCaseToTitleCase(typeValue)}</span>
                                     </p>
                                 )}
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Status <span className="text-red-500">*</span>
+                            <label htmlFor="spark-status" className="block text-sm font-medium mb-1">
+                                Status <span className="text-destructive">*</span>
                             </label>
-                            <NativeSelect
+                            <NativeSelect id="spark-status"
                                 value={getStatus()}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="w-full"
@@ -148,6 +147,7 @@ export default function SparkEditor({ spark, onSave, onCancel }: SparkEditorProp
                         </div>
                     </div>
                 </div>
+                <ContentTagEditor value={formData} onChange={(tags) => setFormData((current) => ({ ...current, ...tags }))} />
             </div>
         </form>
     );

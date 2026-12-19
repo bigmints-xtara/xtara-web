@@ -85,8 +85,8 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
     return (
         <form onSubmit={handleSubmit} className="h-full flex flex-col">
             {/* Header */}
-            <div className="p-6 border-b bg-white flex items-center justify-between">
-                <h2 className="text-xl font-bold">
+            <div className="flex justify-end border-b bg-background px-4 py-2 sm:px-6">
+                <h2 className="sr-only">
                     {story ? 'Edit Story' : 'Create New Story'}
                 </h2>
                 <div className="flex gap-2">
@@ -110,17 +110,17 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
             {error ? <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700">{error}</p> : null}
 
             {/* Form Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
                 {/* Basic Information */}
-                <div className="bg-white rounded-lg p-6 border">
+                <div className="rounded-lg border bg-background p-4 sm:p-6">
                     <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Title <span className="text-red-500">*</span>
+                            <label htmlFor="story-title" className="block text-sm font-medium mb-1">
+                                Title <span className="text-destructive">*</span>
                             </label>
-                            <Input
+                            <Input id="story-title"
                                 type="text"
                                 required
                                 value={formData.title}
@@ -131,10 +131,10 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Description <span className="text-red-500">*</span>
+                            <label htmlFor="story-description" className="block text-sm font-medium mb-1">
+                                Description <span className="text-destructive">*</span>
                             </label>
-                            <Textarea
+                            <Textarea id="story-description"
                                 required
                                 value={formData.description}
                                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -145,8 +145,8 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Image URL</label>
-                            <Input
+                            <label htmlFor="story-image-url" className="block text-sm font-medium mb-1">Image URL</label>
+                            <Input id="story-image-url"
                                 type="url"
                                 value={formData.image}
                                 onChange={(e) => setFormData({ ...formData, image: e.target.value })}
@@ -156,10 +156,10 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Status <span className="text-red-500">*</span>
+                            <label htmlFor="story-status" className="block text-sm font-medium mb-1">
+                                Status <span className="text-destructive">*</span>
                             </label>
-                            <NativeSelect
+                            <NativeSelect id="story-status"
                                 value={getStatus()}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="w-full"
@@ -175,7 +175,7 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
                 <ContentTagEditor value={formData} onChange={(tags) => setFormData((current) => ({ ...current, ...tags }))} />
 
                 {/* Flags */}
-                <div className="bg-white rounded-lg p-6 border">
+                <div className="rounded-lg border bg-background p-4 sm:p-6">
                     <h3 className="text-lg font-semibold mb-4">Options</h3>
 
                     <div className="space-y-3">
@@ -209,12 +209,12 @@ export default function StoryEditor({ story, onSave, onCancel }: StoryEditorProp
                 </div>
 
                 {/* Slides */}
-                <div className="bg-white rounded-lg p-6 border">
+                <div className="rounded-lg border bg-background p-4 sm:p-6">
                     <div className="mb-4 flex items-center justify-between gap-3">
-                        <div><h3 className="text-lg font-semibold">Slides</h3><p className="text-sm text-gray-600">Build the story sequence shown to learners.</p></div>
+                        <div><h3 className="text-lg font-semibold">Slides</h3><p className="text-sm text-muted-foreground">Build the story sequence shown to learners.</p></div>
                         <Button variant="outline" onClick={addSlide} type="button"><Plus size={16} />Add slide</Button>
                     </div>
-                    {!formData.slides?.length ? <p className="rounded-lg border border-dashed p-4 text-sm text-gray-500">No slides added. The story can remain a summary-only draft.</p> : null}
+                    {!formData.slides?.length ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">No slides added. The story can remain a summary-only draft.</p> : null}
                     <div className="space-y-4">
                         {formData.slides?.map((slide, index) => (
                             <div className="rounded-lg border p-4" key={`slide-${index}`}>

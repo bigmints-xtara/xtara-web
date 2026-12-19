@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const auth = vi.hoisted(() => ({ userProfile: { adminRole: 'admin' } }));
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
+
 const api = vi.hoisted(() => ({
   getConfig: vi.fn(),
   listConversations: vi.fn(),
@@ -25,6 +28,7 @@ const conversation = {
 
 describe('admin assistant conversation history', () => {
   beforeEach(() => {
+    auth.userProfile.adminRole = 'admin';
     Object.values(api).forEach((mock) => mock.mockReset());
     api.getConfig.mockResolvedValue({
       enabled: true,
@@ -41,6 +45,15 @@ describe('admin assistant conversation history', () => {
       { id: 'message-1', conversationId: conversation.id, role: 'user', content: 'Create a Good Read.', createdAt: new Date().toISOString() },
       { id: 'message-2', conversationId: conversation.id, role: 'assistant', content: 'Created the draft Good Read.', createdAt: new Date().toISOString() },
     ]);
+  });
+
+  it('avoids sending editors to inaccessible settings after a retry', async () => {
+    auth.userProfile.adminRole = 'editor';
+    api.getConfig.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ enabled: false, providers: [] });
+    render(<AdminAssistantPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText(/Ask an administrator/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Configure model|Enable assistant/ })).toBeNull();
   });
 
   it('loads a selected thread and fully unmounts collapsed desktop history', async () => {

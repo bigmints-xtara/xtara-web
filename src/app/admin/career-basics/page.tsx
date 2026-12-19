@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { xtaraApi } from '@/lib/api/client';
 import { xtaraApiOperationPath } from '@/lib/api/generated/xtara-api-operations';
@@ -48,7 +49,7 @@ export default function CareerBasicsPage() {
     }
   }
 
-  return <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
+  return <div className="mx-auto [overflow-wrap:anywhere] max-w-4xl space-y-6 p-4 sm:p-8">
     <h1 className="text-2xl font-semibold">Career catalogue replacement</h1>
     <div className="space-y-3">
       <label className="block text-sm font-medium">
@@ -60,7 +61,7 @@ export default function CareerBasicsPage() {
       <Button disabled={busy || !file} onClick={() => void run('stage')}>Stage replacement</Button>
     </div>
     {busy && <p role="status">Verifying catalogue…</p>}
-    {error && <p role="alert" className="text-destructive">{error}</p>}
+    {error && <p role="alert" className="border-l-4 border-destructive pl-3 text-foreground">{error}</p>}
     {staged && <section className="space-y-3 rounded-lg border p-4">
       <h2 className="text-lg font-semibold">Staged replacement</h2>
       <p>Delete {staged.deleteCounts.directions} Directions and {staged.deleteCounts.careers} career records.</p>
@@ -75,12 +76,12 @@ export default function CareerBasicsPage() {
           </li>)}
         </ul>
       </details>
-      {!receipt && <Button variant="destructive" disabled={busy} onClick={() => void run('activate')}>
-        Replace production catalogue
+      {!receipt && <Button className="h-auto whitespace-normal border-destructive text-foreground dark:border-destructive" variant="outline" disabled={busy} onClick={() => void run('activate')}>
+        <TriangleAlert aria-hidden /> Replace production catalogue
       </Button>}
     </section>}
     {receipt?.verified && <p role="status">
       Verified production replacement. Removed {receipt.removed} records. Published {receipt.directions} Directions and {receipt.careers} career records.
     </p>}
-  </main>;
+  </div>;
 }

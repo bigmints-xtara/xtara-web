@@ -52,12 +52,12 @@ export default function CareerCoreEnglishPage() {
     }
   }
 
-  return <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
+  return <div className="mx-auto [overflow-wrap:anywhere] max-w-4xl space-y-6 p-4 sm:p-8">
     <h1 className="text-2xl font-semibold">Publish core English career copy</h1>
     <p className="text-sm text-muted-foreground">Review the six English fields for each eligible draft. Student Guides and translations have their own review workflow. <a className="underline" href="https://github.com/bigmints-xtara/xtara-catalog/tree/main/careers" target="_blank" rel="noreferrer">Catalogue sources</a></p>
     <Button disabled={busy} onClick={() => void run('preview')}>Preview drafts</Button>
     {busy && <p role="status">Checking the release…</p>}
-    {error && <p role="alert" className="text-destructive">{error}</p>}
+    {error && <p role="alert" className="border-l-4 border-destructive pl-3 text-foreground">{error}</p>}
     {preview && preview.candidates.length === 0 && <p>No core English drafts are eligible for publication.</p>}
     {preview && preview.candidates.length > 0 && !receipt && <section className="space-y-4">
       <h2 className="text-lg font-semibold">Career drafts ({preview.candidates.length})</h2>
@@ -75,10 +75,10 @@ export default function CareerCoreEnglishPage() {
           </dl>
         </details>)}
       </div>
-      <Button disabled={busy} onClick={() => void run('publish')}>
+      <Button className="h-auto whitespace-normal" disabled={busy} onClick={() => void run('publish')}>
         Approve and publish {preview.candidates.length} {preview.candidates.length === 1 ? 'English draft' : 'English drafts'}
       </Button>
     </section>}
     {receipt && <p role="status">Core English versions published and verified ({receipt.versions.length}).</p>}
-  </main>;
+  </div>;
 }

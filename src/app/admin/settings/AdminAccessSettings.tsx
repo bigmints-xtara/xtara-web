@@ -24,6 +24,8 @@ export default function AdminAccessSettings() {
   const [email, setEmail] = useState('');
   const [newRole, setNewRole] = useState<AdminRole>('editor');
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [restricted, setRestricted] = useState(false);
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +39,10 @@ export default function AdminAccessSettings() {
       })
       .catch((loadError) => {
         if (loadError instanceof XtaraApiError && loadError.status === 403) setRestricted(true);
-        else setError(loadError instanceof Error ? loadError.message : 'Unable to load administrators');
+        else setLoadFailed(true);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
 
   const roleCounts = useMemo(() => members.reduce((counts, member) => ({
     ...counts,
@@ -104,6 +106,22 @@ export default function AdminAccessSettings() {
 
   if (loading) {
     return <Card><CardContent className="flex items-center p-6 text-sm text-muted-foreground"><Loader2 className="mr-2 size-4 animate-spin" />Loading access controls…</CardContent></Card>;
+  }
+
+  if (loadFailed) {
+    return (
+      <Card>
+        <CardHeader><CardTitle>Access & roles</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <p role="alert">Unable to load administrators.</p>
+          <Button variant="outline" onClick={() => {
+            setLoading(true);
+            setLoadFailed(false);
+            setAttempt(value => value + 1);
+          }}>Retry access list</Button>
+        </CardContent>
+      </Card>
+    );
   }
 
   if (restricted) {

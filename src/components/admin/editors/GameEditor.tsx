@@ -133,8 +133,8 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
   return (
     <form onSubmit={handleSubmit} className="h-full flex flex-col">
       {/* Header */}
-      <div className="p-6 border-b bg-white flex items-center justify-between">
-        <h2 className="text-xl font-bold">
+      <div className="flex justify-end border-b bg-background px-4 py-2 sm:px-6">
+        <h2 className="sr-only">
           {game ? 'Edit Game' : 'Create New Game'}
         </h2>
         <div className="flex gap-2">
@@ -158,16 +158,16 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
       {error ? <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700">{error}</p> : null}
 
       {/* Form Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        <div className="bg-white rounded-lg p-6 border">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Game Configuration</h3>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Title <span className="text-red-500">*</span>
+              <label htmlFor="game-title" className="block text-sm font-medium mb-1">
+                Title <span className="text-destructive">*</span>
               </label>
-              <Input
+              <Input id="game-title"
                 type="text"
                 required
                 value={formData.title || ''}
@@ -178,10 +178,10 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Mode <span className="text-red-500">*</span>
+              <label htmlFor="game-mode" className="block text-sm font-medium mb-1">
+                Mode <span className="text-destructive">*</span>
               </label>
-              <NativeSelect
+              <NativeSelect id="game-mode"
                 value={formData.mode}
                 onChange={(e) => setFormData({ ...formData, mode: e.target.value as GameInstance['mode'] })}
                 className="w-full"
@@ -245,10 +245,10 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
             ) : null}
 
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Status <span className="text-red-500">*</span>
+              <label htmlFor="game-status" className="block text-sm font-medium mb-1">
+                Status <span className="text-destructive">*</span>
               </label>
-              <NativeSelect
+              <NativeSelect id="game-status"
                 value={formData.isPublished ? 'published' : 'draft'}
                 onChange={(e) => setFormData({ ...formData, isPublished: e.target.value === 'published' })}
                 className="w-full"
@@ -269,7 +269,7 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
           </div>
         ) : null}
 
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Scheduling</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -298,7 +298,7 @@ export default function GameEditor({ game, onSave, onCancel }: GameEditorProps) 
  />
             </div>
           </div>
-          <p className="mt-3 text-xs text-gray-600">Required for publication. Drafts can be saved without a schedule.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Required for publication. Drafts can be saved without a schedule.</p>
         </div>
       </div>
     </form>

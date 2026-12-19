@@ -171,8 +171,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
   return (
     <form onSubmit={handleSubmit} className="h-full flex flex-col">
       {/* Header */}
-      <div className="p-6 border-b bg-white flex items-center justify-between">
-        <h2 className="text-xl font-bold">
+      <div className="flex justify-end border-b bg-background px-4 py-2 sm:px-6">
+        <h2 className="sr-only">
           {challenge ? 'Edit Challenge' : 'Create New Challenge'}
         </h2>
         <div className="flex gap-2">
@@ -194,7 +194,7 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
       </div>
 
       {/* Form Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
         {errors.length > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <p className="font-medium text-red-800 mb-1">Validation Errors:</p>
@@ -205,14 +205,14 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
         )}
 
         {/* Basic Information */}
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Title <span className="text-red-500">*</span>
+              <label htmlFor="challenge-title" className="block text-sm font-medium mb-1">
+                Title <span className="text-destructive">*</span>
               </label>
-              <Input
+              <Input id="challenge-title"
                 type="text"
                 required
                 value={formData.title || ''}
@@ -223,8 +223,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Image URL</label>
-              <Input
+              <label htmlFor="challenge-image-url" className="block text-sm font-medium mb-1">Image URL</label>
+              <Input id="challenge-image-url"
                 type="url"
                 value={formData.image || ''}
                 onChange={(e) => setFormData({ ...formData, image: e.target.value })}
@@ -234,8 +234,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Domain</label>
-              <Input
+              <label htmlFor="challenge-domain" className="block text-sm font-medium mb-1">Domain</label>
+              <Input id="challenge-domain"
                 type="text"
                 value={formData.domain || ''}
                 onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
@@ -245,8 +245,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Type</label>
-              <Input
+              <label htmlFor="challenge-type" className="block text-sm font-medium mb-1">Type</label>
+              <Input id="challenge-type"
                 type="text"
                 value={formData.type || ''}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
@@ -256,10 +256,10 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Status <span className="text-red-500">*</span>
+              <label htmlFor="challenge-status" className="block text-sm font-medium mb-1">
+                Status <span className="text-destructive">*</span>
               </label>
-              <NativeSelect
+              <NativeSelect id="challenge-status"
                 value={getStatus()}
                 onChange={(e) => setStatus(e.target.value)}
                 className="w-full"
@@ -273,14 +273,14 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
         </div>
 
         {/* Content */}
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Content</h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Instructions <span className="text-red-500">*</span>
+              <label htmlFor="challenge-instructions" className="block text-sm font-medium mb-1">
+                Instructions <span className="text-destructive">*</span>
               </label>
-              <Textarea
+              <Textarea id="challenge-instructions"
                 required
                 value={formData.instructions || ''}
                 onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
@@ -291,8 +291,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Hyperlink</label>
-              <Input
+              <label htmlFor="challenge-hyperlink" className="block text-sm font-medium mb-1">Hyperlink</label>
+              <Input id="challenge-hyperlink"
                 type="url"
                 value={formData.hyperlink || ''}
                 onChange={(e) => setFormData({ ...formData, hyperlink: e.target.value })}
@@ -302,8 +302,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Hyperlink Text</label>
-              <Input
+              <label htmlFor="challenge-hyperlink-text" className="block text-sm font-medium mb-1">Hyperlink Text</label>
+              <Input id="challenge-hyperlink-text"
                 type="text"
                 value={formData.hyperlinkText || ''}
                 onChange={(e) => setFormData({ ...formData, hyperlinkText: e.target.value })}
@@ -313,8 +313,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Call to Action</label>
-              <Input
+              <label htmlFor="challenge-call-to-action" className="block text-sm font-medium mb-1">Call to Action</label>
+              <Input id="challenge-call-to-action"
                 type="text"
                 value={formData.callToAction || ''}
                 onChange={(e) => setFormData({ ...formData, callToAction: e.target.value })}
@@ -326,13 +326,13 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
         </div>
 
         {/* Scoring */}
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Scoring</h3>
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Reward Per Question <span className="text-red-500">*</span>
+            <label htmlFor="challenge-reward-per-question" className="block text-sm font-medium mb-1">
+              Reward Per Question <span className="text-destructive">*</span>
             </label>
-            <Input
+            <Input id="challenge-reward-per-question"
               type="number"
               min="0"
               step="1"
@@ -347,12 +347,12 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
         <ContentTagEditor value={formData} onChange={(tags) => setFormData((current) => ({ ...current, ...tags }))} />
 
         {/* Schedule */}
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Schedule</h3>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Published From</label>
-              <Input
+              <label htmlFor="challenge-published-from" className="block text-sm font-medium mb-1">Published From</label>
+              <Input id="challenge-published-from"
                 type="datetime-local"
                 value={formData.publishedAt ? new Date(formData.publishedAt).toISOString().slice(0, 16) : ''}
                 onChange={(e) => {
@@ -363,8 +363,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
  />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Published Until</label>
-              <Input
+              <label htmlFor="challenge-published-until" className="block text-sm font-medium mb-1">Published Until</label>
+              <Input id="challenge-published-until"
                 type="datetime-local"
                 value={formData.publishedUntil ? new Date(formData.publishedUntil).toISOString().slice(0, 16) : ''}
                 onChange={(e) => {
@@ -378,7 +378,7 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
         </div>
 
         {/* Questions */}
-        <div className="bg-white rounded-lg p-6 border">
+        <div className="rounded-lg border bg-background p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Questions</h3>
             <Button variant="outline"
@@ -394,7 +394,7 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             {formData.questions?.map((question, qIndex) => (
               <div key={qIndex} className="border rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-medium text-sm text-gray-700">Question {qIndex + 1}</span>
+                  <span className="font-medium text-sm text-foreground">Question {qIndex + 1}</span>
                   <Button variant="destructive"
                     type="button"
                     onClick={() => removeQuestion(qIndex)}
@@ -405,8 +405,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Title</label>
-                  <Input
+                  <label htmlFor={`question-${qIndex}-title`} className="block text-sm font-medium mb-1">Title</label>
+                  <Input id={`question-${qIndex}-title`}
                     type="text"
                     value={question.title}
                     onChange={(e) => updateQuestion(qIndex, { title: e.target.value })}
@@ -421,7 +421,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
                     <div key={oIndex} className="flex items-center gap-2 mb-2">
                       <Input
                         type="text"
-                        value={option}
+                        aria-label={`Question ${qIndex + 1}, option ${oIndex + 1}`}
+                          value={option}
                         onChange={(e) => updateOption(qIndex, oIndex, e.target.value)}
                         className="flex-1"
                         placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
@@ -448,10 +449,10 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">
+                  <label htmlFor={`question-${qIndex}-answer`} className="block text-sm font-medium mb-1">
                     Correct Answer (Index 0-{question.options.length - 1})
                   </label>
-                  <Input
+                  <Input id={`question-${qIndex}-answer`}
                     type="number"
                     min="0"
                     max={question.options.length - 1}
@@ -462,8 +463,8 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Explanation</label>
-                  <Textarea
+                  <label htmlFor={`question-${qIndex}-explanation`} className="block text-sm font-medium mb-1">Explanation</label>
+                  <Textarea id={`question-${qIndex}-explanation`}
                     value={question.explanation}
                     onChange={(updateVal) => updateQuestion(qIndex, { explanation: updateVal.target.value })}
                     rows={2}
@@ -475,7 +476,7 @@ export default function ChallengeEditor({ challenge, onSave, onCancel }: Challen
             ))}
 
             {(!formData.questions || formData.questions.length === 0) && (
-              <p className="text-sm text-gray-500 text-center py-4">
+              <p className="text-sm text-muted-foreground text-center py-4">
                 {'No questions added yet. Click "Add Question" to get started.'}
               </p>
             )}

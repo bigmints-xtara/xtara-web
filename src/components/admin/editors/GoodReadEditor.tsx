@@ -77,7 +77,7 @@ export default function GoodReadEditor({ goodRead, onSave, onCancel }: GoodReadE
           <p className="text-xs text-muted-foreground">Draft and review educational editorial content.</p>
         </div>
         <div className="flex gap-2">
-          <Button onClick={onCancel} type="button" variant="outline"><X /><span className="hidden sm:inline">Cancel</span></Button>
+          <Button aria-label="Cancel" onClick={onCancel} type="button" variant="outline"><X /><span className="hidden sm:inline">Cancel</span></Button>
           <Button disabled={saving} type="submit"><Save />{saving ? 'Saving…' : 'Save'}</Button>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function GoodReadEditor({ goodRead, onSave, onCancel }: GoodReadE
       {error ? <p role="alert" className="shrink-0 border-b border-destructive/30 bg-destructive/5 px-6 py-3 text-sm text-destructive">{error}</p> : null}
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="mx-auto grid max-w-4xl gap-5">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5">
           <Card className="shadow-none">
             <CardHeader><CardTitle className="text-base">Editorial content</CardTitle></CardHeader>
             <CardContent className="space-y-5">

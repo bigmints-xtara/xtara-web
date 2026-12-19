@@ -31,6 +31,16 @@ describe('admin provider settings', () => {
     container.remove();
   });
 
+  it('keeps provider writes unavailable until settings load successfully', async () => {
+    api.getConfig.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ enabled: false, providers: [] });
+    await act(async () => { root.render(<AdminSettingsPage />); });
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.textContent).toContain('Access settings');
+    await act(async () => { container.querySelector<HTMLButtonElement>('[role="alert"] button')!.click(); });
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(api.updateConfig).not.toHaveBeenCalled();
+  });
+
   it('renders multiple providers with one explicit active provider and selected models', async () => {
     api.getConfig.mockResolvedValueOnce({
       enabled: true,

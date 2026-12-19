@@ -50,7 +50,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-950 px-5 py-10 text-slate-950">
+    <main className="flex min-h-dvh items-center justify-center bg-muted px-4 py-8 text-foreground">
       <div className="w-full max-w-md">
         <div className="mb-7 flex justify-center">
           <Link className="rounded-lg bg-white px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" href="/">
@@ -58,13 +58,13 @@ export default function AdminLogin() {
           </Link>
         </div>
 
-        <Card className="gap-0 rounded-3xl border-white/10 bg-white py-0 shadow-2xl shadow-black/30">
+        <Card className="gap-0 rounded-3xl bg-card py-0 shadow-sm">
           <CardHeader className="px-6 pb-0 pt-7 text-center sm:px-8 sm:pt-8">
             <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/8 text-primary">
               <ShieldCheck className="size-6" />
             </span>
             <CardTitle aria-level={1} className="mt-4 text-2xl tracking-tight" role="heading">Xtara administration</CardTitle>
-            <CardDescription className="mt-2 leading-6">
+            <CardDescription className="mt-2 break-words leading-6">
               Sign in with an authorized platform administrator or content editor account.
             </CardDescription>
           </CardHeader>
@@ -115,12 +115,12 @@ export default function AdminLogin() {
               </Button>
             </form>
 
-            <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-400">
+            <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
               <span className="h-px flex-1 bg-slate-200" />or<span className="h-px flex-1 bg-slate-200" />
             </div>
 
             <Button
-              className="h-11 w-full rounded-xl"
+              className="h-auto min-h-11 w-full whitespace-normal rounded-xl"
               disabled={submitting || Boolean(configurationError)}
               onClick={() => void authenticate("google", () => signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider()))}
               size="lg"
@@ -131,9 +131,9 @@ export default function AdminLogin() {
               Continue with authorized Google account
             </Button>
 
-            <p className="mt-6 text-center text-xs leading-5 text-slate-500">
+            <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
               This entry is only for Xtara platform operations. Students and educators use the regular {" "}
-              <Link className="font-semibold text-primary underline-offset-4 hover:underline" href="/login">login</Link>.
+              <Link className="font-semibold text-foreground underline underline-offset-4" href="/login">login</Link>.
             </p>
           </CardContent>
         </Card>
@@ -157,12 +157,12 @@ export function AdminAccessRequired({ email }: { email?: string | null }) {
         <CardHeader className="px-7 pb-0 pt-8">
           <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800"><LockKeyhole /></span>
           <CardTitle aria-level={1} className="mt-4" role="heading">Admin access required</CardTitle>
-          <CardDescription className="mt-2 leading-6">
+          <CardDescription className="mt-2 break-words leading-6">
             {email ? `${email} is signed in, but` : "This account"} does not have an Xtara platform admin or editor role.
           </CardDescription>
         </CardHeader>
         <CardContent className="px-7 pb-8 pt-6">
-          <Button className="w-full" disabled={signingOut} onClick={() => void signInWithAnotherAccount()}>
+          <Button className="h-auto min-h-11 w-full whitespace-normal" disabled={signingOut} onClick={() => void signInWithAnotherAccount()}>
             {signingOut ? <Loader2 className="animate-spin" /> : null}
             Sign in with an admin account
           </Button>

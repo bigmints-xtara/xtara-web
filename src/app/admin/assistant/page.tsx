@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/context/AuthContext';
+import { canManageSystem, resolveAdminRole } from '@/lib/admin-access';
 import {
   Archive,
   Bot,
@@ -223,8 +225,11 @@ function HistoryPanel({
 }
 
 export default function AdminAssistantPage() {
+  const { userProfile } = useAuth();
+  const canConfigure = canManageSystem(resolveAdminRole(userProfile));
   const [config, setConfig] = useState<AdminAgentConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [conversations, setConversations] = useState<AdminAgentConversation[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(true);
   const [conversationError, setConversationError] = useState<string | null>(null);
@@ -258,6 +263,9 @@ export default function AdminAssistantPage() {
       .then(setConfig)
       .catch((loadError) => setError(loadError instanceof Error ? loadError.message : 'Unable to load agent settings'))
       .finally(() => setConfigLoading(false));
+  }, [attempt]);
+
+  useEffect(() => {
     adminAgentApi.listConversations()
       .then(setConversations)
       .catch((loadError) => setConversationError(loadError instanceof Error ? loadError.message : 'Conversation history could not be loaded'))
@@ -384,9 +392,20 @@ export default function AdminAssistantPage() {
     const modelLabel = activeProvider?.model || config?.model || 'its selected model';
     return (
       <div className="flex h-full items-center justify-center overflow-y-auto p-6">
-        <Card className="max-w-lg shadow-sm">
-          <CardHeader><div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Bot className="size-5" /></div><CardTitle>{disabled ? 'Admin assistant is disabled' : 'Connect a compatible model'}</CardTitle><CardDescription>{disabled ? `${providerLabel} and ${modelLabel} are configured. Enable the admin assistant in Settings to start a chat.` : 'The admin assistant has no hosted fallback. Add a compatible endpoint and select a model in Settings.'}</CardDescription></CardHeader>
-          <CardContent><Button asChild><Link href="/admin/settings"><Settings2 />{disabled ? 'Enable assistant' : 'Configure model'}</Link></Button>{error ? <p className="mt-4 text-sm text-destructive">{error}</p> : null}</CardContent>
+        <Card className="w-full max-w-lg shadow-sm">
+          <CardHeader>
+            <CardTitle>{!config ? 'Assistant unavailable' : !canConfigure || disabled ? 'Admin assistant is disabled' : 'Connect a compatible model'}</CardTitle>
+            <CardDescription>
+              {!config ? 'Could not load assistant settings.' : !canConfigure ? 'Ask an administrator to enable the assistant.'
+                : disabled ? `${providerLabel} and ${modelLabel} are configured. Enable the admin assistant in Settings to start a chat.`
+                  : 'Add a compatible endpoint and select a model in Settings.'}
+            </CardDescription>
+          </CardHeader>
+          {!config ? <CardContent>
+            <Button variant="outline" onClick={() => { setError(null); setConfigLoading(true); setAttempt(value => value + 1); }}>Try again</Button>
+          </CardContent> : canConfigure && <CardContent>
+            <Button asChild><Link href="/admin/settings"><Settings2 />{disabled ? 'Enable assistant' : 'Configure model'}</Link></Button>
+          </CardContent>}
         </Card>
       </div>
     );
