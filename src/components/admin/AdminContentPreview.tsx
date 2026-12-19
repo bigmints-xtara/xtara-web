@@ -114,34 +114,34 @@ export function GameTemplatePreview({ entity }: { entity: GameTemplate }) {
 
 export function DreamCareerPreview({ entity }: { entity: CuratedDreamCareer }) {
   const copy = entity.translations?.en;
-  const hasStudentGuide = Boolean(entity.studentGuide);
+  if (entity.studentGuide) {
+    return <div className="mx-auto max-w-4xl px-4 pb-10 [overflow-wrap:anywhere] sm:px-10">
+      {entity.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" className="my-5 max-h-48 w-full rounded-xl object-contain" src={entity.imageUrl} />
+      )}
+      <DreamCareerStudentGuideReviewPanel career={entity} preview />
+    </div>;
+  }
   return (
     <div className="pb-10">
-    <PreviewArticle image={entity.imageUrl} kicker="Dream Career" title={copy?.title || entity.slug}>
-      <RichText value={copy?.summary || ''} />
-      {!hasStudentGuide ? (
-        <>
-          {[copy?.workSetting, copy?.pathway, entity.salaryRange, entity.growthOutlook].some(Boolean) ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {copy?.workSetting ? <PreviewFact label="Work setting" value={copy.workSetting} /> : null}
-              {copy?.pathway ? <PreviewFact label="Pathway" value={copy.pathway} /> : null}
-              {entity.salaryRange ? <PreviewFact label="Salary range" value={entity.salaryRange} /> : null}
-              {entity.growthOutlook ? <PreviewFact label="Growth outlook" value={entity.growthOutlook} /> : null}
-            </div>
-          ) : null}
-          {copy?.dailyWork?.length ? <TagList label="Daily work" values={copy.dailyWork} /> : null}
-          {copy?.specializations?.length ? <TagList label="Specializations" values={copy.specializations} /> : null}
-          {copy?.tryThis ? <section><h2 className="text-lg font-semibold">Try this</h2><p className="mt-2 text-muted-foreground">{copy.tryThis}</p></section> : null}
-        </>
-      ) : null}
-    </PreviewArticle>
-    {hasStudentGuide ? (
-      <div className="mx-auto max-w-6xl px-6 sm:px-10">
-        <DreamCareerStudentGuideReviewPanel career={entity} />
-      </div>
-    ) : entity.detailProfile ? (
-      <div className="mx-auto max-w-6xl px-6 sm:px-10"><DreamCareerProfileCards locale="en" profile={entity.detailProfile} /></div>
-    ) : null}
+      <PreviewArticle image={entity.imageUrl} kicker="Dream Career" title={copy?.title || entity.slug}>
+        <RichText value={copy?.summary || ''} />
+        {[copy?.workSetting, copy?.pathway, entity.salaryRange, entity.growthOutlook].some(Boolean) ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {copy?.workSetting ? <PreviewFact label="Work setting" value={copy.workSetting} /> : null}
+            {copy?.pathway ? <PreviewFact label="Pathway" value={copy.pathway} /> : null}
+            {entity.salaryRange ? <PreviewFact label="Salary range" value={entity.salaryRange} /> : null}
+            {entity.growthOutlook ? <PreviewFact label="Growth outlook" value={entity.growthOutlook} /> : null}
+          </div>
+        ) : null}
+        {copy?.dailyWork?.length ? <TagList label="Daily work" values={copy.dailyWork} /> : null}
+        {copy?.specializations?.length ? <TagList label="Specializations" values={copy.specializations} /> : null}
+        {copy?.tryThis ? <section><h2 className="text-lg font-semibold">Try this</h2><p className="mt-2 text-muted-foreground">{copy.tryThis}</p></section> : null}
+      </PreviewArticle>
+      {entity.detailProfile && (
+        <div className="mx-auto max-w-6xl px-6 sm:px-10"><DreamCareerProfileCards locale="en" profile={entity.detailProfile} /></div>
+      )}
     </div>
   );
 }
@@ -149,16 +149,22 @@ export function DreamCareerPreview({ entity }: { entity: CuratedDreamCareer }) {
 export function FutureDirectionPreview({ entity }: { entity: FutureDirection }) {
   const copy = entity.translations?.en;
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6 sm:p-10">
-      <div className="rounded-2xl border bg-gradient-to-br from-background to-primary/5 p-7 sm:p-10">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 [overflow-wrap:anywhere] sm:p-10">
+      <div className="border-b pb-6">
         <Badge variant="secondary">Future Direction</Badge>
         <h2 className="mt-4 text-3xl font-semibold tracking-tight">{copy?.title || entity.slug}</h2>
         <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{copy?.summary}</p>
         {copy?.reflectionPrompt ? <blockquote className="mt-6 border-l-2 border-primary pl-4 font-medium">{copy.reflectionPrompt}</blockquote> : null}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <TagList label="Dream Careers" values={entity.roleIds || []} />
-        <TagList label="Skills" values={entity.skillIds || []} />
+        <details>
+          <summary className="cursor-pointer font-medium">Dream Careers ({entity.roleIds?.length || 0})</summary>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{entity.roleIds?.join(', ') || 'None'}</p>
+        </details>
+        <details>
+          <summary className="cursor-pointer font-medium">Skills ({entity.skillIds?.length || 0})</summary>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{entity.skillIds?.join(', ') || 'None'}</p>
+        </details>
       </div>
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Grade activities</h2>

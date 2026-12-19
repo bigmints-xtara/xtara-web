@@ -36,7 +36,10 @@ export interface NotablePerson {
   sourceIds: StudentGuideSourceIds;
 }
 
+export type StudentGuideGrade = 'grade8' | 'grade9' | 'grade10' | 'grade11' | 'grade12';
+export interface CareerSubjectGradeFacet { id: string; gradeIds: StudentGuideGrade[]; guidance: string; sourceIds: string[]; }
 export interface CareerSubjectGuidance {
+  gradeFacets?: CareerSubjectGradeFacet[];
   subjectId: string;
   importance: 'core' | 'helpful' | 'optional';
   guidance: string;

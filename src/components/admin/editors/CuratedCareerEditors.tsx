@@ -5,7 +5,7 @@ import { Input as LibraryInput } from "@/components/ui/input";
 import { Textarea as LibraryTextarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useEffect, useState } from 'react';
-import { Save, X } from 'lucide-react';
+import { ChevronDown, Save } from 'lucide-react';
 import Link from 'next/link';
 
 import { createEmptyCareerSource, careerSourcesConfig } from '@/lib/admin/configs/careerSourcesConfig';
@@ -17,6 +17,9 @@ import DreamCareerDetailProfileEditor from './DreamCareerDetailProfileEditor';
 import DreamCareerStudentGuideReviewPanel from './DreamCareerStudentGuideReviewPanel';
 import DreamCareerTranslationReviewPanel from './DreamCareerTranslationReviewPanel';
 
+const languages = { en: 'English', ml: 'Malayalam', hi: 'Hindi', ta: 'Tamil' };
+type Locale = keyof typeof languages;
+
 type EditorProps<T> = {
   entity: T | null;
   onSave: (data: Partial<T>) => Promise<void>;
@@ -26,6 +29,7 @@ type EditorProps<T> = {
 export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<FutureDirection>) {
   const [form, setForm] = useState<Omit<FutureDirection, 'id'>>(() => entity || createEmptyFutureDirection());
   const [weights, setWeights] = useState(() => weightsToText(entity?.signalWeights || {}));
+  const [locale, setLocale] = useState<Locale>('en');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -43,8 +47,18 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
   };
 
   return (
-    <EditorShell title={entity ? 'Edit Future Direction' : 'Create Future Direction'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
-      <Section title="Identity and review state" description="Stable IDs and versions keep existing learner results reproducible.">
+    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Edit Future Direction' : 'Create Future Direction'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
+      <LocalizedDirectionFields form={form} setForm={setForm} locale={locale} />
+
+      <Section collapsible title="Grade-specific next steps" description="Activities are specific to the selected language and grade.">
+        <div className="grid gap-4 md:grid-cols-2">
+          {(['grade8', 'grade9', 'grade10', 'grade11', 'grade12'] as const).map((grade) => (
+            <ListField key={grade} label={grade.replace('grade', 'Grade ')} values={form.gradeGuidance[locale]?.[grade] || []} onChange={(items) => setForm({ ...form, gradeGuidance: { ...form.gradeGuidance, [locale]: { ...(form.gradeGuidance[locale] || { grade8: [], grade9: [], grade10: [], grade11: [], grade12: [] }), [grade]: items } } })} multiline />
+          ))}
+        </div>
+      </Section>
+
+      <Section collapsible title="Identity and review state" description="Stable IDs and versions keep existing learner results reproducible.">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Stable slug"><Input value={form.slug} onChange={(slug) => setForm({ ...form, slug })} placeholder="technology" /></Field>
           <Field label="Status"><StatusSelect value={form.status} onChange={(status) => setForm({ ...form, status })} /></Field>
@@ -55,9 +69,7 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
         </div>
       </Section>
 
-      <LocalizedDirectionFields form={form} setForm={setForm} />
-
-      <Section title="Deterministic eligibility rules" description="Only declarative weights are allowed. Family, financial and location channels must never be added here.">
+      <Section collapsible title="Deterministic eligibility rules" description="Only declarative weights are allowed. Family, financial and location channels must never be added here.">
         <Field label="Signal weights" hint="One per line, for example analysis: 3">
           <Textarea value={weights} onChange={setWeights} rows={6} placeholder={'analysis: 3\nmaking: 2'} />
         </Field>
@@ -68,7 +80,7 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
         </div>
       </Section>
 
-      <Section title="Connected catalog content" description="These IDs connect the direction to reviewed roles, skills, tools and learning content.">
+      <Section collapsible title="Connected catalog content" description="These IDs connect the direction to reviewed roles, skills, tools and learning content.">
         <div className="grid gap-4 md:grid-cols-2">
           <ListField label="Dream Career role IDs" values={form.roleIds} onChange={(roleIds) => setForm({ ...form, roleIds })} />
           <ListField label="Skill IDs" values={form.skillIds} onChange={(skillIds) => setForm({ ...form, skillIds })} />
@@ -78,12 +90,6 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
         </div>
       </Section>
 
-      <Section title="Grade-specific next steps" description="These alter guidance detail, not the learner's intrinsic direction score.">
-        {(['en', 'ml', 'hi', 'ta'] as const).map((locale) => <div key={locale} className="rounded-lg border p-4"><p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'English' : locale === 'ml' ? 'Malayalam' : locale === 'hi' ? 'Hindi' : 'Tamil'}</p>{(['grade8', 'grade9', 'grade10', 'grade11', 'grade12'] as const).map((grade) => (
-          <ListField key={grade} label={grade.replace('grade', 'Grade ')} values={form.gradeGuidance[locale]?.[grade] || []} onChange={(items) => setForm({ ...form, gradeGuidance: { ...form.gradeGuidance, [locale]: { ...(form.gradeGuidance[locale] || { grade8: [], grade9: [], grade10: [], grade11: [], grade12: [] }), [grade]: items } } })} multiline />
-        ))}</div>)}
-      </Section>
-
       <ReviewFields review={form.review} onChange={(review) => setForm({ ...form, review })} />
     </EditorShell>
   );
@@ -91,6 +97,7 @@ export function FutureDirectionEditor({ entity, onSave, onCancel }: EditorProps<
 
 export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<CuratedDreamCareer>) {
   const [form, setForm] = useState<Omit<CuratedDreamCareer, 'id'>>(() => entity || createEmptyDreamCareer());
+  const [locale, setLocale] = useState<Locale>('en');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -107,20 +114,40 @@ export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<Cura
     }
   };
 
-  const updateTranslation = (locale: 'en' | 'ml' | 'hi' | 'ta', patch: Record<string, string | string[]>) => {
-    const current = form.translations[locale] || createEmptyDreamCareer().translations.en;
-    setForm({ ...form, translations: { ...form.translations, [locale]: { ...current, ...patch } } });
+  const copy = form.translations[locale] || createEmptyDreamCareer().translations.en;
+  const updateTranslation = (patch: Partial<typeof copy>) => {
+    setForm({ ...form, translations: { ...form.translations, [locale]: { ...copy, ...patch } } });
   };
 
   return (
-    <EditorShell title={entity ? 'Verify Dream Career' : 'Create Dream Career'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
+    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Verify Dream Career' : 'Create Dream Career'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
       {form.provenance.origin === 'legacy_migration' ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           This is a legacy record. Verify its stable slug, sources, direction links and Malayalam copy before publishing it.
         </div>
       ) : null}
 
-      <Section title="Identity and review state">
+      <Section key={locale} title={languages[locale] + ' content'} description={locale === 'ml' ? 'A reviewed Malayalam title and summary are required before this record can be approved or published.' : undefined}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label={locale === 'ml' ? 'Title (required for approval)' : 'Title'}><Input value={copy.title} onChange={(title) => updateTranslation({ title })} /></Field>
+          <Field label="Work setting"><Input value={copy.workSetting} onChange={(workSetting) => updateTranslation({ workSetting })} /></Field>
+        </div>
+        <Field label={locale === 'ml' ? 'Summary (required for approval)' : 'Summary'}><Textarea value={copy.summary} onChange={(summary) => updateTranslation({ summary })} rows={3} /></Field>
+        <Field label="Education pathway"><Textarea value={copy.pathway} onChange={(pathway) => updateTranslation({ pathway })} rows={3} /></Field>
+        <Field label="Try this"><Textarea value={copy.tryThis} onChange={(tryThis) => updateTranslation({ tryThis })} rows={2} /></Field>
+        <div className="grid gap-4 md:grid-cols-2">
+          <ListField label="Daily work" values={copy.dailyWork} onChange={(dailyWork) => updateTranslation({ dailyWork })} multiline />
+          <ListField label="Tradeoffs" values={copy.tradeoffs} onChange={(tradeoffs) => updateTranslation({ tradeoffs })} multiline />
+          <ListField label="Specializations" values={copy.specializations} onChange={(specializations) => updateTranslation({ specializations })} multiline />
+        </div>
+      </Section>
+
+      {form.studentGuide && <details className="border-t py-4">
+        <summary className="cursor-pointer font-semibold">Review Student Guide</summary>
+        <DreamCareerStudentGuideReviewPanel career={{ ...form, id: entity?.id || form.slug } as CuratedDreamCareer} />
+      </details>}
+
+      <Section collapsible title="Identity and review state">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Stable slug"><Input value={form.slug} onChange={(slug) => setForm({ ...form, slug })} placeholder="software-developer" /></Field>
           <Field label="Status">{form.status === 'published' ? <ReadOnlyValue value="Published" /> : <StatusSelect allowPublished={false} value={form.status} onChange={(status) => setForm({ ...form, status })} />}</Field>
@@ -130,31 +157,7 @@ export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<Cura
         </div>
       </Section>
 
-      {(['en', 'ml', 'hi', 'ta'] as const).map((locale) => {
-        const copy = form.translations[locale] || createEmptyDreamCareer().translations.en;
-        return (
-          <Section key={locale} title={locale === 'en' ? 'English content' : locale === 'ml' ? 'Malayalam content — required for approval' : locale === 'hi' ? 'Hindi content' : 'Tamil content'} description={locale === 'ml' ? 'A reviewed Malayalam title and summary are required before this record can be approved or published.' : undefined}>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label={locale === 'ml' ? 'Title (required for approval)' : 'Title'}><Input value={copy.title} onChange={(title) => updateTranslation(locale, { title })} /></Field>
-              <Field label="Work setting"><Input value={copy.workSetting} onChange={(workSetting) => updateTranslation(locale, { workSetting })} /></Field>
-            </div>
-            <Field label={locale === 'ml' ? 'Summary (required for approval)' : 'Summary'}><Textarea value={copy.summary} onChange={(summary) => updateTranslation(locale, { summary })} rows={3} /></Field>
-            <Field label="Education pathway"><Textarea value={copy.pathway} onChange={(pathway) => updateTranslation(locale, { pathway })} rows={3} /></Field>
-            <Field label="Try this"><Textarea value={copy.tryThis} onChange={(tryThis) => updateTranslation(locale, { tryThis })} rows={2} /></Field>
-            <div className="grid gap-4 md:grid-cols-2">
-              <ListField label="Daily work" values={copy.dailyWork} onChange={(dailyWork) => updateTranslation(locale, { dailyWork })} multiline />
-              <ListField label="Tradeoffs" values={copy.tradeoffs} onChange={(tradeoffs) => updateTranslation(locale, { tradeoffs })} multiline />
-              <ListField label="Specializations" values={copy.specializations} onChange={(specializations) => updateTranslation(locale, { specializations })} multiline />
-            </div>
-          </Section>
-        );
-      })}
-
-      <DreamCareerStudentGuideReviewPanel
-        career={{ ...form, id: entity?.id || form.slug } as CuratedDreamCareer}
-      />
-
-      <Section title="Career facts" description="Use reviewed, role-specific sources for time-sensitive claims.">
+      <Section collapsible title="Career facts" description="Use reviewed, role-specific sources for time-sensitive claims.">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Salary range"><Input value={form.salaryRange || ''} onChange={(salaryRange) => setForm({ ...form, salaryRange })} placeholder="India range, experience level, and source year" /></Field>
           <Field label="Growth outlook"><Input value={form.growthOutlook || ''} onChange={(growthOutlook) => setForm({ ...form, growthOutlook })} placeholder="Plain-language outlook with geography and review period" /></Field>
@@ -163,7 +166,7 @@ export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<Cura
         <ListField label="College course search terms" values={form.courseQueries || []} onChange={(courseQueries) => setForm({ ...form, courseQueries })} />
       </Section>
 
-      <Section title="Regulation" description="Choose an explicit status. The regulated value is derived from this selection and cannot drift.">
+      <Section collapsible title="Regulation" description="Select the status that applies in this jurisdiction.">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Regulation status (required for approval)">
             <Select
@@ -206,18 +209,21 @@ export function DreamCareerEditor({ entity, onSave, onCancel }: EditorProps<Cura
 
       <DreamCareerTranslationReviewPanel career={{ ...form, id: entity?.id || form.slug } as CuratedDreamCareer} />
 
-      <DreamCareerDetailProfileEditor
-        careerId={entity?.id || form.slug}
-        profile={form.detailProfile}
-        review={form.detailProfileReview}
-        onChange={(detailProfile, detailProfileReview) => setForm({
-          ...form,
-          ...(detailProfile ? { detailProfile } : { detailProfile: undefined }),
-          ...(detailProfileReview ? { detailProfileReview } : { detailProfileReview: undefined }),
-        })}
-      />
+      <details className="border-t py-4">
+        <summary className="cursor-pointer font-semibold">Structured career profile</summary>
+        <DreamCareerDetailProfileEditor
+          careerId={entity?.id || form.slug}
+          profile={form.detailProfile}
+          review={form.detailProfileReview}
+          onChange={(detailProfile, detailProfileReview) => setForm({
+            ...form,
+            ...(detailProfile ? { detailProfile } : { detailProfile: undefined }),
+            ...(detailProfileReview ? { detailProfileReview } : { detailProfileReview: undefined }),
+          })}
+        />
+      </details>
 
-      <Section title="Catalog relationships">
+      <Section collapsible title="Catalog relationships">
         <div className="grid gap-4 md:grid-cols-2">
           <ListField label="Future Direction IDs" values={form.futureDirectionIds} onChange={(futureDirectionIds) => setForm({ ...form, futureDirectionIds })} />
           <Field label="Primary Future Direction"><Input value={form.primaryFutureDirectionId} onChange={(primaryFutureDirectionId) => setForm({ ...form, primaryFutureDirectionId })} /></Field>
@@ -291,20 +297,20 @@ function SourcePicker({ values, onChange, label = 'Verified sources', descriptio
     : values.filter((value) => value !== id));
 
   return (
-    <fieldset className="rounded-lg border p-4 md:col-span-2">
-      <legend className="px-1 text-sm font-medium text-slate-700">{label}</legend>
+    <fieldset className="min-w-0 rounded-lg border p-4 md:col-span-2">
+      <legend className="px-1 text-sm font-medium text-foreground">{label}</legend>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">{description}</p>
-        <Link href="/admin/career-sources" className="text-xs font-semibold text-blue-600 hover:underline">Manage sources</Link>
+        <p className="text-xs text-muted-foreground">{description}</p>
+        <Link href="/admin/career-sources" className="text-xs font-semibold text-primary hover:underline">Manage sources</Link>
       </div>
-      {loading ? <p className="mt-3 text-sm text-slate-500">Loading source registry…</p> : null}
+      {loading ? <p className="mt-3 text-sm text-muted-foreground">Loading source registry…</p> : null}
       {error ? <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{error}</p> : null}
-      {!loading && !error && !sources.length ? <p className="mt-3 text-sm text-slate-500">Create and publish a source before linking career content.</p> : null}
-      <div className="mt-3 grid gap-2 md:grid-cols-2">
+      {!loading && !error && !sources.length ? <p className="mt-3 text-sm text-muted-foreground">Create and publish a source before linking career content.</p> : null}
+      <div className="mt-3 grid max-h-72 gap-2 overflow-auto md:grid-cols-2">
         {sources.map((source) => (
-          <label key={source.id} className="flex items-start gap-3 rounded-lg border bg-white p-3 text-sm">
+          <label key={source.id} className="flex items-start gap-3 rounded-lg border bg-background p-3 text-sm">
             <LibraryInput type="checkbox" checked={values.includes(source.id)} onChange={(event) => toggle(source.id, event.target.checked)} className="mt-0.5" />
-            <span><span className="font-medium text-slate-900">{source.label}</span><span className={`block text-xs ${source.status === 'published' ? 'text-emerald-700' : 'text-amber-700'}`}>{source.id} · {source.status === 'published' ? 'Ready for approval' : `${source.status} — not ready`}</span></span>
+            <span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-medium text-foreground">{source.label}</span><span className="block text-xs text-muted-foreground">{source.id} · {source.status === 'published' ? 'Ready for approval' : `${source.status} — not ready`}</span></span>
           </label>
         ))}
       </div>
@@ -318,20 +324,18 @@ function SourcePicker({ values, onChange, label = 'Verified sources', descriptio
   );
 }
 
-function LocalizedDirectionFields({ form, setForm }: { form: Omit<FutureDirection, 'id'>; setForm: (value: Omit<FutureDirection, 'id'>) => void }) {
-  return <>{(['en', 'ml', 'hi', 'ta'] as const).map((locale) => {
-    const copy = form.translations[locale] || { title: '', summary: '', reflectionPrompt: '' };
-    const update = (patch: Partial<typeof copy>) => setForm({ ...form, translations: { ...form.translations, [locale]: { ...copy, ...patch } } });
-    return <Section key={locale} title={locale === 'en' ? 'English content' : locale === 'ml' ? 'Malayalam content' : locale === 'hi' ? 'Hindi content' : 'Tamil content'}>
-      <Field label="Title"><Input value={copy.title} onChange={(title) => update({ title })} /></Field>
-      <Field label="Summary"><Textarea value={copy.summary} onChange={(summary) => update({ summary })} rows={2} /></Field>
-      <Field label="Reflection prompt"><Textarea value={copy.reflectionPrompt} onChange={(reflectionPrompt) => update({ reflectionPrompt })} rows={4} /></Field>
-    </Section>;
-  })}</>;
+function LocalizedDirectionFields({ form, setForm, locale }: { locale: Locale; form: Omit<FutureDirection, 'id'>; setForm: (value: Omit<FutureDirection, 'id'>) => void }) {
+  const copy = form.translations[locale] || { title: '', summary: '', reflectionPrompt: '' };
+  const update = (patch: Partial<typeof copy>) => setForm({ ...form, translations: { ...form.translations, [locale]: { ...copy, ...patch } } });
+  return <Section key={locale} title={languages[locale] + ' content'}>
+    <Field label="Title"><Input value={copy.title} onChange={(title) => update({ title })} /></Field>
+    <Field label="Summary"><Textarea value={copy.summary} onChange={(summary) => update({ summary })} rows={2} /></Field>
+    <Field label="Reflection prompt"><Textarea value={copy.reflectionPrompt} onChange={(reflectionPrompt) => update({ reflectionPrompt })} rows={4} /></Field>
+  </Section>;
 }
 
 function ReviewFields({ review, onChange }: { review: { reviewedBy?: string; reviewedAt?: string; notes?: string }; onChange: (review: { reviewedBy?: string; reviewedAt?: string; notes?: string }) => void }) {
-  return <Section title="Human review" description="Publishing should follow a named editorial review, never an AI-generated verdict.">
+  return <Section collapsible title="Human review" description="Publishing should follow a named editorial review, never an AI-generated verdict.">
     <div className="grid gap-4 md:grid-cols-2">
       <Field label="Reviewed by"><Input value={review.reviewedBy || ''} onChange={(reviewedBy) => onChange({ ...review, reviewedBy })} /></Field>
       <Field label="Reviewed at"><Input type="date" value={review.reviewedAt?.slice(0, 10) || ''} onChange={(reviewedAt) => onChange({ ...review, reviewedAt })} /></Field>
@@ -341,7 +345,7 @@ function ReviewFields({ review, onChange }: { review: { reviewedBy?: string; rev
 }
 
 function ApprovalFields({ review, onChange }: { review: { reviewedBy?: string; reviewedAt?: string; notes?: string }; onChange: (review: { reviewedBy?: string; reviewedAt?: string; notes?: string }) => void }) {
-  return <Section title="Approval" description="Reviewer identity and time are recorded automatically by the Approve action.">
+  return <Section collapsible title="Approval" description="Reviewer identity and time are recorded automatically by the Approve action.">
     <div className="grid gap-4 md:grid-cols-2">
       <Field label="Reviewed by"><ReadOnlyValue value={review.reviewedBy || 'Not approved'} /></Field>
       <Field label="Reviewed at"><ReadOnlyValue value={review.reviewedAt ? new Date(review.reviewedAt).toLocaleString() : 'Not approved'} /></Field>
@@ -374,28 +378,52 @@ function parseWeights(value: string): Record<string, number> {
   return weights;
 }
 
-function EditorShell({ title, saving, error, onCancel, onSubmit, children }: { title: string; saving: boolean; error: string; onCancel: () => void; onSubmit: (event: React.FormEvent) => void; children: React.ReactNode }) {
-  return <form onSubmit={onSubmit} className="flex h-full flex-col bg-slate-50">
-    <div className="flex items-center justify-between border-b bg-white p-5">
-      <div><h2 className="text-xl font-semibold text-slate-900">{title}</h2><p className="mt-1 text-sm text-slate-500">Curated, deterministic content</p></div>
-      <div className="flex gap-2">
-        <Button variant="ghost" type="button" onClick={onCancel} ><X size={16} />Cancel</Button>
-        <Button type="submit" disabled={saving} ><Save size={16} />{saving ? 'Saving…' : 'Save draft'}</Button>
+function EditorShell({ title, saving, error, onCancel, onSubmit, children, locale, onLocale }: {
+  title: string; saving: boolean; error: string; onCancel: () => void;
+  onSubmit: (event: React.FormEvent) => void; children: React.ReactNode;
+  locale?: Locale; onLocale?: (locale: Locale) => void;
+}) {
+  return <form aria-label={title} onSubmit={onSubmit} className="flex h-full min-h-0 flex-col bg-background">
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto max-w-4xl px-4 pb-8 sm:px-8">
+        {locale && onLocale ? (
+          <label className="flex items-center justify-between gap-3 py-4 text-sm font-medium">
+            Content language
+            <NativeSelect className="w-auto" value={locale} onChange={event => onLocale(event.target.value as Locale)}>
+              {Object.entries(languages).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </NativeSelect>
+          </label>
+        ) : <h2 className="py-4 text-lg font-semibold">{title}</h2>}
+        {children}
       </div>
     </div>
-    {error ? <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700">{error}</p> : null}
-    <div className="flex-1 space-y-5 overflow-y-auto p-5">
-      {children}
+    {error ? <p role="alert" className="max-h-24 overflow-auto border-l-4 border-destructive bg-destructive/5 px-4 py-2 text-sm text-foreground [overflow-wrap:anywhere]">{error}</p> : null}
+    <div className="flex shrink-0 justify-end gap-2 border-t px-4 py-3 sm:px-6">
+      <Button variant="ghost" type="button" onClick={onCancel}>Cancel</Button>
+      <Button type="submit" disabled={saving}><Save />{saving ? 'Saving…' : 'Save draft'}</Button>
     </div>
   </form>;
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
-  return <section className="rounded-xl border bg-white p-5"><h3 className="font-semibold text-slate-900">{title}</h3>{description ? <p className="mt-1 text-sm text-slate-500">{description}</p> : null}<div className="mt-4 space-y-4">{children}</div></section>;
+function Section({ title, description, children, collapsible = false }: {
+  title: string; description?: string; children: React.ReactNode; collapsible?: boolean;
+}) {
+  const fields = <>
+    {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+    <div className="mt-4 space-y-4">{children}</div>
+  </>;
+  return collapsible ? (
+    <details className="group border-t py-4">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">
+        {title}<ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
+      </summary>
+      {fields}
+    </details>
+  ) : <section className="border-t py-5"><h3 className="font-semibold">{title}</h3>{fields}</section>;
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return <label className="block"><span className="text-sm font-medium text-slate-700">{label}</span>{hint ? <span className="ml-2 text-xs text-slate-400">{hint}</span> : null}<div className="mt-1.5">{children}</div></label>;
+  return <label className="block"><span className="text-sm font-medium text-foreground">{label}</span>{hint ? <span className="ml-2 text-xs text-muted-foreground">{hint}</span> : null}<div className="mt-1.5">{children}</div></label>;
 }
 
 function Input({ value, onChange, placeholder, type = 'text' }: { value: string; onChange: (value: string) => void; placeholder?: string; type?: string }) {
@@ -403,7 +431,7 @@ function Input({ value, onChange, placeholder, type = 'text' }: { value: string;
 }
 
 function ReadOnlyValue({ value }: { value: string }) {
-  return <div className="rounded-lg border bg-slate-50 px-3 py-2 text-sm text-slate-600">{value}</div>;
+  return <div className="rounded-lg border bg-muted px-3 py-2 text-sm text-muted-foreground">{value}</div>;
 }
 
 function NumberInput({ value, min, onChange }: { value: number; min: number; onChange: (value: number) => void }) {

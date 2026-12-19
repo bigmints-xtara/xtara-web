@@ -8,6 +8,7 @@ import { AlertDialog } from 'radix-ui';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Eye, FilePenLine, GitBranch, Loader2, RotateCcw, Rocket, Send, ShieldCheck } from 'lucide-react';
 
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -148,6 +149,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     && (versionedCollection === 'assessment_definitions' || (liveEntity && definition.config.getStatus(liveEntity) === 'published') || versionHistory?.versions.length),
   );
   const historical = previewVersion && previewVersion.id !== activeVersion?.id ? previewVersion : null;
+  const careerRecord = versionedCollection === 'dream_careers' || versionedCollection === 'future_directions';
   const displayedVersion = historical || activeVersion;
   const displayedStatus = displayedVersion?.status || status;
   const selectTab = (tab: typeof activeTab) => {
@@ -336,17 +338,35 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           </AlertDialog.Content>
         </AlertDialog.Portal>
       </AlertDialog.Root>
-      <div className="shrink-0 border-b bg-background px-4 pt-4 sm:px-6">
-        <Button asChild className="-ml-2" size="sm" variant="ghost">
-          <Link href={listHref}><ArrowLeft />Back to {definition.config.entityNamePlural}</Link>
-        </Button>
-        <div className="mt-3 flex flex-wrap items-start justify-between gap-3 pb-4">
+      <div className={cn("shrink-0 border-b bg-background px-4 pt-4 sm:px-6", careerRecord && "max-h-[48dvh] overflow-y-auto pt-2")}>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <Button asChild className="-ml-2" size="sm" variant="ghost">
+            <Link href={listHref}><ArrowLeft /><span className={careerRecord ? 'sr-only sm:not-sr-only' : undefined}>Back to {definition.config.entityNamePlural}</span></Link>
+          </Button>
+          {careerRecord && !historical && <Button asChild size="sm" variant="ghost">
+            <Link href="/admin/career-revisions"><span className="sr-only sm:not-sr-only">Career </span>Revisions</Link>
+          </Button>}
+          {careerRecord && !historical && sourceIds.length === 1 && (
+            <Button asChild variant="ghost" size="sm"><Link href={`/admin/career-sources/${encodeURIComponent(sourceIds[0])}`}>Review source 1</Link></Button>
+          )}
+          {careerRecord && !historical && sourceIds.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><Button size="sm" variant="ghost"><span className="sr-only sm:not-sr-only">Review </span>Sources ({sourceIds.length})</Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="max-w-[calc(100vw-2rem)]">
+                {sourceIds.map(id => <DropdownMenuItem asChild key={id}>
+                  <Link className="break-all" href={`/admin/career-sources/${encodeURIComponent(id)}`}>{id}</Link>
+                </DropdownMenuItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-3 pb-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate text-xl font-semibold tracking-tight">{title || `Untitled ${definition.config.entityName}`}</h1>
+              <h1 className={cn("text-xl font-semibold tracking-tight", careerRecord ? "[overflow-wrap:anywhere]" : "truncate")}>{title || `Untitled ${definition.config.entityName}`}</h1>
               <Badge variant="secondary">{versionLabel(displayedStatus)}</Badge>
             </div>
-            <p className="mt-1 break-all text-sm text-muted-foreground">
+            <p className="mt-1 break-all text-sm text-muted-foreground/80">
               {persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
               {displayedVersion ? ` · Revision ${displayedVersion.revision}` : ''}
               {savedAt ? ` · Saved ${savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
@@ -382,15 +402,10 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               {activeVersion ? `Return to revision ${activeVersion.revision}` : 'Return to current record'}
             </Button>
           </div>
-        ) : activeVersion && versionedCollection !== 'assessment_definitions' ? (
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <Link className="underline" href="/admin/career-revisions">Career revisions</Link>
-            {sourceIds.map((id, index) => <Link key={id} className="underline" href={`/admin/career-sources/${encodeURIComponent(id)}`}>Review source {index + 1}</Link>)}
-          </div>
         ) : null}
         {actionMessage ? <div className="mb-3 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{actionMessage}</div> : null}
-        {actionError ? <div className="mb-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">{actionError}</div> : null}
-        <div aria-label="Content editor views" className="flex flex-wrap gap-1" role="tablist">
+        {actionError ? <div className="mb-3 rounded-md border border-destructive bg-destructive/5 px-3 py-2 text-sm text-foreground [overflow-wrap:anywhere]" role="alert">{actionError}</div> : null}
+        <div aria-label="Content editor views" className={cn("flex flex-wrap gap-1", careerRecord && "max-sm:justify-between max-sm:gap-0 [&_button]:px-0.5 [&_svg]:hidden sm:[&_button]:px-3 sm:[&_svg]:block")} role="tablist">
           <TabButton active={activeTab === 'edit'} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />
           {versionedCollection === 'dream_careers' && persistedId ? <TabButton active={activeTab === 'evidence'} icon={ShieldCheck} label="Review evidence" onClick={() => selectTab('evidence')} /> : null}
           <TabButton active={activeTab === 'preview'} disabled={!entity} icon={Eye} label="Preview" onClick={() => selectTab('preview')} />
@@ -411,7 +426,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               {definition.renderEditor(entity, save, () => router.push(listHref))}
             </div>
           ) : activeTab === 'preview' ? (
-            <div className="h-full overflow-y-auto bg-background" role="tabpanel">{selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}</div>
+            <div key={displayedVersion?.id || persistedId} className="h-full overflow-y-auto bg-background" role="tabpanel">{selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}</div>
           ) : activeTab === 'evidence' && versionedCollection && persistedId ? (
             versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
           ) : (

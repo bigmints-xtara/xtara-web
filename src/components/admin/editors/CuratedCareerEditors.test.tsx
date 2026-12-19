@@ -134,8 +134,8 @@ describe('curated career admin editors', () => {
 
     expect(html).toContain('Create Future Direction');
     expect(html).toContain('English content');
-    expect(html).toContain('Malayalam content');
-    expect(html).toContain('Tamil content');
+    expect(html).toContain('Malayalam');
+    expect(html).toContain('Tamil');
     expect(html).toContain('Signal weights');
     expect(html).toContain('Minimum distinct questions');
     expect(html).toContain('Minimum contributing signals');
@@ -153,7 +153,7 @@ describe('curated career admin editors', () => {
     expect(html).toContain('Regulation status (required for approval)');
     expect(html).toContain('Jurisdiction (required for approval)');
     expect(html).toContain('Regulation authority sources');
-    expect(html).toContain('Malayalam content — required for approval');
+    expect(html).toContain('Content language');
     expect(html).toContain('College course search terms');
     expect(html).toContain('Salary range');
     expect(html).toContain('Growth outlook');
@@ -191,6 +191,7 @@ describe('curated career admin editors', () => {
 
     render(<DreamCareerEditor entity={entity} onSave={async () => undefined} onCancel={() => undefined} />);
 
+    fireEvent.click(screen.getByText('Review Student Guide'));
     const guide = screen.getByTestId('student-guide-admin-review');
     expect(within(guide).getByText('Keeps public services organized.')).toBeInTheDocument();
     expect(within(guide).getByText('Public administration degree')).toBeInTheDocument();
@@ -199,7 +200,7 @@ describe('curated career admin editors', () => {
     expect(within(guide).getByText('Government careers portal')).toBeInTheDocument();
     expect(within(guide).getByText('1 source pending review')).toBeInTheDocument();
 
-    fireEvent.click(within(guide).getByRole('button', { name: 'Malayalam' }));
+    fireEvent.change(within(guide).getByLabelText('Student Guide language'), { target: { value: 'ml' } });
     expect(within(guide).getByText('പൊതു സേവനങ്ങൾ ക്രമീകരിക്കുന്നു.')).toBeInTheDocument();
   });
 
@@ -216,8 +217,61 @@ describe('curated career admin editors', () => {
 
     expect(screen.getByTestId('student-guide-admin-review')).toBeInTheDocument();
     expect(screen.getByText('Keeps public services organized.')).toBeInTheDocument();
+    expect(screen.queryByText('Public administration degree')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Study & colleges' }));
+    expect(screen.getByText('Public administration degree')).toBeVisible();
+    expect(screen.queryByText('Keeps public services organized.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sources' }));
+    expect(screen.getByText('Government careers portal')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Overview' }));
+    expect(screen.getByText('Keeps public services organized.')).toBeVisible();
     expect(screen.queryByText('Not specified')).not.toBeInTheDocument();
     expect(screen.queryByText('Information Security Analysts, O*NET 15-1212.00')).not.toBeInTheDocument();
+  });
+
+  it('keeps edits in distinct languages without changing the default locale on save', async () => {
+    let saved: Partial<import('@/types/curated-career').CuratedDreamCareer> | undefined;
+    render(<DreamCareerEditor entity={null} onSave={async data => { saved = data; }} onCancel={() => undefined} />);
+    const language = screen.getByLabelText('Content language');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Doctor' } });
+    fireEvent.change(language, { target: { value: 'ml' } });
+    expect(screen.queryByDisplayValue('Doctor')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Title (required for approval)'), { target: { value: 'ഡോക്ടർ' } });
+    fireEvent.change(language, { target: { value: 'en' } });
+    expect(screen.getByLabelText('Title')).toHaveValue('Doctor');
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(saved?.translations?.ml?.title).toBe('ഡോക്ടർ'));
+    expect(saved?.translations?.en.title).toBe('Doctor');
+    expect(saved?.defaultLocale).toBe('en');
+  });
+
+  it('switches grade activities with the direction language', () => {
+    render(<FutureDirectionEditor entity={null} onSave={async () => undefined} onCancel={() => undefined} />);
+    fireEvent.click(screen.getByText('Grade-specific next steps'));
+    fireEvent.change(screen.getByLabelText(/Grade 9/), { target: { value: 'Visit a workshop' } });
+    fireEvent.change(screen.getByLabelText('Content language'), { target: { value: 'ta' } });
+    expect(screen.getByLabelText(/Grade 9/)).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Content language'), { target: { value: 'en' } });
+    expect(screen.getByLabelText(/Grade 9/)).toHaveValue('Visit a workshop');
+  });
+
+  it('keeps grade-specific study guidance and exposes the binding only in review', () => {
+    const guide = studentGuide();
+    guide.howToGetThere.subjects[0].gradeFacets = [
+      { id: 'first', gradeIds: ['grade8'], guidance: 'Explore local services.', sourceIds: ['public-office'] },
+      { id: 'second', gradeIds: ['grade9'], guidance: 'Compare two services.', sourceIds: ['government-careers'] },
+    ];
+    const entity = { ...createEmptyDreamCareer(), id: guide.careerId, studentGuide: guide };
+    const { rerender } = render(<DreamCareerPreview entity={entity} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Study & colleges' }));
+    expect(screen.getByText('Explore local services.')).toBeVisible();
+    expect(screen.getByText('Compare two services.')).toBeVisible();
+    expect(screen.getByText(/Grade 8/)).toBeVisible();
+    expect(screen.queryByText(/gradeFacets/)).toBeNull();
+    rerender(<DreamCareerEditor entity={entity} onSave={async () => undefined} onCancel={() => undefined} />);
+    fireEvent.click(screen.getByText('Review Student Guide'));
+    expect(screen.getByText(/gradeFacets.0.guidance/)).toHaveTextContent('public-office');
+    expect(screen.getByText(/gradeFacets.1.guidance/)).toHaveTextContent('government-careers');
   });
 
   it('serializes the regulated boolean from the selected regulation status', async () => {
