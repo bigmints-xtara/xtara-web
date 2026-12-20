@@ -42,7 +42,7 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   const base = directions ? '/admin/future-directions' : '/admin/dream-careers';
   const [query, setQuery] = useAdminTableQuery({
     page: 1, pageSize: 20, search: '', filters: {}, sort: { field: 'title', direction: 'asc' },
-  }, { sortFields: ['title'] });
+  }, { sortFields: ['title'] }, base);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState<{ key: string; data?: AdminTableResult<GuidanceRecord> }>();
   const [work, setWork] = useState<{ key: string; data?: Map<string, string> }>();

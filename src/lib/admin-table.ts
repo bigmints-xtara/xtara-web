@@ -85,15 +85,18 @@ export function parseAdminTableQueryParams(
 export function useAdminTableQuery(
   defaults: AdminTableQuery,
   constraints: AdminTableQueryConstraints = {},
+  pathname?: string,
 ) {
-  const [query, setQuery] = useState<AdminTableQuery>(() => typeof window === 'undefined'
+  // During client navigation the destination can render before location changes.
+  const [query, setQuery] = useState<AdminTableQuery>(() => typeof window === 'undefined' || (pathname && window.location.pathname !== pathname)
     ? defaults
     : parseAdminTableQueryParams(new URLSearchParams(window.location.search), defaults, constraints));
   useEffect(() => {
+    if (pathname && window.location.pathname !== pathname) return;
     const params = adminTableQueryParams(query);
     const url = `${window.location.pathname}${params.size ? `?${params.toString()}` : ''}${window.location.hash}`;
     window.history.replaceState(window.history.state, '', url);
-  }, [query]);
+  }, [query, pathname]);
   return [query, setQuery] as const;
 }
 import { useEffect, useState } from 'react';

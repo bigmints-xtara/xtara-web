@@ -66,3 +66,21 @@ it('keeps career details accessible when revisions fail and retries the list ind
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Revision status unavailable'));
   expect(screen.getByRole('table')).not.toHaveTextContent('v3');
 });
+
+it('ignores the previous table URL while navigating to directions and leaves it untouched', async () => {
+  const previous = '/admin/dream-careers?page=2&search=Actuarial&filter.status=published';
+  window.history.replaceState(null, '', previous);
+  render(<GuidanceTable collection="future_directions" />);
+  await screen.findByText('Art');
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.getByLabelText('Publication status')).toHaveValue('');
+  expect(screen.getByText('1 of 2')).toBeVisible();
+  expect(window.location.pathname + window.location.search).toBe(previous);
+});
+
+it('still restores a bookmarked query for the same table', async () => {
+  window.history.replaceState(null, '', '/admin/future-directions?page=2&filter.status=published');
+  render(<GuidanceTable collection="future_directions" />);
+  await screen.findByText('2 of 2');
+  expect(screen.getByLabelText('Publication status')).toHaveValue('published');
+});
