@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { ChartNoAxesColumn, ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { adminGroups } from '@/lib/admin-sections';
 import { xtaraApi } from '@/lib/api/client';
@@ -37,7 +37,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 p-4 sm:p-6 lg:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Content and guidance</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Content and guidance</h1>
+        <Button asChild size="sm" variant="outline"><Link href="/admin/analytics"><ChartNoAxesColumn />Analytics</Link></Button>
+      </div>
       {failed || partial ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background px-4 py-3 text-sm" role="alert">
           {partial ? 'Some collection counts are unavailable.' : 'Content totals are unavailable.'}

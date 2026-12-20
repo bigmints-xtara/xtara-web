@@ -1,0 +1,4714 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "catalogSource": "database",
+  "directions": [
+    {
+      "id": "arts-design-and-creative-media",
+      "title": "arts-design-and-creative-media",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "animator",
+        "art-museum-curator",
+        "art-therapist",
+        "artist",
+        "chef",
+        "designer",
+        "film-director",
+        "jewelry-maker",
+        "music-producer",
+        "photography-specialist",
+        "playback-singer",
+        "radio-jockey"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/109e795a1618902bc2ac691bd8543ee7fbc97fe48441bfe0e984590bfdde2f6b",
+        "alt": "arts-design-and-creative-media",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#a34930",
+        "tint": "#ffeadf",
+        "wash": "#ffe2ce",
+        "washEnd": "#f7dff0"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "business-finance-and-entrepreneurship",
+      "title": "business-finance-and-entrepreneurship",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "actuary",
+        "business-analyst",
+        "chartered-accountant",
+        "event-manager",
+        "export-import-manager",
+        "financial-analyst",
+        "global-communication-specialist",
+        "global-supply-chain-analyst",
+        "human-resources-specialist",
+        "international-trade-specialist",
+        "investment-banker",
+        "marketing-professional",
+        "product-manager",
+        "program-management",
+        "project-manager-engineer",
+        "sustainability-consultant",
+        "tax-consultant"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/9c7f975bfa7de68310c5b74941216a31881e07ccf4d9cbddfe9dc392c4c98da8",
+        "alt": "business-finance-and-entrepreneurship",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#7955a6",
+        "tint": "#eee5fc",
+        "wash": "#e6d9ff",
+        "washEnd": "#f0e6fb"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "communication-culture-and-society",
+      "title": "communication-culture-and-society",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "anthropologist",
+        "art-museum-curator",
+        "global-communication-specialist",
+        "heritage-conservationist",
+        "interpreter",
+        "journalist",
+        "language-translator",
+        "policy-analyst",
+        "psychologist",
+        "radio-jockey",
+        "ui-ux-researcher",
+        "writer"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/2b19bbc359c3ca7bfcff4bcdd825259e896973b4d0ae4bc728ad4f825596f270",
+        "alt": "communication-culture-and-society",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#52687d",
+        "tint": "#e8edf2",
+        "wash": "#e5ebf2",
+        "washEnd": "#f3f1ed"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "digital-and-computing",
+      "title": "digital-and-computing",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "ai-governance-specialist",
+        "cybersecurity-professional",
+        "data-analyst",
+        "data-scientist",
+        "it-systems-engineering",
+        "product-manager",
+        "software-developer",
+        "ui-ux-researcher"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/d5ad05cd5ecf7f2f1c04de47e973b1cb4862e0e0207c3f86744728e4a207526a",
+        "alt": "digital-and-computing",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#315ad2",
+        "tint": "#e3efff",
+        "wash": "#d9e9ff",
+        "washEnd": "#e7e0ff"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "education-and-human-development",
+      "title": "education-and-human-development",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "educator",
+        "instructional-designer",
+        "yoga-instructor"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/e7fdf9afecaf51b0a50e76083cef3e7189ca9365b60420355259c14090a627b0",
+        "alt": "education-and-human-development",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#52687d",
+        "tint": "#e8edf2",
+        "wash": "#e5ebf2",
+        "washEnd": "#f3f1ed"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "engineering-and-built-world",
+      "title": "engineering-and-built-world",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "architect",
+        "astronaut",
+        "engineer",
+        "oceanographic-surveyor",
+        "project-manager-engineer",
+        "urban-planner"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/60b8e1fd83cb2f7fe83430a8d07ff41e1670c693b3dbdb9ced3fa6506c3ba997",
+        "alt": "engineering-and-built-world",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#8b6224",
+        "tint": "#faedca",
+        "wash": "#fae5b2",
+        "washEnd": "#f9f0d9"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "environment-agriculture-and-sustainability",
+      "title": "environment-agriculture-and-sustainability",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "disaster-management-specialist",
+        "sustainability-consultant",
+        "urban-planner",
+        "veterinarian",
+        "wildlife-conservationist"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/9e144bc68f2d76c55f9a891e89878306c5412abf8cb2397855d65622e956266b",
+        "alt": "environment-agriculture-and-sustainability",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#387466",
+        "tint": "#dcf3e9",
+        "wash": "#cdeee1",
+        "washEnd": "#e8f3cf"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "government-law-and-public-safety",
+      "title": "government-law-and-public-safety",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "air-traffic-controller",
+        "armed-forces-officer",
+        "civil-services",
+        "crime-investigation-officer",
+        "customs-and-excise-officer",
+        "disaster-management-specialist",
+        "firefighter",
+        "intelligence-officer",
+        "lawyer",
+        "policy-analyst",
+        "social-worker"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/8187f5583a8da9d6097721521d2b6967e8bf09dee949804ad361df58c3798bbb",
+        "alt": "government-law-and-public-safety",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#52687d",
+        "tint": "#e8edf2",
+        "wash": "#e5ebf2",
+        "washEnd": "#f3f1ed"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "health-and-wellbeing",
+      "title": "health-and-wellbeing",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "art-therapist",
+        "ayurveda-practitioner",
+        "dentist",
+        "dietitian",
+        "doctor",
+        "nurse",
+        "nutritionist",
+        "occupational-therapist",
+        "optometrist",
+        "pharmacist",
+        "physiotherapist",
+        "psychologist",
+        "public-health-specialist",
+        "speech-language-pathologist",
+        "yoga-instructor"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/e44c8050ac20235484f2686cee938f3ea40ae343ce7d995b82a8b55227260624",
+        "alt": "health-and-wellbeing",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#a84267",
+        "tint": "#f9e4ee",
+        "wash": "#f9dce9",
+        "washEnd": "#ffe8df"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "science-and-discovery",
+      "title": "science-and-discovery",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "astronaut",
+        "economist",
+        "scientist",
+        "statistics"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/2bf9266e32752e186b24802f3c17e6116dfcc687fd1b36b7df7da73bb0a715f9",
+        "alt": "science-and-discovery",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#367356",
+        "tint": "#e1f1e7",
+        "wash": "#dff4d5",
+        "washEnd": "#d7efe8"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    },
+    {
+      "id": "travel-hospitality-sports-and-experiences",
+      "title": "travel-hospitality-sports-and-experiences",
+      "summary": "Offline Direction fixture.",
+      "careerIds": [
+        "adventure-tourism-guide",
+        "air-traffic-controller",
+        "chef",
+        "event-manager",
+        "flight-attendant",
+        "hotel-manager",
+        "pilot",
+        "travel-consultant",
+        "yoga-instructor"
+      ],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/7d199a3a4103da300a72bce1f7631ae177efe354a2b7a61f4315ba1da9993e55",
+        "alt": "travel-hospitality-sports-and-experiences",
+        "width": 960,
+        "height": 960
+      },
+      "presentation": {
+        "accent": "#52687d",
+        "tint": "#e8edf2",
+        "wash": "#e5ebf2",
+        "washEnd": "#f3f1ed"
+      },
+      "industryIds": [],
+      "translationFallback": false
+    }
+  ],
+  "industries": [],
+  "careers": [
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use maths to estimate the financial cost of uncertain events.",
+      "id": "actuary",
+      "title": "actuary",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/ab31f453273c4903d4e77fb0655522d65bd4455dd62ef63480721d8974dbc462",
+        "alt": "actuary",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help adults build reading, maths and other skills for everyday life.",
+      "id": "adult-education-specialist",
+      "title": "adult-education-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "educator",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan outdoor routes, brief participants and lead groups safely as conditions change.",
+      "id": "adventure-tourism-guide",
+      "title": "adventure-tourism-guide",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/31a08d65188a495cafa44f647621a82ea9cf9648477bd9dd3d2fa511f69095fe",
+        "alt": "adventure-tourism-guide",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design and test aircraft, spacecraft and the systems that make them fly.",
+      "id": "aerospace-engineer",
+      "title": "aerospace-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Test how crops, soils and farming methods affect yields and resource use.",
+      "id": "agricultural-scientist",
+      "title": "agricultural-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Set checks for how organisations approve and monitor their use of AI.",
+      "id": "ai-governance-specialist",
+      "title": "ai-governance-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/061be8cb7eb56b460bf0561f77ea59a87c31bef0532d54360580e025e0a80f62",
+        "alt": "ai-governance-specialist",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Develop and test new ways for computers to learn, interpret or solve problems.",
+      "id": "ai-research-scientist",
+      "title": "ai-research-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Train as a military officer and fly Air Force missions as part of a unit.",
+      "id": "air-force-pilot",
+      "title": "air-force-pilot",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "pilot",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Track aircraft and coordinate instructions for safe movement in air and on the ground.",
+      "id": "air-traffic-controller",
+      "title": "air-traffic-controller",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety",
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/2f470f7c3273f89463aa317d9c18ba6ee9c0c51e8c18bda51479a66f9b45f893",
+        "alt": "air-traffic-controller",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Bring characters and ideas to life on screen through designed movement.",
+      "id": "animator",
+      "title": "animator",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/ea7c7c4f4f375fd245f76516c87d92f0ef4dba42d2ee80638e453b441057b836",
+        "alt": "animator",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how communities organise their lives and interpret their cultural practices.",
+      "id": "anthropologist",
+      "title": "anthropologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/a6fd18fad374d9c3e07fa3bb0f06714eb1e0b5e9db4a603ab3775683c60cbf53",
+        "alt": "anthropologist",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Turn clients’ needs into building designs, drawings and specifications.",
+      "id": "architect",
+      "title": "architect",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/f620c5002d1acd2a1c2cd8ff93b720c0cc14f19fbaf814118020ed086ac57af6",
+        "alt": "architect",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Lead military personnel and take responsibility for operations or training.",
+      "id": "armed-forces-officer",
+      "title": "armed-forces-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/504f68c3109935dd3a2a2358a2535664c71f2c5602409df9e5c0fc6792f12de1",
+        "alt": "armed-forces-officer",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "army-officer",
+        "navy-officer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Lead soldiers and prepare an Army unit for its assigned duties.",
+      "id": "army-officer",
+      "title": "army-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "armed-forces-officer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Research collections and use objects to tell stories through public exhibitions.",
+      "id": "art-museum-curator",
+      "title": "art-museum-curator",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media",
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/92666dbc556a31c938d2bda98f381d002cc43792e845765f28a360568e49c1e6",
+        "alt": "art-museum-curator",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use guided art-making to help clients express experiences and work on goals.",
+      "id": "art-therapist",
+      "title": "art-therapist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media",
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/a93d56018a58fee8c25f1e7b7f148df500ae2bf795d0c18abbbfc61c3edeee1f",
+        "alt": "art-therapist",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Explore ideas and experiences through original paintings, sculpture or other media.",
+      "id": "artist",
+      "title": "artist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/44c2f14204f374d9e1ff7d8e8586787773e264e5b91a0f30375997d614cfe089",
+        "alt": "artist",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "craft-artist",
+        "traditional-artist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Train for space missions, operate spacecraft systems and support experiments.",
+      "id": "astronaut",
+      "title": "astronaut",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world",
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/63f9db5e9712866512d274a03a0464fee7ebee75c6b98aaadb3c392e9527717f",
+        "alt": "astronaut",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use observations and physics to explain stars, galaxies and the wider universe.",
+      "id": "astronomer",
+      "title": "astronomer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess patients and provide care within the Ayurvedic system of medicine.",
+      "id": "ayurveda-practitioner",
+      "title": "ayurveda-practitioner",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/5e384af49e2e45b9e5ed1cc7ae2e67e4cbdc288beaa8a93ec7505ef9eba91370",
+        "alt": "ayurveda-practitioner",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Test the composition, safety or effects of Ayurvedic preparations and practices.",
+      "id": "ayurveda-researcher",
+      "title": "ayurveda-researcher",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "medical-research-scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use computing to interpret DNA and gene activity and answer biology questions.",
+      "id": "bioinformatics-specialist",
+      "title": "bioinformatics-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design and test medical devices that help diagnose or treat patients.",
+      "id": "biomedical-engineer",
+      "title": "biomedical-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design studies and use statistics to interpret health and biology results.",
+      "id": "biostatistician",
+      "title": "biostatistician",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "statistics",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use research to decide what a brand stands for and whom it should reach.",
+      "id": "brand-strategist",
+      "title": "brand-strategist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "marketing-professional",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how a business works and turn improvement needs into requirements.",
+      "id": "business-analyst",
+      "title": "business-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/e1cc17a708c8ccb569161fd3de37cc929c564fedc50f6cc9d0394191c37338f2",
+        "alt": "business-analyst",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Diagnose and treat problems with heart rhythm, valves or blood flow.",
+      "id": "cardiologist",
+      "title": "cardiologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": [
+        "pediatric-cardiologist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Work with accounts, financial reports, audits and tax.",
+      "id": "chartered-accountant",
+      "title": "chartered-accountant",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/85e91f5dc47286d83d140b99c4989a13f428b368e7cf1c9ec3986e546cf52b4f",
+        "alt": "chartered-accountant",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan menus, manage ingredients and guide a kitchen team to prepare dishes safely.",
+      "id": "chef",
+      "title": "chef",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media",
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/c742e387defa731774a3d0d37a251cfe3a0e946ce468964e36b829107e37c6b4",
+        "alt": "chef",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design large-scale processes that turn raw materials into useful products.",
+      "id": "chemical-engineer",
+      "title": "chemical-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Plan and design infrastructure such as roads, bridges and water systems.",
+      "id": "civil-engineer",
+      "title": "civil-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": [
+        "structural-engineer",
+        "water-resources-engineer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Run public programmes and help government institutions deliver services.",
+      "id": "civil-services",
+      "title": "civil-services",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/416c7898d61d3d3c86c103c494d8f1904f88e56ff494dda513bf5ee2ff11a86b",
+        "alt": "civil-services",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "ias-officer",
+        "indian-foreign-service-officer",
+        "indian-forest-service-officer",
+        "indian-railway-traffic-officer",
+        "ips-officer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess policies for cutting emissions or adapting to climate impacts.",
+      "id": "climate-policy-analyst",
+      "title": "climate-policy-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "policy-analyst",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use observations and models to study clouds, monsoons and climate change.",
+      "id": "climate-scientist",
+      "title": "climate-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess mental health difficulties and provide evidence-based psychological care.",
+      "id": "clinical-psychologist",
+      "title": "clinical-psychologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "psychologist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Fly airline or charter aircraft and coordinate flight safety with the crew.",
+      "id": "commercial-pilot",
+      "title": "commercial-pilot",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "pilot",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Write persuasive copy for ads and campaigns based on the audience and brief.",
+      "id": "copywriter",
+      "title": "copywriter",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "writer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Shape clay, wood, textiles or metal into useful or expressive objects.",
+      "id": "craft-artist",
+      "title": "craft-artist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "artist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Investigate suspected crimes by gathering, checking and documenting evidence.",
+      "id": "crime-investigation-officer",
+      "title": "crime-investigation-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/2e196f06c294b8b491a60d4cfa7316305a572099f93a13b8d310b456ae93535b",
+        "alt": "crime-investigation-officer",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Check goods and records to enforce customs and indirect tax rules.",
+      "id": "customs-and-excise-officer",
+      "title": "customs-and-excise-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/2d4c284d713280f52d26fe9454deffc409c94f536f1e560c475ac31745333479",
+        "alt": "customs-and-excise-officer",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Monitor security alerts, investigate attacks and help teams contain them.",
+      "id": "cybersecurity-analyst",
+      "title": "cybersecurity-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "cybersecurity-professional",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Find weaknesses and strengthen defences for systems, networks and data.",
+      "id": "cybersecurity-professional",
+      "title": "cybersecurity-professional",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "cybersecurity-analyst",
+        "digital-forensics-expert",
+        "ethical-hacker"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Find and explain patterns in data to answer questions and guide decisions.",
+      "id": "data-analyst",
+      "title": "data-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Use statistics and code to build models and test what data can predict.",
+      "id": "data-scientist",
+      "title": "data-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Diagnose and treat problems with teeth and gums and help prevent oral disease.",
+      "id": "dentist",
+      "title": "dentist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Turn a brief into a useful product, space, message or experience.",
+      "id": "designer",
+      "title": "designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "fashion-designer",
+        "graphic-designer",
+        "immersive-experience-designer",
+        "industrial-designer",
+        "interior-designer",
+        "textile-designer",
+        "ux-designer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess nutrition needs and adapt meal plans to a person’s health condition.",
+      "id": "dietitian",
+      "title": "dietitian",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Preserve digital evidence and examine devices to reconstruct an incident.",
+      "id": "digital-forensics-expert",
+      "title": "digital-forensics-expert",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "cybersecurity-professional",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Run online campaigns and use audience data to improve their reach and results.",
+      "id": "digital-marketing-specialist",
+      "title": "digital-marketing-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "marketing-professional",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help communities prepare for hazards, coordinate response and plan recovery.",
+      "id": "disaster-management-specialist",
+      "title": "disaster-management-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "environment-agriculture-and-sustainability",
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Assess symptoms, diagnose illness and decide on care with patients.",
+      "id": "doctor",
+      "title": "doctor",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "cardiologist",
+        "medical-oncologist",
+        "neurologist",
+        "neurosurgeon",
+        "orthopedic-surgeon",
+        "pediatric-surgeon",
+        "pediatrician",
+        "physician",
+        "psychiatrist",
+        "surgeon"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use data to study how people, firms and governments allocate scarce resources.",
+      "id": "economist",
+      "title": "economist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study barriers to learning and help schools and families support students.",
+      "id": "educational-psychologist",
+      "title": "educational-psychologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "psychologist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help learners build knowledge and skills through lessons, practice and feedback.",
+      "id": "educator",
+      "title": "educator",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "adult-education-specialist",
+        "school-teacher",
+        "special-needs-educator",
+        "university-lecturer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design and test vehicle systems, from structures and powertrains to controls.",
+      "id": "electric-vehicle-systems-engineer",
+      "title": "electric-vehicle-systems-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design and test systems that generate, distribute or control electrical power.",
+      "id": "electrical-engineer",
+      "title": "electrical-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design circuits that process signals, connect devices or control equipment.",
+      "id": "electronics-engineer",
+      "title": "electronics-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use maths and science to design and test solutions to practical problems.",
+      "id": "engineer",
+      "title": "engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "aerospace-engineer",
+        "biomedical-engineer",
+        "chemical-engineer",
+        "civil-engineer",
+        "electric-vehicle-systems-engineer",
+        "electrical-engineer",
+        "electronics-engineer",
+        "environmental-engineer",
+        "industrial-engineer",
+        "marine-engineer",
+        "mechanical-engineer",
+        "mechatronics-engineer",
+        "mining-engineer",
+        "naval-architect",
+        "ocean-engineer",
+        "renewable-energy-engineer",
+        "robotics-engineer",
+        "safety-engineer"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design ways to prevent pollution, treat waste and restore damaged sites.",
+      "id": "environmental-engineer",
+      "title": "environmental-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Investigate how human activity affects air, water, soil and ecosystems.",
+      "id": "environmental-scientist",
+      "title": "environmental-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Study who is affected by health problems and what may explain the patterns.",
+      "id": "epidemiologist",
+      "title": "epidemiologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "public-health-specialist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Simulate authorised attacks to show where systems are vulnerable.",
+      "id": "ethical-hacker",
+      "title": "ethical-hacker",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "cybersecurity-professional",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan event schedules and budgets, coordinate suppliers and run the day.",
+      "id": "event-manager",
+      "title": "event-manager",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship",
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Coordinate cross-border shipments, carriers and customs paperwork.",
+      "id": "export-import-manager",
+      "title": "export-import-manager",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Create clothing collections by exploring fabric, shape, fit and construction.",
+      "id": "fashion-designer",
+      "title": "fashion-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Guide performances and production teams to turn a script into a film.",
+      "id": "film-director",
+      "title": "film-director",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess investment performance and risk to help people decide where to invest.",
+      "id": "financial-analyst",
+      "title": "financial-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Respond to fires and emergencies and work with a team to rescue people.",
+      "id": "firefighter",
+      "title": "firefighter",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Prepare the cabin, help passengers and respond to safety issues on flights.",
+      "id": "flight-attendant",
+      "title": "flight-attendant",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Test how processing, packaging and storage affect food quality and safety.",
+      "id": "food-technologist",
+      "title": "food-technologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Apply psychology to offending behaviour and assessments in criminal justice.",
+      "id": "forensic-psychologist",
+      "title": "forensic-psychologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "psychologist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use laboratory tests to interpret physical evidence and explain what it supports.",
+      "id": "forensic-scientist",
+      "title": "forensic-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study genes and inheritance to explain variation, traits and disease.",
+      "id": "geneticist",
+      "title": "geneticist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan public messages and build relationships with audiences and the media.",
+      "id": "global-communication-specialist",
+      "title": "global-communication-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship",
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use data to improve goods flow, stock levels and capacity across a network.",
+      "id": "global-supply-chain-analyst",
+      "title": "global-supply-chain-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use type, images and layout to communicate ideas and build visual identities.",
+      "id": "graphic-designer",
+      "title": "graphic-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess objects and choose how to protect or treat them based on their condition.",
+      "id": "heritage-conservationist",
+      "title": "heritage-conservationist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Coordinate hotel staff, guest service, room readiness and operating costs.",
+      "id": "hotel-manager",
+      "title": "hotel-manager",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Support people at work through hiring, workplace policies and employee relations.",
+      "id": "human-resources-specialist",
+      "title": "human-resources-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how water moves across land and underground to explain floods and droughts.",
+      "id": "hydrologist",
+      "title": "hydrologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Lead public administration in India through district, state or central postings.",
+      "id": "ias-officer",
+      "title": "ias-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-services",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Create interactive experiences for installations, themed spaces or extended reality.",
+      "id": "immersive-experience-designer",
+      "title": "immersive-experience-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Represent India abroad through diplomacy and consular work.",
+      "id": "indian-foreign-service-officer",
+      "title": "indian-foreign-service-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-services",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Manage public forests and oversee forest and wildlife administration.",
+      "id": "indian-forest-service-officer",
+      "title": "indian-forest-service-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-services",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Coordinate passenger and freight train movements and the use of rail capacity.",
+      "id": "indian-railway-traffic-officer",
+      "title": "indian-railway-traffic-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-services",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design manufactured products by balancing use, materials, looks and production.",
+      "id": "industrial-designer",
+      "title": "industrial-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Improve workflows by studying how people, materials and equipment move.",
+      "id": "industrial-engineer",
+      "title": "industrial-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design courses and materials around what learners need to understand or practise.",
+      "id": "instructional-designer",
+      "title": "instructional-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Compare reports to assess threats and explain what the evidence supports.",
+      "id": "intelligence-officer",
+      "title": "intelligence-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan indoor layouts, materials, furniture and lighting around the people using them.",
+      "id": "interior-designer",
+      "title": "interior-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study overseas markets and help organisations find export opportunities.",
+      "id": "international-trade-specialist",
+      "title": "international-trade-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Convey meaning and tone between spoken or signed languages in real time.",
+      "id": "interpreter",
+      "title": "interpreter",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Advise organisations on raising capital and buying or merging businesses.",
+      "id": "investment-banker",
+      "title": "investment-banker",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Lead police units and oversee how they carry out their public duties.",
+      "id": "ips-officer",
+      "title": "ips-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-services",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design how computers, networks and software work together in an organisation.",
+      "id": "it-systems-engineering",
+      "title": "it-systems-engineering",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design, make or repair jewellery and check the quality of its finish.",
+      "id": "jewelry-maker",
+      "title": "jewelry-maker",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Gather and verify information about events, then report what you find.",
+      "id": "journalist",
+      "title": "journalist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Translate written material for new readers while preserving its meaning.",
+      "id": "language-translator",
+      "title": "language-translator",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Explain legal options, draft documents and help clients resolve disputes.",
+      "id": "lawyer",
+      "title": "lawyer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "lawyer-corporate-law",
+        "lawyer-criminal-law",
+        "lawyer-cyber-law",
+        "lawyer-environmental-law",
+        "lawyer-family-law",
+        "lawyer-human-rights-law",
+        "lawyer-intellectual-property-law",
+        "lawyer-international-trade-law",
+        "lawyer-tax-law"
+      ]
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Advise companies on business structures, deals and commercial agreements.",
+      "id": "lawyer-corporate-law",
+      "title": "lawyer-corporate-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Work on alleged offences through defence, prosecution or legal advice.",
+      "id": "lawyer-criminal-law",
+      "title": "lawyer-criminal-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Advise on technology contracts, data protection and disputes over digital activity.",
+      "id": "lawyer-cyber-law",
+      "title": "lawyer-cyber-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Advise on rules and disputes involving pollution, conservation or project approvals.",
+      "id": "lawyer-environmental-law",
+      "title": "lawyer-environmental-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help resolve legal issues about marriage, separation, children and support.",
+      "id": "lawyer-family-law",
+      "title": "lawyer-family-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help people seek legal remedies when they say their rights were violated.",
+      "id": "lawyer-human-rights-law",
+      "title": "lawyer-human-rights-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Advise on protecting rights in inventions, brands, designs and creative works.",
+      "id": "lawyer-intellectual-property-law",
+      "title": "lawyer-intellectual-property-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Advise on trade agreements, cross-border goods and trade investigations.",
+      "id": "lawyer-international-trade-law",
+      "title": "lawyer-international-trade-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Explain how tax law applies to transactions, reporting and disputes.",
+      "id": "lawyer-tax-law",
+      "title": "lawyer-tax-law",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "lawyer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study marine species and how they interact with coastal and ocean habitats.",
+      "id": "marine-biologist",
+      "title": "marine-biologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Work on engines, propulsion and other machinery that keep vessels running.",
+      "id": "marine-engineer",
+      "title": "marine-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Study customer needs, plan how to reach them and measure the results.",
+      "id": "marketing-professional",
+      "title": "marketing-professional",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "brand-strategist",
+        "digital-marketing-specialist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design and improve machines and systems that use motion, force or heat.",
+      "id": "mechanical-engineer",
+      "title": "mechanical-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Combine mechanisms, sensors and controls to make automated systems work.",
+      "id": "mechatronics-engineer",
+      "title": "mechatronics-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Treat cancer with medicines and coordinate care with other specialists.",
+      "id": "medical-oncologist",
+      "title": "medical-oncologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Study diseases and test ways to prevent, diagnose or treat them.",
+      "id": "medical-research-scientist",
+      "title": "medical-research-scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": [
+        "ayurveda-researcher"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use site and rock data to plan safe, efficient mineral extraction.",
+      "id": "mining-engineer",
+      "title": "mining-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Shape a recording’s sound and guide artists as they develop and finish it.",
+      "id": "music-producer",
+      "title": "music-producer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design vessel hulls and structures for strength and stability in water.",
+      "id": "naval-architect",
+      "title": "naval-architect",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Serve as an Indian Navy officer on missions at sea or assignments ashore.",
+      "id": "navy-officer",
+      "title": "navy-officer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "armed-forces-officer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Diagnose and manage disorders of the brain, spinal cord, nerves and muscles.",
+      "id": "neurologist",
+      "title": "neurologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how the brain affects memory and thinking and assess cognitive changes.",
+      "id": "neuropsychologist",
+      "title": "neuropsychologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "psychologist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Assess and operate on selected brain, spine and nervous system conditions.",
+      "id": "neurosurgeon",
+      "title": "neurosurgeon",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan and deliver patient care, monitor recovery and guide families.",
+      "id": "nurse",
+      "title": "nurse",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/f566847dc111fef6ffd82814f7ddd3da418c5563e1fad8afd92ef8ff9557756b",
+        "alt": "nurse",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study eating patterns and help communities make healthier food choices.",
+      "id": "nutritionist",
+      "title": "nutritionist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Adapt tasks, tools or spaces so people can take part in daily activities.",
+      "id": "occupational-therapist",
+      "title": "occupational-therapist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design systems for oceans and coasts, from subsea equipment to ports.",
+      "id": "ocean-engineer",
+      "title": "ocean-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Measure and model ocean currents, seawater properties or the seabed.",
+      "id": "oceanographer",
+      "title": "oceanographer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Measure and map underwater depths and features for charts and navigation.",
+      "id": "oceanographic-surveyor",
+      "title": "oceanographic-surveyor",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Test vision and help people use glasses, contact lenses or low-vision aids.",
+      "id": "optometrist",
+      "title": "optometrist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Treat injuries and disorders of bones and joints, including with surgery.",
+      "id": "orthopedic-surgeon",
+      "title": "orthopedic-surgeon",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Diagnose and treat heart conditions in babies and children.",
+      "id": "pediatric-cardiologist",
+      "title": "pediatric-cardiologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "cardiologist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Assess and operate on conditions that need surgical care in babies and children.",
+      "id": "pediatric-surgeon",
+      "title": "pediatric-surgeon",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Care for children and teens, treating illness and monitoring development.",
+      "id": "pediatrician",
+      "title": "pediatrician",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Check prescriptions, dispense medicines and explain how to use them safely.",
+      "id": "pharmacist",
+      "title": "pharmacist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use cameras, light and editing to tell a story or document a subject.",
+      "id": "photography-specialist",
+      "title": "photography-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Provide first-contact care for common illnesses and arrange follow-up or referral.",
+      "id": "physician",
+      "title": "physician",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "illustration": {
+        "url": "https://fixture.invalid/api/v1/media/images/7a147309d5c951db31b08f4ec3ee2d113c88b49ef1e2eb7c490c0b4d59469e7a",
+        "alt": "physician",
+        "width": 960,
+        "height": 960
+      },
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Test ideas about matter and energy through experiments, theory or computation.",
+      "id": "physicist",
+      "title": "physicist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess movement problems and use guided exercise to help restore mobility.",
+      "id": "physiotherapist",
+      "title": "physiotherapist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan flights, check aircraft systems and fly in coordination with crew and controllers.",
+      "id": "pilot",
+      "title": "pilot",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "air-force-pilot",
+        "commercial-pilot"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Perform songs live or record your voice for music and screen productions.",
+      "id": "playback-singer",
+      "title": "playback-singer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Use evidence to compare policy responses and explain their likely effects.",
+      "id": "policy-analyst",
+      "title": "policy-analyst",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society",
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "climate-policy-analyst"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Decide which user problems a product should solve first and guide its development.",
+      "id": "product-manager",
+      "title": "product-manager",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship",
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Coordinate related projects and track whether they deliver a shared outcome.",
+      "id": "program-management",
+      "title": "program-management",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Guide a project to completion by managing its scope, schedule and budget.",
+      "id": "project-manager-engineer",
+      "title": "project-manager-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship",
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Diagnose and treat mental health conditions with medication or other care.",
+      "id": "psychiatrist",
+      "title": "psychiatrist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study behaviour, thought and emotion and apply that knowledge in practice.",
+      "id": "psychologist",
+      "title": "psychologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society",
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "clinical-psychologist",
+        "educational-psychologist",
+        "forensic-psychologist",
+        "neuropsychologist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design and evaluate programmes that prevent illness and close gaps in care.",
+      "id": "public-health-specialist",
+      "title": "public-health-specialist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "epidemiologist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Host audio shows, introduce music and guests, and keep broadcasts on schedule.",
+      "id": "radio-jockey",
+      "title": "radio-jockey",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media",
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design and evaluate systems that generate energy from sun, wind or other renewables.",
+      "id": "renewable-energy-engineer",
+      "title": "renewable-energy-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Build robots that sense their surroundings, move safely and perform tasks.",
+      "id": "robotics-engineer",
+      "title": "robotics-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how equipment and people interact to design safer ways to work.",
+      "id": "safety-engineer",
+      "title": "safety-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Teach a school curriculum and adapt lessons to your class’s age and needs.",
+      "id": "school-teacher",
+      "title": "school-teacher",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "educator",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Ask research questions and test explanations using observations or experiments.",
+      "id": "scientist",
+      "title": "scientist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "agricultural-scientist",
+        "ai-research-scientist",
+        "astronomer",
+        "bioinformatics-specialist",
+        "climate-scientist",
+        "environmental-scientist",
+        "food-technologist",
+        "forensic-scientist",
+        "geneticist",
+        "hydrologist",
+        "marine-biologist",
+        "medical-research-scientist",
+        "oceanographer",
+        "physicist",
+        "zoologist"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help people and communities plan practical steps and connect with support.",
+      "id": "social-worker",
+      "title": "social-worker",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "government-law-and-public-safety"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Build, test and maintain software that people and organisations use.",
+      "id": "software-developer",
+      "title": "software-developer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Adapt lessons and goals to help learners with disabilities build skills.",
+      "id": "special-needs-educator",
+      "title": "special-needs-educator",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "educator",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess and support people with difficulties in speech, language or voice.",
+      "id": "speech-language-pathologist",
+      "title": "speech-language-pathologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Plan how to collect data, analyse it and explain how certain the results are.",
+      "id": "statistics",
+      "title": "statistics",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "biostatistician"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design and assess structures so they can bear loads and withstand forces.",
+      "id": "structural-engineer",
+      "title": "structural-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Assess and treat conditions that need planned or emergency operations.",
+      "id": "surgeon",
+      "title": "surgeon",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "health-and-wellbeing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "doctor",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Assess an organisation’s environmental impact and plan practical improvements.",
+      "id": "sustainability-consultant",
+      "title": "sustainability-consultant",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship",
+        "environment-agriculture-and-sustainability"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help clients understand tax duties, prepare returns and keep filing records.",
+      "id": "tax-consultant",
+      "title": "tax-consultant",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "business-finance-and-entrepreneurship"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design fabrics and surface patterns for clothing, furnishings and other products.",
+      "id": "textile-designer",
+      "title": "textile-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Express original ideas through painting, sculpture or printmaking.",
+      "id": "traditional-artist",
+      "title": "traditional-artist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "artist",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Help people plan and book transport, stays and activities within a budget.",
+      "id": "travel-consultant",
+      "title": "travel-consultant",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study how people use products and uncover what helps or gets in their way.",
+      "id": "ui-ux-researcher",
+      "title": "ui-ux-researcher",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society",
+        "digital-and-computing"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Teach a university subject and contribute to research in your field.",
+      "id": "university-lecturer",
+      "title": "university-lecturer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "educator",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Plan how towns and regions use land for homes, transport and public services.",
+      "id": "urban-planner",
+      "title": "urban-planner",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world",
+        "environment-agriculture-and-sustainability"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": true,
+      "cardSummary": "Design interfaces that help people navigate websites and apps and finish tasks.",
+      "id": "ux-designer",
+      "title": "ux-designer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "arts-design-and-creative-media"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "designer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Prevent, diagnose and treat disease or injury in animals.",
+      "id": "veterinarian",
+      "title": "veterinarian",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "environment-agriculture-and-sustainability"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Design ways to manage water supply, drainage and flood risk.",
+      "id": "water-resources-engineer",
+      "title": "water-resources-engineer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "engineering-and-built-world"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "civil-engineer",
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Monitor wildlife and manage habitats to help protect ecosystems.",
+      "id": "wildlife-conservationist",
+      "title": "wildlife-conservationist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "environment-agriculture-and-sustainability"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Create original stories, scripts or articles for readers, listeners or viewers.",
+      "id": "writer",
+      "title": "writer",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "communication-culture-and-society"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": [
+        "copywriter"
+      ]
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Teach yoga movements, breathing and relaxation and adapt them to participants.",
+      "id": "yoga-instructor",
+      "title": "yoga-instructor",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "education-and-human-development",
+        "health-and-wellbeing",
+        "travel-hospitality-sports-and-experiences"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "specializationIds": []
+    },
+    {
+      "studyOptionsBrowse": false,
+      "cardSummary": "Study animals, their behaviour and how their populations relate to habitats.",
+      "id": "zoologist",
+      "title": "zoologist",
+      "summary": "Offline contract fixture.",
+      "directionIds": [
+        "science-and-discovery"
+      ],
+      "industryIds": [],
+      "skills": [],
+      "workplaces": [],
+      "tradeoffs": [],
+      "activities": [
+        "Offline example."
+      ],
+      "subjects": [],
+      "studyRoutes": [],
+      "relatedCareerIds": [],
+      "sources": [],
+      "translationFallback": false,
+      "parentCareerId": "scientist",
+      "specializationIds": []
+    }
+  ]
+}

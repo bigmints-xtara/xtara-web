@@ -68,5 +68,19 @@
     "gap": "History supports one preview at a time. The evidence form records decisions. Neither compares the saved texts, lists and grade guidance.",
     "consumer": "AdminContentEditorPage for Dream Careers and Future Directions on the web. No Flutter editorial route.",
     "verification": "CareerRevisionChanges.test.tsx, AdminContentEditorPage.test.tsx and desktop and compact review captures."
+  },
+  "src/components/admin/DirectionAmendmentPage.tsx#DirectionAmendmentPage": {
+    "purpose": "Review the immutable 18-link scope and exact saved amendment before human approval and atomic apply.",
+    "closest": "Admin shell, Button, Badge, Card/CardHeader/CardTitle/CardContent",
+    "gap": "Frozen legacy Phase 1 queue cannot represent current registry or independent canonical version receipts. This is an Admin-only composition with read-only diffs.",
+    "consumer": "/admin/direction-amendments",
+    "verification": "DirectionAmendmentPage.test.tsx, independent readback tests and compact and desktop browser evidence in admin-workspace-completion."
+  },
+  "src/app/admin/direction-amendments/page.tsx#Page": {
+    "purpose": "Mount the existing Admin amendment composition in the authenticated Admin shell.",
+    "closest": "DirectionAmendmentPage",
+    "gap": "Route wrapper only, no new primitive or learner flow.",
+    "consumer": "/admin/direction-amendments",
+    "verification": "DirectionAmendmentPage.test.tsx, independent readback tests and compact and desktop browser evidence in admin-workspace-completion."
   }
 }

@@ -1,5 +1,7 @@
 import {
   BadgeCheck,
+  ChartNoAxesColumn,
+  Library,
   BookOpen,
   Bot,
   Building2,
@@ -27,6 +29,7 @@ export const adminGroups: Array<{ label: string; items: NavItem[] }> = [
     label: 'Workspace',
     items: [
       { name: 'Overview', href: '/admin', icon: LayoutDashboard },
+      { name: 'Analytics', href: '/admin/analytics', icon: ChartNoAxesColumn },
       { name: 'Admin assistant', href: '/admin/assistant', icon: Bot },
     ],
   },
@@ -44,6 +47,7 @@ export const adminGroups: Array<{ label: string; items: NavItem[] }> = [
   {
     label: 'Catalogues',
     items: [
+      { name: 'Resources', href: '/admin/resources', icon: Library },
       { name: 'Colleges', href: '/admin/colleges', icon: Building2 },
     ],
   },
@@ -55,6 +59,7 @@ export const adminGroups: Array<{ label: string; items: NavItem[] }> = [
       { name: 'Dream careers', href: '/admin/dream-careers', collection: 'dream_careers', icon: Star },
       { name: 'Assessment definitions', href: '/admin/assessment-definitions', collection: 'assessment_definitions', icon: FileText },
       { name: 'Future directions', href: '/admin/future-directions', collection: 'future_directions', icon: Route },
+      { name: 'Direction amendments', href: '/admin/direction-amendments', icon: ShieldCheck },
       { name: 'Phase 1 review', href: '/admin/dream-career-phase1-review', icon: ShieldCheck },
       { name: 'Career sources', href: '/admin/career-sources', collection: 'career_sources', icon: BadgeCheck },
     ],
