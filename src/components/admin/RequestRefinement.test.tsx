@@ -13,9 +13,9 @@ it('requires written instructions and confirms an exact saved request',async()=>
   api.post.mockResolvedValueOnce({item:{...identity,versionId:'new',state:'queued',requirements:['Shorter sentences.']}});
   render(<RequestRefinement {...identity} title="Design" active={null} onQueued={done}/>);
   fireEvent.click(screen.getByRole('button',{name:'Request refinement'}));
-  expect(await screen.findByRole('button',{name:'Add to queue'})).toBeDisabled();
-  fireEvent.change(screen.getByLabelText('Requirements'),{target:{value:'Shorter sentences.'}});
-  fireEvent.click(screen.getByRole('button',{name:'Add to queue'}));
+  expect(await screen.findByRole('button',{name:'Send request'})).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Instructions'),{target:{value:'Shorter sentences.'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send request'}));
   await waitFor(()=>expect(done).toHaveBeenCalledOnce());
   expect(api.post).toHaveBeenCalledWith('/admin/career-refinement',{...identity,action:'request',
     instructions:'Shorter sentences.',versionId:null,lockVersion:null});

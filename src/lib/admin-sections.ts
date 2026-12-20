@@ -1,5 +1,4 @@
 import {
-  BadgeCheck,
   ChartNoAxesColumn,
   Library,
   BookOpen,
@@ -9,7 +8,6 @@ import {
   Gamepad2,
   LayoutDashboard,
   Route,
-  ShieldCheck,
   Settings,
   Sparkles,
   Star,
@@ -34,6 +32,13 @@ export const adminGroups: Array<{ label: string; items: NavItem[] }> = [
     ],
   },
   {
+    label: 'Guidance',
+    items: [
+      { name: 'Career directions', href: '/admin/future-directions', collection: 'future_directions', icon: Route },
+      { name: 'Dream careers', href: '/admin/dream-careers', collection: 'dream_careers', icon: Star },
+    ],
+  },
+  {
     label: 'Content',
     items: [
       { name: 'Stories', href: '/admin/stories', collection: 'stories', icon: BookOpen },
@@ -49,19 +54,6 @@ export const adminGroups: Array<{ label: string; items: NavItem[] }> = [
     items: [
       { name: 'Resources', href: '/admin/resources', icon: Library },
       { name: 'Colleges', href: '/admin/colleges', icon: Building2 },
-    ],
-  },
-  {
-    label: 'Guidance',
-    items: [
-      { name: 'MVP readiness', href: '/admin/mvp-readiness', icon: ShieldCheck },
-      { name: 'Career revisions', href: '/admin/career-revisions', icon: BadgeCheck },
-      { name: 'Dream careers', href: '/admin/dream-careers', collection: 'dream_careers', icon: Star },
-      { name: 'Assessment definitions', href: '/admin/assessment-definitions', collection: 'assessment_definitions', icon: FileText },
-      { name: 'Future directions', href: '/admin/future-directions', collection: 'future_directions', icon: Route },
-      { name: 'Direction amendments', href: '/admin/direction-amendments', icon: ShieldCheck },
-      { name: 'Phase 1 review', href: '/admin/dream-career-phase1-review', icon: ShieldCheck },
-      { name: 'Career sources', href: '/admin/career-sources', collection: 'career_sources', icon: BadgeCheck },
     ],
   },
   {

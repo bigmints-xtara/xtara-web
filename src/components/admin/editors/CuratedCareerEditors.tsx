@@ -17,8 +17,7 @@ import DreamCareerDetailProfileEditor from './DreamCareerDetailProfileEditor';
 import DreamCareerStudentGuideReviewPanel from './DreamCareerStudentGuideReviewPanel';
 import DreamCareerTranslationReviewPanel from './DreamCareerTranslationReviewPanel';
 
-const languages = { en: 'English', ml: 'Malayalam', hi: 'Hindi', ta: 'Tamil' };
-type Locale = keyof typeof languages;
+import { languages, useGuidanceLanguage, type Locale } from '@/lib/guidance-languages';
 
 type EditorProps<T> = {
   entity: T | null;
@@ -34,7 +33,7 @@ export function FutureDirectionEditor({ entity, onSave, onCancel, onEdit }: Edit
     setFields(next);
     if (entity) onEdit?.({ ...next, id: entity.id });
   };
-  const [locale, setLocale] = useState<Locale>('en');
+  const [locale, setLocale] = useGuidanceLanguage();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,14 +44,14 @@ export function FutureDirectionEditor({ entity, onSave, onCancel, onEdit }: Edit
     try {
       await onSave(withPublicationFlags({ ...form, signalWeights: parseWeights(weights) }));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to save this Future Direction.');
+      setError(caught instanceof Error ? caught.message : 'Unable to save this Career direction.');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Edit Future Direction' : 'Create Future Direction'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
+    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Edit Career direction' : 'Create Career direction'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
       <LocalizedDirectionFields form={form} setForm={setForm} locale={locale} />
 
       <Section collapsible title="Grade-specific next steps" description="Activities are specific to the selected language and grade.">
@@ -106,7 +105,7 @@ export function DreamCareerEditor({ entity, onSave, onCancel, onEdit }: EditorPr
     setFields(next);
     if (entity) onEdit?.({ ...next, id: entity.id });
   };
-  const [locale, setLocale] = useState<Locale>('en');
+  const [locale, setLocale] = useGuidanceLanguage();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -129,7 +128,7 @@ export function DreamCareerEditor({ entity, onSave, onCancel, onEdit }: EditorPr
   };
 
   return (
-    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Verify Dream Career' : 'Create Dream Career'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
+    <EditorShell locale={locale} onLocale={setLocale} title={entity ? 'Edit dream career' : 'Create Dream Career'} saving={saving} error={error} onCancel={onCancel} onSubmit={save}>
       {form.provenance.origin === 'legacy_migration' ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           This is a legacy record. Verify its stable slug, sources, direction links and Malayalam copy before publishing it.
@@ -234,8 +233,8 @@ export function DreamCareerEditor({ entity, onSave, onCancel, onEdit }: EditorPr
 
       <Section collapsible title="Catalog relationships">
         <div className="grid gap-4 md:grid-cols-2">
-          <ListField label="Future Direction IDs" values={form.futureDirectionIds} onChange={(futureDirectionIds) => setForm({ ...form, futureDirectionIds })} />
-          <Field label="Primary Future Direction"><Input value={form.primaryFutureDirectionId} onChange={(primaryFutureDirectionId) => setForm({ ...form, primaryFutureDirectionId })} /></Field>
+          <ListField label="Career direction IDs" values={form.futureDirectionIds} onChange={(futureDirectionIds) => setForm({ ...form, futureDirectionIds })} />
+          <Field label="Primary Career direction"><Input value={form.primaryFutureDirectionId} onChange={(primaryFutureDirectionId) => setForm({ ...form, primaryFutureDirectionId })} /></Field>
           <ListField label="Skill IDs" values={form.skillIds} onChange={(skillIds) => setForm({ ...form, skillIds })} />
           <ListField label="Tool IDs" values={form.toolIds} onChange={(toolIds) => setForm({ ...form, toolIds })} />
           <SourcePicker label="Career evidence sources" description="Select one or more published sources. Draft or in-review sources remain visible but do not satisfy approval." values={form.sourceIds} onChange={(sourceIds) => setForm({ ...form, sourceIds, provenance: { ...form.provenance, sourceIds } })} />

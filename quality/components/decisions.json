@@ -82,5 +82,12 @@
     "gap": "Route wrapper only, no new primitive or learner flow.",
     "consumer": "/admin/direction-amendments",
     "verification": "DirectionAmendmentPage.test.tsx, independent readback tests and compact and desktop browser evidence in admin-workspace-completion."
+  },
+  "src/components/admin/GuidanceTable.tsx#GuidanceTable": {
+    "purpose": "Browse a career or direction by publication status, mapped languages and current revision, then open one record.",
+    "closest": "AdminDataTable and AdminMasterDetail, shared Table, NativeSelect, Input, Button and Badge.",
+    "gap": "Generic bulk selection, grouping and row menus obscure the single-record action and cannot distinguish the published record from its active revision.",
+    "consumer": "Web Admin career directions and dream careers. No Flutter admin surface.",
+    "verification": "GuidanceTable.test.tsx, compact and desktop Chromium checks in admin-guidance-tables."
   }
 }

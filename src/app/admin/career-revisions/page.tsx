@@ -8,30 +8,8 @@ import { Button } from '@/components/ui/button';
 import { requests, stateLabels, type RequestItem } from '@/lib/career-refinement';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { xtaraApi } from '@/lib/api/client';
-
-type Collection = 'dream_careers' | 'future_directions';
-type Revision = {
-  recordId: string;
-  versionId: string;
-  title: string;
-  status: 'draft' | 'inReview' | 'approved';
-  revision: number;
-  updatedAt: string;
-};
-const labels = { inReview: 'In review', approved: 'Approved', draft: 'Draft' };
-const groups = ['inReview', 'approved', 'draft'] as const;
-
-async function load(collection: Collection, signal: AbortSignal) {
-  const data = await xtaraApi.get<{ view: string; collection: Collection; items: Revision[] }>(
-    '/admin/content/' + collection + '?view=career-revisions', { signal, cache: 'no-store' },
-  );
-  if (data.view !== 'career-revisions' || data.collection !== collection || !Array.isArray(data.items)
-    || data.items.some(item => !groups.includes(item.status) || !item.recordId || !item.versionId)) {
-    throw new Error('The API did not return the revision inbox. Check the Admin API version.');
-  }
-  return data.items.map(item => ({ ...item, collection }));
-}
+import { loadRevisions as load, revisionLabels as labels, type Revision } from '@/lib/career-revisions';
+import type { CareerCollection as Collection } from '@/lib/career-refinement';
 
 export default function CareerRevisionsPage() {
   const [items, setItems] = useState<(Revision & { collection: Collection; job?: RequestItem })[] | null>(null);

@@ -31,14 +31,15 @@ describe('admin dashboard', () => {
 
     const links = Array.from(container.querySelectorAll('a'));
     expect(links.map(link => link.pathname)).toEqual(expect.arrayContaining([
-      '/admin/career-revisions', '/admin/assessment-definitions', '/admin/game-templates', '/admin/career-sources',
+      '/admin/dream-careers', '/admin/future-directions', '/admin/game-templates',
     ]));
     expect(links.every((link) => Boolean(link.getAttribute('href')))).toBe(true);
     expect(container.textContent).not.toMatch(/coming soon|open workspace|not implemented/i);
     expect(container.textContent).not.toContain('Total content');
     expect(container.textContent).toContain('Content totals are unavailable');
-    expect(container.textContent).toContain('Future directions');
-    expect(container.textContent).toContain('Phase 1 review');
+    const guidance = [...container.querySelectorAll('section')].find(section => section.querySelector('h2')?.textContent === 'Guidance');
+    expect(Array.from(guidance!.querySelectorAll('a'), a => a.textContent)).toEqual(['Career directions', 'Dream careers']);
+    expect(container.textContent).not.toMatch(/Phase 1 review|Career revisions|Direction amendments|MVP readiness|Career sources|Assessment definitions/);
     expect(container.textContent).toContain('Colleges');
   });
 

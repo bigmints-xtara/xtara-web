@@ -1,5 +1,6 @@
 'use client';
 
+import { languages, useGuidanceLanguage } from '@/lib/guidance-languages';
 import { ExternalLink } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -113,19 +114,21 @@ export function GameTemplatePreview({ entity }: { entity: GameTemplate }) {
 }
 
 export function DreamCareerPreview({ entity }: { entity: CuratedDreamCareer }) {
-  const copy = entity.translations?.en;
+  const [locale] = useGuidanceLanguage();
+  const copy = entity.translations?.[locale];
   if (entity.studentGuide) {
     return <div className="mx-auto max-w-4xl px-4 pb-10 [overflow-wrap:anywhere] sm:px-10">
       {entity.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img alt="" className="my-5 max-h-48 w-full rounded-xl object-contain" src={entity.imageUrl} />
       )}
-      <DreamCareerStudentGuideReviewPanel career={entity} preview />
+      <DreamCareerStudentGuideReviewPanel career={entity} preview contentLocale={locale} />
     </div>;
   }
   return (
     <div className="pb-10">
-      <PreviewArticle image={entity.imageUrl} kicker="Dream Career" title={copy?.title || entity.slug}>
+      <PreviewArticle image={entity.imageUrl}>
+        {!copy?.summary && <p className="text-muted-foreground">No {languages[locale]} summary yet.</p>}
         <RichText value={copy?.summary || ''} />
         {[copy?.workSetting, copy?.pathway, entity.salaryRange, entity.growthOutlook].some(Boolean) ? (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -140,20 +143,19 @@ export function DreamCareerPreview({ entity }: { entity: CuratedDreamCareer }) {
         {copy?.tryThis ? <section><h2 className="text-lg font-semibold">Try this</h2><p className="mt-2 text-muted-foreground">{copy.tryThis}</p></section> : null}
       </PreviewArticle>
       {entity.detailProfile && (
-        <div className="mx-auto max-w-6xl px-6 sm:px-10"><DreamCareerProfileCards locale="en" profile={entity.detailProfile} /></div>
+        <div className="mx-auto max-w-6xl px-6 sm:px-10"><DreamCareerProfileCards locale={locale} profile={entity.detailProfile} /></div>
       )}
     </div>
   );
 }
 
 export function FutureDirectionPreview({ entity }: { entity: FutureDirection }) {
-  const copy = entity.translations?.en;
+  const [locale] = useGuidanceLanguage();
+  const copy = entity.translations?.[locale];
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 [overflow-wrap:anywhere] sm:p-10">
       <div className="border-b pb-6">
-        <Badge variant="secondary">Future Direction</Badge>
-        <h2 className="mt-4 text-3xl font-semibold tracking-tight">{copy?.title || entity.slug}</h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{copy?.summary}</p>
+        <p className="max-w-2xl text-base leading-7 text-muted-foreground">{copy?.summary || `No ${languages[locale]} summary yet.`}</p>
         {copy?.reflectionPrompt ? <blockquote className="mt-6 border-l-2 border-primary pl-4 font-medium">{copy.reflectionPrompt}</blockquote> : null}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -171,8 +173,8 @@ export function FutureDirectionPreview({ entity }: { entity: FutureDirection }) 
         {(['grade8', 'grade9', 'grade10', 'grade11', 'grade12'] as const).map(grade => (
           <div key={grade} className="space-y-1">
             <h3 className="font-medium">{grade.replace('grade', 'Grade ')}</h3>
-            {entity.gradeGuidance?.en?.[grade]?.length
-              ? entity.gradeGuidance.en[grade]!.map((text, index) => <p key={index} className="leading-7">{text}</p>)
+            {entity.gradeGuidance?.[locale]?.[grade]?.length
+              ? entity.gradeGuidance[locale]![grade]!.map((text, index) => <p key={index} className="leading-7">{text}</p>)
               : <p className="text-muted-foreground">No activity yet</p>}
           </div>
         ))}
@@ -199,7 +201,7 @@ export function CareerSourcePreview({ entity }: { entity: CuratedCareerSource })
   );
 }
 
-function PreviewArticle({ image, kicker, title, children }: { image?: string; kicker?: string; title: string; children: React.ReactNode }) {
+function PreviewArticle({ image, kicker, title, children }: { image?: string; kicker?: string; title?: string; children: React.ReactNode }) {
   return (
     <article className="mx-auto max-w-4xl p-6 sm:p-10">
       {image ? (
@@ -210,8 +212,8 @@ function PreviewArticle({ image, kicker, title, children }: { image?: string; ki
         </div>
       ) : null}
       {kicker ? <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{kicker}</p> : null}
-      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-      <div className="mt-7 space-y-7">{children}</div>
+      {title && <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>}
+      <div className={title ? "mt-7 space-y-7" : "space-y-7"}>{children}</div>
     </article>
   );
 }

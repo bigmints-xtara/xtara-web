@@ -45,7 +45,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
       setInstructions('');
       setOpen(false);
       onQueued();
-    } catch { setError('Could not confirm the request. Check Career revisions and refresh before retrying.'); }
+    } catch { setError('Could not confirm the request. Refresh this record before retrying.'); }
     finally { setBusy(false); }
   };
   return <Dialog.Root open={open} onOpenChange={next => {
@@ -65,7 +65,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
         <Dialog.Title className="break-words text-lg font-semibold">{title}</Dialog.Title>
         <Dialog.Description className="text-sm text-muted-foreground">
           {feedback ? 'Return revision '+active.revision+' to draft and add your feedback to the same request.' :
-            'The next available tool will receive the saved content and your requirements. Save any edits first.'}
+            'Describe what to change in this record. The published version stays live until a new version is approved and published.'}
         </Dialog.Description>
         {busy && <p role="status">{ready ? 'Saving request…' : 'Checking queue…'}</p>}
         {ready && prior && <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
@@ -74,7 +74,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
           {prior.reason && <p className="break-words">{prior.reason}</p>}
         </div>}
         {ready && !occupied && <label className="block space-y-2 text-sm font-medium">
-          <span>{feedback ? 'Feedback' : prior ? 'Additional requirements' : 'Requirements'}</span>
+          <span>{feedback ? 'Feedback' : prior ? 'Additional instructions' : 'Instructions'}</span>
           <Textarea className="min-h-32 font-normal" value={instructions} maxLength={6000}
             onChange={e => setInstructions(e.target.value)} disabled={busy} placeholder="What should change, and what should stay the same?" />
         </label>}
@@ -83,7 +83,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
           <Dialog.Close asChild><Button disabled={busy} variant="outline">{occupied ? 'Close' : 'Cancel'}</Button></Dialog.Close>
           {!ready && error && <Button onClick={load}>Retry</Button>}
           {ready && !occupied && <Button disabled={busy || !instructions.trim()} onClick={submit}>
-            {feedback || prior ? 'Requeue revision' : 'Add to queue'}
+            {feedback || prior ? 'Requeue revision' : 'Send request'}
           </Button>}
         </div>
       </Dialog.Content>

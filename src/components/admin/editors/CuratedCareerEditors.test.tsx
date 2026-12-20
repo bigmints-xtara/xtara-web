@@ -132,7 +132,7 @@ describe('curated career admin editors', () => {
       <FutureDirectionEditor entity={null} onSave={async () => undefined} onCancel={() => undefined} />,
     );
 
-    expect(html).toContain('Create Future Direction');
+    expect(html).toContain('Create Career direction');
     expect(html).toContain('English content');
     expect(html).toContain('Malayalam');
     expect(html).toContain('Tamil');
@@ -157,7 +157,7 @@ describe('curated career admin editors', () => {
     expect(html).toContain('College course search terms');
     expect(html).toContain('Salary range');
     expect(html).toContain('Growth outlook');
-    expect(html).toContain('Future Direction IDs');
+    expect(html).toContain('Career direction IDs');
     expect(html).toContain('Career evidence sources');
     expect(html).toContain('Manage sources');
     expect(html).toContain('Legacy document IDs');

@@ -27,7 +27,7 @@ export default function AdminSidebar({
   const active = (href: string) => href === '/admin'
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`)
-      || (href === '/admin/mvp-readiness' && ['/admin/career-basics', '/admin/career-core-english'].includes(pathname));
+      || (href === '/admin/future-directions' && ['/admin/direction-amendments', '/admin/assessment-definitions', '/admin/dream-career-phase1-review'].some(path => pathname === path || pathname.startsWith(path + '/')));
 
   const displayName = userProfile?.displayName || user?.displayName || user?.email || 'Administrator';
   const adminRole = resolveAdminRole(userProfile);

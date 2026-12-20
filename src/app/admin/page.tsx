@@ -66,7 +66,7 @@ export default function AdminDashboard() {
 
       <div className="grid items-start gap-x-8 gap-y-6 md:grid-cols-2">
         {workspaces.map(group => (
-          <section key={group.label} className={group.label === 'Guidance' ? 'md:col-start-2 md:row-span-2 md:row-start-1' : undefined}>
+          <section key={group.label} className={group.label === 'Content' ? 'md:row-span-2' : undefined}>
             <h2 className="mb-2 font-semibold">{group.label}</h2>
             <ul className="divide-y rounded-xl border bg-background">
               {group.items.map(({ name, href, icon: Icon, collection }) => {

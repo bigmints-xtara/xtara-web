@@ -31,7 +31,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/career-revisions': 'Career revisions',
   '/admin/dream-careers': 'Dream careers',
   '/admin/assessment-definitions': 'Assessment definitions',
-  '/admin/future-directions': 'Future directions',
+  '/admin/future-directions': 'Career directions',
   '/admin/direction-amendments': 'Direction amendments',
   '/admin/dream-career-phase1-review': 'Dream Career Phase 1 review',
   '/admin/career-sources': 'Career sources',
@@ -120,7 +120,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Dialog.Portal>
           </Dialog.Root>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{title}</p>
+            <p className="truncate text-sm font-semibold">{pathname === '/admin/future-directions' || pathname === '/admin/dream-careers' ? 'Guidance' : title}</p>
           </div>
           {pathname !== '/admin/assistant' ? (
             <Button asChild size="sm" variant="outline">

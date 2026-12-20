@@ -23,6 +23,8 @@ import {
 } from '@/lib/career-content-versions';
 import { AdminService } from '@/lib/services/adminService';
 import type { AdminEntity } from '@/types/admin';
+import { GuidanceLanguage, languages, locales, summaryState, type GuidanceRecord, type Locale } from '@/lib/guidance-languages';
+import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
 import { getAdminContentDefinition } from './adminContentRegistry';
 import CareerRevisionChanges from './CareerRevisionChanges';
@@ -38,7 +40,11 @@ export default function AdminContentEditorPage({ contentType, recordId }: { cont
   const [persistedId, setPersistedId] = useState<string | null>(recordId === 'new' ? null : recordId);
   const [loading, setLoading] = useState(recordId !== 'new');
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'versions' | 'evidence' | 'changes'>('edit');
+  const language = useState<Locale>('en');
+  const [locale, setLocale] = language;
+  const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'versions' | 'evidence' | 'changes'>(
+    recordId !== 'new' && ['dream-careers', 'future-directions'].includes(contentType) ? 'preview' : 'edit',
+  );
   const [savingDraft, setSavingDraft] = useState(false);
   const [unsaved, setUnsaved] = useState<AdminEntity | null>(null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -102,7 +108,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     return () => { cancelled = true; };
   }, [definition, recordId, service, contentType]);
 
-  const loadVersions = async () => {
+  const loadVersions = async (afterAction = false) => {
     if (!versionedCollection || !persistedId) return null;
     setVersionsLoading(true);
     setVersionsError('');
@@ -113,7 +119,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       if (history.active) {
         setEntity(definition!.config.fromFirestore(history.active.content, persistedId));
         if (versionedCollection !== 'assessment_definitions') {
-          setActiveTab(history.active.status === 'draft' ? 'edit' : history.live ? 'changes' : 'preview');
+          if (history.active.status === 'draft') setActiveTab(afterAction ? 'edit' : 'preview');
+          else setActiveTab(history.live ? 'changes' : 'preview');
         }
       }
       return history;
@@ -179,8 +186,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   const selectedPreviewEntity = historical
     ? definition.config.fromFirestore(historical.content, historical.recordId)
     : unsaved ?? entity;
-  const title = selectedPreviewEntity ? definition.config.getTitle(selectedPreviewEntity) : `New ${definition.config.entityName}`;
-
+  const guidance = careerRecord ? selectedPreviewEntity as GuidanceRecord | null : null;
+  const title = guidance?.translations?.[locale]?.title || (selectedPreviewEntity ? definition.config.getTitle(selectedPreviewEntity) : `New ${definition.config.entityName}`);
   const saveRecord = async (data: Partial<AdminEntity>) => {
     setError('');
     if (!persistedId) {
@@ -279,7 +286,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               ? `Version ${result.revision} is approved and ready to promote.`
               : `Version ${result.revision} is back in draft.`);
       }
-      await loadVersions();
+      await loadVersions(true);
     } catch (caught) {
       setActionError(caught instanceof Error ? caught.message : 'Unable to update this version.');
     } finally {
@@ -348,7 +355,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   const versionControls = unsaved ? (
     view === 'preview' && <Button variant="outline" onClick={() => selectTab('edit')}>Resume editing</Button>
   ) : versionManaged && !historical && (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:[&_svg]:hidden max-sm:[&_button]:px-2">
       {mayApprove && persistedId && !versionsLoading && !versionsError && versionHistory && !versionAction &&
         !savingDraft && (versionedCollection === 'dream_careers' || versionedCollection === 'future_directions') && activeVersion?.status !== 'approved' &&
         <RequestRefinement key={versionedCollection + persistedId} collection={versionedCollection} recordId={persistedId}
@@ -358,6 +365,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             void loadVersions();
           }} />}
       <VersionActions
+        careerRecord={careerRecord}
         active={activeVersion}
         busy={versionsLoading || versionsError || savingDraft ? 'blocked' : versionAction}
         mayApprove={mayApprove}
@@ -367,6 +375,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   );
 
   return (
+    <GuidanceLanguage.Provider value={language}>
     <div className="flex h-full min-h-0 flex-col bg-muted/20">
       <AlertDialog.Root open={Boolean(confirmation)} onOpenChange={(open) => { if (!open) settleConfirmation(false); }}>
         <AlertDialog.Portal>
@@ -384,11 +393,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       <div className={cn("shrink-0 border-b bg-background px-4 pt-4 sm:px-6", careerRecord && "max-h-[48dvh] overflow-y-auto pt-2")}>
         <div className="flex flex-wrap items-center gap-x-1">
           <Button asChild className="-ml-2" size="sm" variant="ghost">
-            <Link href={listHref}><ArrowLeft /><span className={careerRecord ? 'sr-only sm:not-sr-only' : undefined}>Back to {definition.config.entityNamePlural}</span></Link>
+            <Link href={listHref}><ArrowLeft /><span className={careerRecord ? 'sr-only sm:not-sr-only' : undefined}>Back to {careerRecord ? (contentType === 'future-directions' ? 'Career directions' : 'Dream careers') : definition.config.entityNamePlural}</span></Link>
           </Button>
-          {careerRecord && !historical && <Button asChild size="sm" variant="ghost">
-            <Link href="/admin/career-revisions"><span className="hidden sm:inline">Career revisions</span><span className="sm:hidden">Revisions</span></Link>
-          </Button>}
           {careerRecord && !historical && sourceIds.length === 1 && (
             <Button asChild variant="ghost" size="sm"><Link href={`/admin/career-sources/${encodeURIComponent(sourceIds[0])}`}>Review source 1</Link></Button>
           )}
@@ -410,7 +416,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               <Badge variant="secondary">{versionLabel(displayedStatus)}</Badge>
             </div>
             {!historical && <p className="mt-1 break-all text-sm text-muted-foreground/80">
-              {careerRecord && displayedVersion ? `Revision ${displayedVersion.revision}`
+              {guidance ? `Version ${displayedVersion?.revision ?? versionHistory?.live?.revision ?? guidance.version}`
                 : persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
               {!careerRecord && displayedVersion ? ` · Revision ${displayedVersion.revision}` : ''}
               {unsaved && !historical ? ' · Unsaved changes' : ''}
@@ -443,7 +449,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         <div aria-label="Content editor views" className={cn("flex flex-wrap gap-1", careerRecord && "max-sm:justify-between max-sm:gap-0 [&_button]:px-0.5 [&_svg]:hidden sm:[&_button]:px-3 sm:[&_svg]:block")} role="tablist">
           {canEdit && <TabButton active={view === 'edit'} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />}
           {locked && <TabButton active={view === 'changes'} icon={FileDiff} label="Changes" onClick={() => selectTab('changes')} />}
-          <TabButton active={view === 'preview'} disabled={!entity} icon={Eye} label="Preview" onClick={() => selectTab('preview')} />
+          <TabButton active={view === 'preview'} disabled={!entity} icon={Eye} label={careerRecord ? "Details" : "Preview"} onClick={() => selectTab('preview')} />
           {versionedCollection === 'dream_careers' && persistedId && <TabButton active={view === 'evidence'} disabled={!!unsaved || savingDraft} icon={ShieldCheck} label="Review evidence" compactLabel={careerRecord ? "Evidence" : undefined} onClick={() => selectTab('evidence')} />}
           {versionedCollection && persistedId && (
             <TabButton active={view === 'versions'} disabled={!!unsaved || savingDraft} icon={GitBranch} label="Versions" onClick={() => selectTab('versions')} />
@@ -468,6 +474,12 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             </div>
           ) : view === 'preview' ? (
             <div key={'preview-' + (displayedVersion?.id || persistedId)} className="h-full overflow-y-auto bg-background" role="tabpanel">
+              {guidance && <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-10">
+                <label className="text-sm font-medium" htmlFor="record-language">Content language</label>
+                <NativeSelect id="record-language" className="w-auto max-w-full" value={locale} onChange={event => setLocale(event.target.value as Locale)}>
+                  {locales.map(id => <option key={id} value={id}>{languages[id]}{summaryState(guidance, id) === 'Mapped' ? '' : ' · ' + summaryState(guidance, id)}</option>)}
+                </NativeSelect>
+              </div>}
               {selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}
             </div>
           ) : view === 'evidence' && versionedCollection && persistedId ? (
@@ -489,6 +501,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         </div>
       )}
     </div>
+    </GuidanceLanguage.Provider>
   );
 }
 
@@ -506,13 +519,14 @@ function hasPromotedVersionIdentity(canonical: AdminEntity | null, promoted: Car
   );
 }
 
-function VersionActions({ active, busy, mayApprove, onAction }: {
+function VersionActions({ active, busy, mayApprove, onAction, careerRecord }: {
+  careerRecord: boolean;
   active: CareerContentVersion | null;
   busy: string | null;
   mayApprove: boolean;
   onAction: (action: 'create' | CareerVersionAction) => Promise<void>;
 }) {
-  if (!active) return <Button disabled={Boolean(busy)} onClick={() => void onAction('create')} type="button"><GitBranch />{busy === 'create' ? 'Creating…' : 'Create draft'}</Button>;
+  if (!active) return <Button disabled={Boolean(busy)} onClick={() => void onAction('create')} type="button"><GitBranch />{busy === 'create' ? 'Creating…' : careerRecord ? 'Edit in draft' : 'Create draft'}</Button>;
   if (active.status === 'draft') return <Button disabled={Boolean(busy)} onClick={() => void onAction('submit')} type="button"><Send />{busy === 'submit' ? 'Submitting…' : 'Submit for review'}</Button>;
   const englishGuide = isEnglishCatalogueGuideCandidate(active);
   const approveAction = englishGuide ? 'approve-english-guide' : 'approve';

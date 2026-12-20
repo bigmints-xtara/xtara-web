@@ -22,10 +22,11 @@ const LOCALES: Array<{ id: DreamCareerGuideLocale; label: string }> = [
 const views = ['Overview', 'Study & colleges', 'Sources'] as const;
 type GuideView = typeof views[number];
 
-export default function DreamCareerStudentGuideReviewPanel({ career, preview = false }: { career: CuratedDreamCareer; preview?: boolean }) {
+export default function DreamCareerStudentGuideReviewPanel({ career, preview = false, contentLocale }: { career: CuratedDreamCareer; preview?: boolean; contentLocale?: DreamCareerGuideLocale }) {
   const [showEvidence, setShowEvidence] = useState(false);
   const [view, setView] = useState<GuideView>('Overview');
-  const [locale, setLocale] = useState<DreamCareerGuideLocale>('en');
+  const [selected, setLocale] = useState<DreamCareerGuideLocale>('en');
+  const locale = contentLocale ?? selected;
   if (!career.studentGuide) return null;
 
   const guides: Partial<Record<DreamCareerGuideLocale, DreamCareerStudentGuideV1>> = {
@@ -36,7 +37,7 @@ export default function DreamCareerStudentGuideReviewPanel({ career, preview = f
     const translation = career.studentGuideTranslations?.[item.id];
     if (translation) guides[item.id] = resolveDreamCareerStudentGuideTranslation(career.studentGuide, translation);
   }
-  const guide = guides[locale];
+  const guide = guides[locale] ?? (contentLocale ? guides.en : undefined);
   const copy = career.translations?.[locale];
   const summary = copy?.summary || career.translations?.en?.summary;
   const completeness = career.contentCompleteness;
@@ -47,10 +48,10 @@ export default function DreamCareerStudentGuideReviewPanel({ career, preview = f
     <section className="space-y-4 py-5 [overflow-wrap:anywhere]" data-testid="student-guide-admin-review">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Student Guide</h2>
-        <NativeSelect aria-label="Student Guide language" className="w-auto" value={locale}
+        {!contentLocale && <NativeSelect aria-label="Student Guide language" className="w-auto" value={locale}
           onChange={event => setLocale(event.target.value as DreamCareerGuideLocale)}>
           {LOCALES.map(item => <option key={item.id} value={item.id} disabled={!guides[item.id]}>{item.label}</option>)}
-        </NativeSelect>
+        </NativeSelect>}
       </div>
       {preview && view === 'Overview' && summary && <p className="max-w-prose text-base leading-7">{summary}</p>}
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground/80">

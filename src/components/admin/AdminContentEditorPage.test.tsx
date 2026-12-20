@@ -121,6 +121,38 @@ describe('AdminContentEditorPage', () => {
     expect(screen.getByRole('link', { name: 'Review source 1' })).toHaveAttribute('href', '/admin/career-sources/ref');
   });
 
+  it('reads an existing draft without writing and keeps the selected language in Edit', async () => {
+    const content = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published', published: true };
+    const translations = { en: { title: 'Doctor', summary: 'Medicine' }, ml: { title: 'ഡോക്ടർ', summary: 'ചികിത്സ' } };
+    const active = { id: 'draft', recordId: 'doctor', revision: 2, status: 'draft', content: { ...content, translations } };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValue({ active, live: null, versions: [active] });
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
+    await screen.findByText('Medicine');
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.change(screen.getByLabelText('Content language'), { target: { value: 'ml' } });
+    expect(screen.getByRole('heading', { name: 'ഡോക്ടർ' })).toBeVisible();
+    expect(screen.getByText('ചികിത്സ')).toBeVisible();
+    fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
+    expect(screen.getByLabelText('Summary (required for approval)')).toHaveValue('ചികിത്സ');
+    expect(versions.createDraft).not.toHaveBeenCalled();
+    expect(versions.saveDraft).not.toHaveBeenCalled();
+    expect(service.update).not.toHaveBeenCalled();
+  });
+
+  it('switches direction activities with the language without creating a version', async () => {
+    service.getById.mockResolvedValue({ id: 'arts', slug: 'arts', status: 'published', published: true,
+      translations: { en: { title: 'Arts', summary: 'Explore' }, ml: { title: 'കല', summary: 'വായിക്കുക' } },
+      gradeGuidance: { en: { grade8: ['Draw'] }, ml: { grade8: ['വരയ്ക്കുക'] } },
+    });
+    render(<AdminContentEditorPage contentType="future-directions" recordId="arts" />);
+    await screen.findByText('Draw');
+    fireEvent.change(screen.getByLabelText('Content language'), { target: { value: 'ml' } });
+    expect(screen.getByText('വരയ്ക്കുക')).toBeVisible();
+    expect(screen.queryByText('Draw')).toBeNull();
+    expect(versions.createDraft).not.toHaveBeenCalled();
+  });
+
   it('opens a published record read-only and previews unsaved edits without submitting an older draft', async () => {
     const content = { ...createEmptyDreamCareer(), id: 'doctor', slug: 'doctor', status: 'published', published: true };
     const draft = { id: 'draft', recordId: 'doctor', revision: 2, status: 'draft', content };
@@ -129,11 +161,11 @@ describe('AdminContentEditorPage', () => {
     versions.history.mockResolvedValueOnce({ active: null, live: null, versions: [] })
       .mockResolvedValue({ active: draft, live: null, versions: [draft] });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
-    await screen.findByRole('button', { name: 'Create draft' });
+    await screen.findByRole('button', { name: 'Edit in draft' });
     expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit in draft' }));
     fireEvent.change(await screen.findByLabelText('Summary'), { target: { value: 'Unsaved description' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Details' }));
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Unsaved description');
     expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
     expect(versions.saveDraft).not.toHaveBeenCalled();
@@ -331,7 +363,7 @@ describe('AdminContentEditorPage', () => {
 
     render(<AdminContentEditorPage contentType="dream-careers" recordId={live.id} />);
     await screen.findByRole('heading', { name: 'Versioned Career', level: 1 });
-    fireEvent.click(await screen.findByRole('button', { name: 'Create draft' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit in draft' }));
     expect(await screen.findByRole('button', { name: 'Submit for review' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
     expect(await screen.findByRole('button', { name: 'Approve version' })).toBeInTheDocument();
