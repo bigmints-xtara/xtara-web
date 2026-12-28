@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { useEffect, useState } from 'react';
 import { ChevronDown, Save } from 'lucide-react';
 import Link from 'next/link';
+import { readSource, sourceName } from '@/lib/career-source-review';
 
 import { createEmptyCareerSource, careerSourcesConfig } from '@/lib/admin/configs/careerSourcesConfig';
 import { createEmptyDreamCareer, isRegulatedStatus } from '@/lib/admin/configs/curatedDreamCareersConfig';
@@ -286,17 +287,22 @@ export function CareerSourceEditor({ entity, onSave, onCancel }: EditorProps<Cur
 
 function SourcePicker({ values, onChange, label = 'Verified sources', description = 'Only published sources satisfy publication checks.' }: { values: string[]; onChange: (values: string[]) => void; label?: string; description?: string }) {
   const [sources, setSources] = useState<CuratedCareerSource[]>([]);
+  const [initialValues] = useState(values);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     new AdminService(careerSourcesConfig).getPage({ page: 1, limit: 50 })
-      .then((page) => { if (!cancelled) setSources(page.items); })
+      .then(async page => {
+        const missing = initialValues.filter(id => !page.items.some(item => item.id === id));
+        const extra = await Promise.all(missing.map(id => readSource(id).catch(() => null)));
+        if (!cancelled) setSources([...extra.filter((item): item is CuratedCareerSource => !!item), ...page.items]);
+      })
       .catch((caught) => { if (!cancelled) setError(caught instanceof Error ? caught.message : 'Unable to load sources.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [initialValues]);
 
   const knownIds = new Set(sources.map((source) => source.id));
   const unknownIds = loading ? [] : values.filter((id) => !knownIds.has(id));
@@ -318,14 +324,14 @@ function SourcePicker({ values, onChange, label = 'Verified sources', descriptio
         {sources.map((source) => (
           <label key={source.id} className="flex items-start gap-3 rounded-lg border bg-background p-3 text-sm">
             <LibraryInput type="checkbox" checked={values.includes(source.id)} onChange={(event) => toggle(source.id, event.target.checked)} className="mt-0.5" />
-            <span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-medium text-foreground">{source.label}</span><span className="block text-xs text-muted-foreground">{source.id} · {source.status === 'published' ? 'Ready for approval' : `${source.status} — not ready`}</span></span>
+            <span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-medium text-foreground">{sourceName(source)}</span><span className="block text-xs text-muted-foreground">{source.organization} · {source.status === 'published' ? 'Ready for approval' : `${source.status} — not ready`}</span></span>
           </label>
         ))}
       </div>
       {unknownIds.length ? (
         <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <p className="font-medium">Unknown source IDs</p>
-          <div className="mt-2 flex flex-wrap gap-2">{unknownIds.map((id) => <Button key={id} type="button" onClick={() => toggle(id, false)} >{id} ×</Button>)}</div>
+          <p className="font-medium">Unavailable sources</p>
+          <div className="mt-2 flex flex-wrap gap-2">{unknownIds.map((id, index) => <Button key={id} type="button" onClick={() => toggle(id, false)} >Remove source {index + 1}</Button>)}</div>
         </div>
       ) : null}
     </fieldset>

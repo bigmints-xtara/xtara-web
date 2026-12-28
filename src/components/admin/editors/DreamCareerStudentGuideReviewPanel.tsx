@@ -89,6 +89,8 @@ export function StudentGuideDocument({ guide, view, showEvidence }: { guide: Dre
 
   const overview = !view || view === 'Overview';
   const study = !view || view === 'Study & colleges';
+  const names = new Map(guide.sources.map(source => [source.id, source.label]));
+  const evidence = (ids: string[]) => ids.length ? ids.map(id => names.get(id) || 'Unlisted source').join(', ') : 'No linked sources';
   const metadata = (ids: string[], context?: string) =>
     [context, (!view || showEvidence) && evidence(ids)].filter(Boolean).join(' · ');
   const topics = guide.additionalTopics.filter(topic => !view || (study ? topic.chapter === 'howToGetThere' : topic.chapter !== 'howToGetThere'));
@@ -182,9 +184,6 @@ export function StudentGuideDocument({ guide, view, showEvidence }: { guide: Dre
             <a className="break-all text-primary underline-offset-4 hover:underline" href={source.url} rel="noreferrer" target="_blank">{source.url}</a>
           </ReviewItem>
         ))} />
-        <ReviewText label="Source version" value={guide.provenance.sourceVersion} />
-        <IdentifierList label="Provenance source IDs" values={guide.provenance.sourceIds} />
-        <ReviewText label="Authored by" value={guide.provenance.authoredBy || ''} />
         <ReviewText label="Authored at" value={guide.provenance.authoredAt || ''} />
       </ReviewChapter>}
     </div>
@@ -229,10 +228,6 @@ function IdentifierList({ label, values }: { label: string; values: string[] }) 
 
 function IdentifierLine({ label, values }: { label: string; values: string[] }) {
   return values.length ? <IdentifierList label={label} values={values} /> : null;
-}
-
-function evidence(sourceIds: string[]): string {
-  return sourceIds.length ? `sources: ${sourceIds.join(', ')}` : 'no source IDs';
 }
 
 function formatMoney(value: number): string {

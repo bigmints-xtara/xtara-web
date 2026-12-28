@@ -151,8 +151,8 @@ export class AdminService<T extends AdminEntity> {
     };
   }
 
-  async getById(id: string): Promise<T | null> {
-    const item = await xtaraApi.get<T>(`/admin/content/${this.slug}/${id}`);
+  async getById(id: string, options?: Pick<RequestInit, 'cache'>): Promise<T | null> {
+    const item = await xtaraApi.get<T>(`/admin/content/${this.slug}/${id}`, options);
     return item ? this.config.fromFirestore(item as unknown as Record<string, unknown>, item.id) : null;
   }
 

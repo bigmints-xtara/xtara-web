@@ -8,7 +8,8 @@ import { AlertDialog } from 'radix-ui';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, FileDiff, Eye, FilePenLine, GitBranch, Loader2, RotateCcw, Rocket, Send, ShieldCheck } from 'lucide-react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import LinkedSourceReview from './LinkedSourceReview';
+import { linkedSourceIds, publishReviewedSource, sameSourceContent, useLinkedSources } from '@/lib/career-source-review';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -140,6 +141,13 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versionedCollection, persistedId]);
 
+  const careerRecord = versionedCollection === 'dream_careers' || versionedCollection === 'future_directions';
+  const activeVersion = versionHistory?.active || null;
+  const sourceIds = careerRecord && versionHistory ? linkedSourceIds((activeVersion?.content ?? liveEntity) as GuidanceRecord | null) : [];
+  const previousIds = careerRecord && activeVersion && versionHistory?.live ? linkedSourceIds(versionHistory.live.content) : [];
+  const sourceKey = JSON.stringify([contentType, persistedId, activeVersion?.id, activeVersion?.lockVersion, sourceIds]);
+  const sources = useLinkedSources(sourceKey, sourceIds, previousIds);
+
   if (!definition || !service) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center">
@@ -152,14 +160,12 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
 
   const status = entity ? definition.config.getStatus(entity) : 'draft';
   const mayApprove = canPublishContent(resolveAdminRole(userProfile));
-  const activeVersion = versionHistory?.active || null;
   const versionManaged = Boolean(
     versionedCollection
     && persistedId
     && (versionedCollection === 'assessment_definitions' || (liveEntity && definition.config.getStatus(liveEntity) === 'published') || versionHistory?.versions.length),
   );
   const historical = previewVersion && previewVersion.id !== activeVersion?.id ? previewVersion : null;
-  const careerRecord = versionedCollection === 'dream_careers' || versionedCollection === 'future_directions';
   const locked = careerRecord && !!activeVersion && activeVersion.status !== 'draft';
   const canEdit = !careerRecord || !persistedId || Boolean(versionHistory && !versionsError && !versionsLoading &&
     (activeVersion ? activeVersion.status === 'draft' : !versionManaged));
@@ -172,17 +178,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     setActiveTab(tab);
   };
   const source = contentType === 'career-sources' ? entity as CuratedCareerSource | null : null;
-  const sameSource = (row: CuratedCareerSource | null) => source && row && row.id === source.id &&
-    row.url === source.url && row.label === source.label && row.organization === source.organization &&
-    row.lastVerifiedAt === source.lastVerifiedAt && row.version === source.version &&
-    row.review?.notes === source.review?.notes;
+  const sameSource = (row: CuratedCareerSource | null) => source && row && sameSourceContent(source, row);
   const sourceApproved = source?.review?.reviewedBy && source.review.reviewedAt;
-  const pending = (activeVersion?.content ?? (careerRecord ? liveEntity : null)) as Record<string, unknown> | null;
-  const sourceIds = Array.from(new Set([
-    ...((pending?.provenance as { sourceIds?: string[] })?.sourceIds || []),
-    ...((pending?.regulation as { authoritySourceIds?: string[] })?.authoritySourceIds || []),
-    ...((pending?.sourceIds as string[]) || []),
-  ]));
   const selectedPreviewEntity = historical
     ? definition.config.fromFirestore(historical.content, historical.recordId)
     : unsaved ?? entity;
@@ -244,7 +241,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     if (!versionedCollection || !persistedId || unsaved) return;
     const approving = action === 'approve' || action === 'approve-english-guide';
     const promoting = action === 'promote' || action === 'promote-english-guide';
-    if ((approving || promoting) && !mayApprove) return;
+    if ((approving || promoting) && (!mayApprove || sources.blocked)) return;
     const confirmations: Partial<Record<typeof action, string>> = {
       approve: 'Approve this version? Your Admin identity will be recorded as the reviewer.',
       promote: 'Promote this approved version to live? Learners will receive it immediately after the persisted write succeeds.',
@@ -288,7 +285,13 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       }
       await loadVersions(true);
     } catch (caught) {
-      setActionError(caught instanceof Error ? caught.message : 'Unable to update this version.');
+      const message = caught instanceof Error ? caught.message : 'Unable to update this version.';
+      if (careerRecord && /(?:career|authority) source .*?(?:must be published|does not exist)/i.test(message)) {
+        sources.refresh();
+        setActionError('A linked source needs review. Check the source before continuing.');
+      } else {
+        setActionError(careerRecord ? message.replace(/catalogue-source-[a-f0-9]+/gi, 'linked source') : message);
+      }
     } finally {
       setVersionAction(null);
     }
@@ -305,11 +308,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         record?.review?.reviewedBy === source.review?.reviewedBy;
       const before = await service.getById(persistedId) as CuratedCareerSource | null;
       if (!matches(before) || before?.status !== 'inReview') throw new Error('Source changed. Reload and review it again.');
-      await service.publish(persistedId);
-      const published = await service.getById(persistedId) as CuratedCareerSource | null;
-      if (!matches(published) || published?.status !== 'published' || !published.published) {
-        throw new Error('Could not verify the published source. Reload before retrying.');
-      }
+      const published = await publishReviewedSource(before);
       setEntity(published);
       setActionMessage('Source published and verified.');
     } catch (caught) {
@@ -318,7 +317,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   };
 
   const approve = async () => {
-    if (!persistedId || !definition.config.supportsApproval || !mayApprove) return;
+    if (!persistedId || !definition.config.supportsApproval || !mayApprove || sources.blocked) return;
     if (!await requestConfirmation(`Approve this ${definition.config.entityName}? This records you as the human reviewer.`)) return;
     setApproving(true);
     setActionMessage('');
@@ -368,7 +367,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         careerRecord={careerRecord}
         active={activeVersion}
         busy={versionsLoading || versionsError || savingDraft ? 'blocked' : versionAction}
-        mayApprove={mayApprove}
+        mayApprove={mayApprove && !sources.blocked}
         onAction={runVersionAction}
       />
     </div>
@@ -395,19 +394,6 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           <Button asChild className="-ml-2" size="sm" variant="ghost">
             <Link href={listHref}><ArrowLeft /><span className={careerRecord ? 'sr-only sm:not-sr-only' : undefined}>Back to {careerRecord ? (contentType === 'future-directions' ? 'Career directions' : 'Dream careers') : definition.config.entityNamePlural}</span></Link>
           </Button>
-          {careerRecord && !historical && sourceIds.length === 1 && (
-            <Button asChild variant="ghost" size="sm"><Link href={`/admin/career-sources/${encodeURIComponent(sourceIds[0])}`}>Review source 1</Link></Button>
-          )}
-          {careerRecord && !historical && sourceIds.length > 1 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button size="sm" variant="ghost"><span className="sr-only sm:not-sr-only">Review </span>Sources ({sourceIds.length})</Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="max-w-[calc(100vw-2rem)]">
-                {sourceIds.map(id => <DropdownMenuItem asChild key={id}>
-                  <Link className="break-all" href={`/admin/career-sources/${encodeURIComponent(id)}`}>{id}</Link>
-                </DropdownMenuItem>)}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3 pb-3">
           <div className="min-w-0">
@@ -417,7 +403,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             </div>
             {!historical && <p className="mt-1 break-all text-sm text-muted-foreground/80">
               {guidance ? `Version ${displayedVersion?.revision ?? versionHistory?.live?.revision ?? guidance.version}`
-                : persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
+                : source ? source.organization : persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
               {!careerRecord && displayedVersion ? ` · Revision ${displayedVersion.revision}` : ''}
               {unsaved && !historical ? ' · Unsaved changes' : ''}
               {savedAt && !unsaved ? ` · Saved ${savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
@@ -428,9 +414,14 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           ) : careerRecord && persistedId && (!versionHistory || versionsError || historical) ? null : versionManaged || unsaved ? (
             !locked && versionControls
           ) : definition.config.supportsApproval && persistedId && status !== 'published' ? (
-            <Button disabled={approving || !mayApprove || !!unsaved || savingDraft} onClick={approve} type="button"><ShieldCheck />{approving ? 'Approving…' : 'Approve'}</Button>
+            <Button disabled={approving || !mayApprove || sources.blocked || !!unsaved || savingDraft} onClick={approve} type="button"><ShieldCheck />{approving ? 'Approving…' : 'Approve'}</Button>
           ) : null}
         </div>
+        {!!sourceIds.length && !historical && !unsaved && !versionsError && !loading && (
+          <LinkedSourceReview key={sourceKey} ids={sourceIds} sources={sources}
+            mayApprove={mayApprove && !versionsLoading && !versionAction && !approving}
+            onChange={() => setActionError('')} />
+        )}
         {historical ? (
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm" role="status">
             Viewing revision {historical.revision} in read-only mode.
@@ -470,7 +461,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           )}
           {view === 'edit' ? null : view === 'changes' && activeVersion ? (
             <div className="h-full overflow-y-auto bg-background" role="tabpanel">
-              <CareerRevisionChanges published={versionHistory?.live ?? null} proposed={activeVersion} />
+              <CareerRevisionChanges published={versionHistory?.live ?? null} proposed={activeVersion} sources={sources.rows} />
             </div>
           ) : view === 'preview' ? (
             <div key={'preview-' + (displayedVersion?.id || persistedId)} className="h-full overflow-y-auto bg-background" role="tabpanel">
@@ -563,7 +554,7 @@ function VersionHistoryPanel({ error, history, loading, onPreview, onRetry }: {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background p-4" key={version.id}>
             <div>
               <div className="flex items-center gap-2"><span className="font-medium">Version {version.revision}</span><Badge variant="secondary">{versionLabel(version.status)}</Badge></div>
-              <p className="mt-1 text-sm text-muted-foreground">Updated {new Date(version.updatedAt).toLocaleString()} by {version.updatedBy}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Updated {new Date(version.updatedAt).toLocaleString()}</p>
             </div>
             <Button onClick={() => onPreview(version)} size="sm" variant="outline"><Eye />Preview</Button>
           </div>

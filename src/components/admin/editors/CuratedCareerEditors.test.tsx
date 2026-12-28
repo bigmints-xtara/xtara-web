@@ -197,7 +197,7 @@ describe('curated career admin editors', () => {
     expect(within(guide).getByText('Public administration degree')).toBeInTheDocument();
     expect(within(guide).getByText('record-keeping')).toBeInTheDocument();
     expect(within(guide).getByText('office-suite')).toBeInTheDocument();
-    expect(within(guide).getByText('Government careers portal')).toBeInTheDocument();
+    expect(within(guide).getAllByText('Government careers portal').length).toBeGreaterThan(1);
     expect(within(guide).getByText('1 source pending review')).toBeInTheDocument();
 
     fireEvent.change(within(guide).getByLabelText('Student Guide language'), { target: { value: 'ml' } });
@@ -270,8 +270,8 @@ describe('curated career admin editors', () => {
     expect(screen.queryByText(/gradeFacets/)).toBeNull();
     rerender(<DreamCareerEditor entity={entity} onSave={async () => undefined} onCancel={() => undefined} />);
     fireEvent.click(screen.getByText('Review Student Guide'));
-    expect(screen.getByText(/gradeFacets.0.guidance/)).toHaveTextContent('public-office');
-    expect(screen.getByText(/gradeFacets.1.guidance/)).toHaveTextContent('government-careers');
+    expect(screen.getByText(/gradeFacets.0.guidance/)).toHaveTextContent('Unlisted source');
+    expect(screen.getByText(/gradeFacets.1.guidance/)).toHaveTextContent('Government careers portal');
   });
 
   it('serializes the regulated boolean from the selected regulation status', async () => {

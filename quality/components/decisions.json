@@ -89,5 +89,12 @@
     "gap": "Generic bulk selection, grouping and row menus obscure the single-record action and cannot distinguish the published record from its active revision.",
     "consumer": "Web Admin career directions and dream careers. No Flutter admin surface.",
     "verification": "GuidanceTable.test.tsx, compact and desktop Chromium checks in admin-guidance-tables."
+  },
+  "src/components/admin/LinkedSourceReview.tsx#LinkedSourceReview": {
+    "purpose": "Review and publish a named linked source without leaving the proposed revision.",
+    "closest": "CareerSourcePreview, Radix Dialog and shared Button",
+    "gap": "The full source page navigates away and cannot show the remaining source dependencies on this version.",
+    "consumer": "Career directions and Dream careers in Admin",
+    "verification": "AdminContentEditorPage.test.tsx and career-source-review.test.ts plus phone and desktop review."
   }
 }

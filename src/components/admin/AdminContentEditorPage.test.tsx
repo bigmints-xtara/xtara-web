@@ -104,21 +104,59 @@ describe('AdminContentEditorPage', () => {
     const content = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published', published: true };
     const live = { id: 'v1', recordId: 'doctor', revision: 1, status: 'live', content, updatedAt: '2026-12-11' };
     const active = { ...live, id: 'v2', revision: 2, status: 'inReview', content: { ...content, sourceIds: ['ref'] } };
-    service.getById.mockResolvedValue(content);
+    service.getById.mockImplementation(async id => id === 'ref' ? { id, label: 'Reference', status: 'published', published: true } : content);
     versions.history.mockResolvedValue({ active, live, versions: [active, live] });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
-    await screen.findByRole('link', { name: 'Review source 1' });
+    await screen.findByRole('button', { name: 'View source' });
     expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
     expect(screen.getByText('Changes since revision 1')).toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Preview' })[1]);
     expect(screen.getByText(/Viewing revision 1/)).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Review source 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'View source' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Approve version' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Return to revision 2' }));
     expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
-    expect(screen.getByRole('link', { name: 'Review source 1' })).toHaveAttribute('href', '/admin/career-sources/ref');
+    expect(screen.getByRole('button', { name: 'View source' })).toBeEnabled();
+  });
+
+  it.each(['future-directions', 'dream-careers'])('reviews and publishes the source inline on %s without changing the version', async contentType => {
+    const id = 'catalogue-source-' + 'b'.repeat(64);
+    const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true };
+    const draft = { id, label: 'Painting, Class IX', organization: 'CBSE', lastVerifiedAt: '2026-12-12',
+      url: 'https://example.org/painting', status: 'draft', published: false, review: {}, version: 1 };
+    const review = { reviewedAt: '2026-12-18', reviewedBy: 'reviewer' };
+    const approved = { ...draft, status: 'inReview', review };
+    const live = { id: 'v1', recordId: 'arts', revision: 1, status: 'live', content };
+    const linked = contentType === 'dream-careers' ? { sourceIds: [id], regulation: { authoritySourceIds: [id] } } : {};
+    const active = { ...live, id: 'v2', revision: 2, status: 'inReview', content: {
+      ...content, ...linked, provenance: { sourceIds: [id] }, courseQueries: [],
+    } };
+    let current = draft;
+    service.getById.mockImplementation(async key => key === id ? current : content);
+    approval.approve.mockImplementation(async () => { current = approved; return { approved: [{ id, ...review }], failed: [] }; });
+    service.publish.mockImplementation(async () => { current = { ...approved, version: 2, status: 'published', published: true }; });
+    versions.history.mockResolvedValue({ active, live, versions: [active, live] });
+    render(<AdminContentEditorPage contentType={contentType} recordId="arts" />);
+    const trigger = await screen.findByRole('button', { name: 'Review source' });
+    await waitFor(() => expect(trigger).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Approve version' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Back to draft' })).toBeEnabled();
+    expect(document.body.textContent).not.toContain(id);
+    expect(document.body.textContent).not.toContain('[]');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('link', { name: 'Open original' })).toHaveAttribute('href', draft.url);
+    expect(screen.getByText('CBSE')).toBeVisible();
+    expect(approval.approve).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve & publish source' }));
+    await screen.findByText('Source published');
+    expect(approval.approve).toHaveBeenCalledWith('career_sources', [id]);
+    expect(service.publish).toHaveBeenCalledWith(id);
+    expect(service.getById.mock.calls.filter(([key]) => key === id)).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
+    expect(versions.action).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('reads an existing draft without writing and keeps the selected language in Edit', async () => {
@@ -212,11 +250,11 @@ describe('AdminContentEditorPage', () => {
   });
 
   it('approves a source, then separately publishes and verifies the reviewed source', async () => {
-    const source = { id: 'source', label: 'Source', url: 'https://example.org', organization: 'Test',
+    const source = { id: 'source', version: 1, label: 'Source', url: 'https://example.org', organization: 'Test',
       status: 'draft', published: false, lastVerifiedAt: '2026-12-11', review: {} };
     const reviewed = { ...source, status: 'inReview', review: { reviewedBy: 'reviewer', reviewedAt: '2026-12-11' } };
     service.getById.mockResolvedValueOnce(source).mockResolvedValueOnce(source).mockResolvedValueOnce(reviewed).mockResolvedValueOnce(reviewed)
-      .mockResolvedValueOnce({ ...reviewed, status: 'published', published: true });
+      .mockResolvedValueOnce({ ...reviewed, version: 2, status: 'published', published: true });
     approval.approve.mockResolvedValue({ failed: [] });
     render(<AdminContentEditorPage contentType="career-sources" recordId="source" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
@@ -232,7 +270,7 @@ describe('AdminContentEditorPage', () => {
   it('uses the advanced receipt lock when approving the same content version', async () => {
     const live = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published' as const, published: true };
     const version = { id: 'v2', collectionName: 'dream_careers', recordId: 'doctor', revision: 2, schemaVersion: 1, lockVersion: 2, status: 'inReview', content: live, basedOnVersionId: null, createdAt: '2026-11-02', createdBy: 'editor', updatedAt: '2026-11-02', updatedBy: 'editor' };
-    const snapshot = { versionId: 'v2', lockVersion: 2, contentChecksum: 'digest', status: 'inReview', content: live, receipts: [], coverage: { complete: false, blockers: [] }, allowedScopes: { grades: ['grade11'], locales: ['en'], jurisdictions: ['Kerala'] } };
+    const snapshot = { versionId: 'v2', lockVersion: 2, contentChecksum: 'digest', status: 'inReview', content: { ...live, studentGuide: { sources: [{ id: 'source1', label: 'Career handbook', organization: 'Education Board', url: 'https://example.org', reviewStatus: 'reviewed' }] } }, receipts: [], coverage: { complete: false, blockers: [] }, allowedScopes: { grades: ['grade11'], locales: ['en'], jurisdictions: ['Kerala'] } };
     service.getById.mockResolvedValue(live);
     versions.history.mockResolvedValue({ active: version, live: null, versions: [version] });
     evidence.getReviewSnapshot.mockResolvedValue(snapshot);
@@ -242,10 +280,10 @@ describe('AdminContentEditorPage', () => {
     await screen.findByRole('button', { name: 'Approve version' });
     fireEvent.click(screen.getByRole('tab', { name: 'Review evidence' }));
     fireEvent.change(screen.getByLabelText('Content version'), { target: { value: 'v2' } });
-    await screen.findByText(/Content checksum: digest/);
+    await screen.findByText(/Saved version · In review/);
     for (const label of ['grade11', 'en', 'Kerala']) fireEvent.click(screen.getByLabelText(label));
     fireEvent.change(screen.getByLabelText(/Content paths reviewed/), { target: { value: 'studentGuide.aboutCareer.whatYouDo' } });
-    fireEvent.change(screen.getByLabelText(/Evidence source IDs/), { target: { value: 'source1' } });
+    fireEvent.click(screen.getByLabelText(/Career handbook/));
     fireEvent.change(screen.getByLabelText(/Supported claims/), { target: { value: 'Checked claim' } });
     fireEvent.change(screen.getByLabelText(/Applicability rationale/), { target: { value: 'Applies to the selected scope.' } });
     fireEvent.click(screen.getByLabelText(/I reviewed this exact/));

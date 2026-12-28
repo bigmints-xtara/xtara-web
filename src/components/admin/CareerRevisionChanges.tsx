@@ -1,3 +1,5 @@
+import type { CuratedCareerSource } from '@/types/curated-career';
+import { sourceName } from '@/lib/career-source-review';
 import type { CareerContentVersion } from '@/lib/career-content-versions';
 import { isEnglishCatalogueGuideCandidate } from '@/lib/career-content-versions';
 
@@ -6,7 +8,7 @@ const labels = new Map(Object.entries({
   translations: 'Translations', gradeGuidance: 'Grade activities',
   studentGuide: 'Student Guide', studentGuideTranslations: 'Guide translations',
   aboutCareer: 'Overview', howToGetThere: 'Study and work', whatYouCanDoNow: 'Next steps',
-  sourceIds: 'Source IDs', roleIds: 'Dream Careers', skillIds: 'Skills', toolIds: 'Tools',
+  provenance: 'Sources', sourceIds: 'Sources', authoritySourceIds: 'Authority sources', roleIds: 'Dream Careers', skillIds: 'Skills', toolIds: 'Tools',
   futureDirectionIds: 'Future Directions', primaryFutureDirectionId: 'Primary direction',
 }));
 
@@ -31,6 +33,8 @@ type Change = { path: string[]; before: unknown; after: unknown };
 // Keep the saved order. A move changes the content at both positions.
 function changes(before: unknown, after: unknown, path: string[], output: Change[]) {
   if (before === after) return;
+  if (before === undefined && Array.isArray(after) && !after.length) return;
+  if (after === undefined && Array.isArray(before) && !before.length) return;
   if ((record(before) || before === undefined) && (record(after) || after === undefined)) {
     const left = before ?? {};
     const right = after ?? {};
@@ -56,18 +60,25 @@ function changes(before: unknown, after: unknown, path: string[], output: Change
   if (JSON.stringify(before) !== JSON.stringify(after)) output.push({ path, before, after });
 }
 
-function display(value: unknown) {
+type Sources = Map<string, CuratedCareerSource | null>;
+
+function display(value: unknown, path: string[], sources?: Sources) {
+  if (typeof value === 'string' && (path.some(key => /sourceIds?$/i.test(key)) || value.startsWith('catalogue-source-'))) {
+    const row = sources?.get(value);
+    return row ? sourceName(row) : 'Linked source';
+  }
   if (value === undefined) return 'Not present';
   if (value === null) return 'Not set';
   if (value === '') return 'Blank';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value === 'object') return Array.isArray(value) ? 'Empty list' : 'Updated details';
   return String(value);
 }
 
-export default function CareerRevisionChanges({ published, proposed }: {
+export default function CareerRevisionChanges({ published, proposed, sources }: {
   published: CareerContentVersion | null;
   proposed: CareerContentVersion;
+  sources?: Sources;
 }) {
   if (!published || published.status !== 'live' || published.recordId !== proposed.recordId ||
       published.collectionName !== proposed.collectionName) {
@@ -77,7 +88,8 @@ export default function CareerRevisionChanges({ published, proposed }: {
   changes(published.content, proposed.content, [], rows);
   const groups = new Map<string, Change[]>();
   for (const row of rows) {
-    const group = row.path.length === 1 ? 'Record' : title(row.path[0]);
+    const group = row.path.includes('sourceIds') || row.path.includes('authoritySourceIds')
+      ? 'Sources' : row.path.length === 1 ? 'Record' : title(row.path[0]);
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group)!.push(row);
   }
@@ -95,16 +107,16 @@ export default function CareerRevisionChanges({ published, proposed }: {
         <div className="divide-y">
           {entries.map(({ path, before, after }) => (
             <section key={JSON.stringify(path)} className="space-y-2 py-4 first:pt-0">
-              <h3 className="text-sm font-semibold">{path.slice(path.length > 1 ? 1 : 0).map(title).join(' · ')}</h3>
-              <dl className="grid gap-3 md:grid-cols-2">
-                <div className="min-w-0 rounded-lg border p-3">
-                  <dt className="text-xs font-medium text-muted-foreground/80">Published</dt>
-                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6">{display(before)}</dd>
-                </div>
-                <div className="min-w-0 rounded-lg bg-primary/[0.06] p-3">
-                  <dt className="text-xs font-medium text-primary">{after === undefined ? 'Removed' : before === undefined ? 'Added' : 'Proposed'}</dt>
-                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6">{display(after)}</dd>
-                </div>
+              <h3 className="text-sm font-semibold">{group === 'Sources' ? (path.includes('authoritySourceIds') ? 'Regulatory authority' : 'Reference') : path.slice(path.length > 1 ? 1 : 0).map(title).join(' · ')}</h3>
+              <dl className={before !== undefined && after !== undefined ? 'grid gap-3 md:grid-cols-2' : ''}>
+                {before !== undefined && <div className="min-w-0 rounded-lg border p-3">
+                  <dt className="text-xs font-medium text-muted-foreground/80">{after === undefined ? 'Removed' : 'Published'}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6">{display(before, path, sources)}</dd>
+                </div>}
+                {after !== undefined && <div className="min-w-0 rounded-lg bg-primary/[0.06] p-3">
+                  <dt className="text-xs font-medium text-primary">{before === undefined ? 'Added' : 'Proposed'}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap text-sm leading-6">{display(after, path, sources)}</dd>
+                </div>}
               </dl>
             </section>
           ))}
