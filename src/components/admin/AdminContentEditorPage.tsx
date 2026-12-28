@@ -35,7 +35,7 @@ import type { ReviewSnapshot } from '@/lib/career-review-evidence';
 
 export default function AdminContentEditorPage({ contentType, recordId }: { contentType: string; recordId: string }) {
   const router = useRouter();
-  const { userProfile } = useAuth();
+  const { user, userProfile } = useAuth();
   const definition = getAdminContentDefinition(contentType);
   const [entity, setEntity] = useState<AdminEntity | null>(null);
   const [persistedId, setPersistedId] = useState<string | null>(recordId === 'new' ? null : recordId);
@@ -474,7 +474,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               {selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}
             </div>
           ) : view === 'evidence' && versionedCollection && persistedId ? (
-            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
+            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel userId={user?.uid} collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
           ) : (
             <VersionHistoryPanel
               error={versionsError}

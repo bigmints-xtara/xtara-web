@@ -96,5 +96,12 @@
     "gap": "The full source page navigates away and cannot show the remaining source dependencies on this version.",
     "consumer": "Career directions and Dream careers in Admin",
     "verification": "AdminContentEditorPage.test.tsx and career-source-review.test.ts plus phone and desktop review."
+  },
+  "src/components/admin/OverviewReleaseReview.tsx#OverviewReleaseReview": {
+    "purpose": "Inspect the exact live and pending English overview, verify citations, record a rationale and publish only an approved version.",
+    "closest": "CareerReviewEvidencePanel, LinkedSourceReview, Card, Textarea and Button",
+    "gap": "Career revisions and linked sources do not own the separate overview release or its checksum and version lock.",
+    "consumer": "Dream careers in Admin, Review evidence tab",
+    "verification": "OverviewReleaseReview.test.tsx, authenticated API contract and compact review checks."
   }
 }

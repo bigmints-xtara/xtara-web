@@ -1,4 +1,5 @@
 'use client';
+import OverviewReleaseReview from './OverviewReleaseReview';
 import type { CareerProfileSource } from '@/types/dream-career-student-guide';
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -10,12 +11,13 @@ import { getReviewSnapshot, recordReviewEvidence, revokeReviewEvidence, type Rev
 
 const lines = (value: string) => [...new Set(value.split('\n').map((item) => item.trim()).filter(Boolean))];
 const emptyScope = (): ReviewScope => ({ grades: [], locales: [], jurisdictions: [] });
-export default function CareerReviewEvidencePanel({ collection, recordId, versions, mayRecord, onSnapshotMutation }: {
-  collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
+export default function CareerReviewEvidencePanel({ userId, collection, recordId, versions, mayRecord, onSnapshotMutation }: {
+  userId?: string; collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
 }) {
   const [versionId, setVersionId] = useState('');
   const englishGuide = isEnglishCatalogueGuideCandidate(versions.find(version => version.id === versionId));
   return <section className="h-full space-y-5 overflow-y-auto p-4 sm:p-6" role="tabpanel">
+    {collection === 'dream_careers' && userId && <OverviewReleaseReview key={userId + ':' + recordId} careerId={recordId} userId={userId} mayPublish={mayRecord} />}
     <h2 className="text-lg font-semibold">Human review evidence</h2>
     <p className="text-sm text-muted-foreground">Record what you actually reviewed against an exact saved content revision. Evidence does not approve or publish content. English fallback previews, machine translations and completeness labels are not proof of human review.</p>
     <label className="block text-sm font-medium">Content version
