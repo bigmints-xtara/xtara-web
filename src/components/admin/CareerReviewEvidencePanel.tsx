@@ -11,10 +11,12 @@ import { getReviewSnapshot, recordReviewEvidence, revokeReviewEvidence, type Rev
 
 const lines = (value: string) => [...new Set(value.split('\n').map((item) => item.trim()).filter(Boolean))];
 const emptyScope = (): ReviewScope => ({ grades: [], locales: [], jurisdictions: [] });
-export default function CareerReviewEvidencePanel({ userId, collection, recordId, versions, mayRecord, onSnapshotMutation }: {
-  userId?: string; collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
+export default function CareerReviewEvidencePanel({ directApproval, userId, collection, recordId, versions, mayRecord, onSnapshotMutation }: {
+  directApproval?: boolean; userId?: string; collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
 }) {
-  const [versionId, setVersionId] = useState('');
+  const [versionId, setVersionId] = useState(() => directApproval
+    ? versions.find(version => version.status === 'inReview' || version.status === 'draft')?.id ?? ''
+    : '');
   const englishGuide = isEnglishCatalogueGuideCandidate(versions.find(version => version.id === versionId));
   return <section className="h-full space-y-5 overflow-y-auto p-4 sm:p-6" role="tabpanel">
     {collection === 'dream_careers' && userId && <OverviewReleaseReview key={userId + ':' + recordId} careerId={recordId} userId={userId} mayPublish={mayRecord} />}
@@ -23,15 +25,15 @@ export default function CareerReviewEvidencePanel({ userId, collection, recordId
     <label className="block text-sm font-medium">Content version
       <NativeSelect className="mt-2 w-full" value={versionId} onChange={(event) => setVersionId(event.target.value)}>
         <option value="">Choose a version to review</option>
-        {versions.map((version) => <option key={version.id} value={version.id}>Revision {version.revision} · {version.status}</option>)}
+        {versions.map((version) => <option key={version.id} value={version.id}>Version {version.revision} · {version.status === 'inReview' ? 'In review' : version.status}</option>)}
       </NativeSelect>
     </label>
     {!versions.length ? <p>No saved versions are available. Create a content draft first.</p> : null}
     {englishGuide ? <p className="text-sm text-muted-foreground">This release publishes the English guide only. Existing translations are preserved.</p> : null}
-    {versionId ? <VersionEvidence key={versionId} target={{ collection, recordId, versionId, ...(englishGuide ? { scope: 'english-guide' } : {}) }} mayRecord={mayRecord} onSnapshotMutation={onSnapshotMutation} /> : null}
+    {versionId ? <VersionEvidence directApproval={directApproval} key={versionId} target={{ collection, recordId, versionId, ...(englishGuide ? { scope: 'english-guide' } : {}) }} mayRecord={mayRecord} onSnapshotMutation={onSnapshotMutation} /> : null}
   </section>;
 }
-function VersionEvidence({ target, mayRecord, onSnapshotMutation }: { target: ReviewTarget; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void }) {
+function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation }: { directApproval?: boolean; target: ReviewTarget; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void }) {
   const [snapshot, setSnapshot] = useState<ReviewSnapshot | null>(null);
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -104,7 +106,7 @@ function VersionEvidence({ target, mayRecord, onSnapshotMutation }: { target: Re
       return value;
     }, 2)}</pre></details>
     <div className="rounded-lg border p-4"><h3 className="font-medium">Server review coverage</h3><p className="mt-2 text-sm">{snapshot.coverage.complete ? 'Recorded review coverage is complete. This is not publication approval.' : 'Review coverage is incomplete.'}</p><ul className="mt-2 list-disc pl-5 text-sm">{snapshot.coverage.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul></div>
-    {!mayRecord ? <p className="rounded-lg border p-4 text-sm">Read-only access. A verified human Admin must record or revoke evidence.</p> : snapshot.status !== 'inReview' ? <p className="rounded-lg border p-4 text-sm">Evidence can be recorded only for a version submitted for review. Submit its draft first; historical receipts remain readable below.</p> : <fieldset disabled={busy} className="space-y-4 rounded-lg border p-4">
+    {!mayRecord ? <p className="rounded-lg border p-4 text-sm">Read-only access. A verified human Admin must record or revoke evidence.</p> : snapshot.status !== 'inReview' ? <p className="rounded-lg border p-4 text-sm">{snapshot.status !== 'draft' ? 'Evidence for this version is read-only.' : directApproval ? 'Approve the saved draft to check which reviews are required.' : 'Submit the draft for review before recording evidence.'}</p> : <fieldset disabled={busy} className="space-y-4 rounded-lg border p-4">
       <legend className="px-1 font-medium">Record a review</legend>
       <label className="block text-sm font-medium">Review type<NativeSelect className="mt-1 w-full" value={kind} onChange={(event) => { setKind(event.target.value as ReviewKind); setScope(emptyScope()); setReadSnapshot(false); }}>
         <option value="factual">Factual accuracy</option><option value="translation">Language review</option><option value="grade">Grade suitability</option><option value="jurisdiction">State or union territory pathways</option>

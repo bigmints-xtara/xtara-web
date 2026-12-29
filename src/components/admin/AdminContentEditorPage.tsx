@@ -159,7 +159,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   const listHref = `/admin/${definition.slug}`;
 
   const status = entity ? definition.config.getStatus(entity) : 'draft';
-  const mayApprove = canPublishContent(resolveAdminRole(userProfile));
+  const role = resolveAdminRole(userProfile);
+  const mayApprove = canPublishContent(role);
+  const directApproval = careerRecord && role === 'super_admin';
   const versionManaged = Boolean(
     versionedCollection
     && persistedId
@@ -238,7 +240,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   };
 
   const runVersionAction = async (action: 'create' | CareerVersionAction) => {
-    if (!versionedCollection || !persistedId || unsaved) return;
+    if (!versionedCollection || !persistedId || unsaved || versionAction || savingDraft || versionsLoading || versionsError || historical) return;
     const approving = action === 'approve' || action === 'approve-english-guide';
     const promoting = action === 'promote' || action === 'promote-english-guide';
     if ((approving || promoting) && (!mayApprove || sources.blocked)) return;
@@ -249,11 +251,23 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       'promote-english-guide': 'Publish this English guide? Existing translations will be preserved.',
       'return-to-draft': 'Return this version to draft for more editing?',
     };
-    if (confirmations[action] && !await requestConfirmation(confirmations[action]!)) return;
+    const direct = directApproval && approving;
+    if (!direct && confirmations[action] && !await requestConfirmation(confirmations[action]!)) return;
     setVersionAction(action);
     setActionMessage('');
     setActionError('');
     try {
+      if (direct && activeVersion) {
+        await approveCareerVersion(activeVersion, action, user?.uid);
+        const saved = (await loadVersions(true))?.active;
+        if (saved?.id !== activeVersion.id || saved.status !== 'approved' ||
+            saved.revision !== activeVersion.revision || (user && saved.approvedBy !== user.uid)) {
+          setActionError('Could not verify approval. Check the latest version before continuing.');
+        } else {
+          setActionMessage(`Version ${saved.revision} approved. Learners still see the published version.`);
+        }
+        return;
+      }
       const result = action === 'create'
         ? await careerContentVersionsApi.createDraft(versionedCollection, persistedId)
         : await careerContentVersionsApi.action(versionedCollection, persistedId, activeVersion!, action);
@@ -286,7 +300,12 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       await loadVersions(true);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Unable to update this version.';
-      if (careerRecord && /(?:career|authority) source .*?(?:must be published|does not exist)/i.test(message)) {
+      // A draft may have entered review before approval failed. Resume from the saved state.
+      const saved = direct ? (await loadVersions())?.active : null;
+      if (saved && saved.id === activeVersion?.id && saved.status === 'inReview' && /human review evidence incomplete/i.test(message)) {
+        setActiveTab('evidence');
+        setActionError('Complete the missing review evidence before approval.');
+      } else if (careerRecord && /(?:career|authority) source .*?(?:must be published|does not exist)/i.test(message)) {
         sources.refresh();
         setActionError('A linked source needs review. Check the source before continuing.');
       } else {
@@ -318,7 +337,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
 
   const approve = async () => {
     if (!persistedId || !definition.config.supportsApproval || !mayApprove || sources.blocked) return;
-    if (!await requestConfirmation(`Approve this ${definition.config.entityName}? This records you as the human reviewer.`)) return;
+    if (!directApproval && !await requestConfirmation(`Approve this ${definition.config.entityName}? This records you as the human reviewer.`)) return;
     setApproving(true);
     setActionMessage('');
     setActionError('');
@@ -364,6 +383,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             void loadVersions();
           }} />}
       <VersionActions
+        directApproval={directApproval}
         careerRecord={careerRecord}
         active={activeVersion}
         busy={versionsLoading || versionsError || savingDraft ? 'blocked' : versionAction}
@@ -474,7 +494,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               {selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}
             </div>
           ) : view === 'evidence' && versionedCollection && persistedId ? (
-            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel userId={user?.uid} collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
+            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel directApproval={directApproval} userId={user?.uid} collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
           ) : (
             <VersionHistoryPanel
               error={versionsError}
@@ -510,7 +530,23 @@ function hasPromotedVersionIdentity(canonical: AdminEntity | null, promoted: Car
   );
 }
 
-function VersionActions({ active, busy, mayApprove, onAction, careerRecord }: {
+// Keep both audited transitions behind one decision. Never approve a different revision.
+async function approveCareerVersion(version: CareerContentVersion, action: 'approve' | 'approve-english-guide', userId?: string) {
+  const { collectionName, recordId } = version;
+  let target = version;
+  if (version.status === 'draft') {
+    target = await careerContentVersionsApi.action(collectionName, recordId, version, 'submit', userId);
+    if (target.lockVersion !== version.lockVersion + 1) throw new Error('The draft changed. Check the latest version.');
+  }
+  if (target.status !== 'inReview' || target.id !== version.id || target.revision !== version.revision ||
+      target.recordId !== recordId || target.collectionName !== collectionName) {
+    throw new Error('The draft changed. Check the latest version.');
+  }
+  await careerContentVersionsApi.action(collectionName, recordId, target, action, userId);
+}
+
+function VersionActions({ active, busy, mayApprove, onAction, careerRecord, directApproval }: {
+  directApproval: boolean;
   careerRecord: boolean;
   active: CareerContentVersion | null;
   busy: string | null;
@@ -518,13 +554,13 @@ function VersionActions({ active, busy, mayApprove, onAction, careerRecord }: {
   onAction: (action: 'create' | CareerVersionAction) => Promise<void>;
 }) {
   if (!active) return <Button disabled={Boolean(busy)} onClick={() => void onAction('create')} type="button"><GitBranch />{busy === 'create' ? 'Creating…' : careerRecord ? 'Edit in draft' : 'Create draft'}</Button>;
-  if (active.status === 'draft') return <Button disabled={Boolean(busy)} onClick={() => void onAction('submit')} type="button"><Send />{busy === 'submit' ? 'Submitting…' : 'Submit for review'}</Button>;
+  if (active.status === 'draft' && !directApproval) return <Button disabled={Boolean(busy)} onClick={() => void onAction('submit')} type="button"><Send />{busy === 'submit' ? 'Submitting…' : 'Submit for review'}</Button>;
   const englishGuide = isEnglishCatalogueGuideCandidate(active);
   const approveAction = englishGuide ? 'approve-english-guide' : 'approve';
   const promoteAction = englishGuide ? 'promote-english-guide' : 'promote';
-  if (active.status === 'inReview') return (
+  if (active.status === 'inReview' || active.status === 'draft') return (
     <div className="flex flex-wrap gap-2">
-      <Button disabled={Boolean(busy)} onClick={() => void onAction('return-to-draft')} type="button" variant="outline"><RotateCcw />Back to draft</Button>
+      {active.status === 'inReview' && <Button disabled={Boolean(busy)} onClick={() => void onAction('return-to-draft')} type="button" variant="outline"><RotateCcw />Back to draft</Button>}
       <Button disabled={Boolean(busy) || !mayApprove} onClick={() => void onAction(approveAction)} type="button"><ShieldCheck />{busy === approveAction ? 'Approving…' : englishGuide ? 'Approve English guide' : <><span className="sr-only sm:not-sr-only">Approve version</span><span aria-hidden className="sm:hidden">Approve</span></>}</Button>
     </div>
   );

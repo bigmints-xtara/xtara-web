@@ -80,6 +80,7 @@ describe('AdminContentEditorPage', () => {
   });
 
   it('cancels without a write and restores keyboard focus to the invoker', async () => {
+    auth.useAuth.mockReturnValue({ userProfile: { adminRole: 'admin' } });
     service.getById.mockResolvedValue({ ...createEmptyDreamCareer(), id: 'cancel-role' });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="cancel-role" />);
     const button = await screen.findByRole('button', { name: 'Approve' });
@@ -92,6 +93,7 @@ describe('AdminContentEditorPage', () => {
     expect(approval.approve).not.toHaveBeenCalled();
   });
   it('discards a pending approval when the route changes', async () => {
+    auth.useAuth.mockReturnValue({ userProfile: { adminRole: 'admin' } });
     service.getById.mockResolvedValue({ ...createEmptyDreamCareer(), id: 'old-role' });
     const view = render(<AdminContentEditorPage contentType="dream-careers" recordId="old-role" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
@@ -206,13 +208,14 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Details' }));
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Unsaved description');
     expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve version' })).toBeNull();
     expect(versions.saveDraft).not.toHaveBeenCalled();
     expect(versions.action).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
     expect(screen.getByLabelText('Summary')).toHaveValue('Unsaved description');
     versions.saveDraft.mockResolvedValue({ ...draft, lockVersion: 2 });
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Submit for review' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled());
     expect(versions.saveDraft).toHaveBeenCalledWith('dream_careers', 'doctor', draft,
       expect.objectContaining({ translations: expect.objectContaining({ en: expect.objectContaining({ summary: 'Unsaved description' }) }) }));
   });
@@ -290,8 +293,7 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record review evidence' }));
     await screen.findByText(/Review evidence saved and verified/);
     fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
-    await waitFor(() => expect(versions.action).toHaveBeenCalledWith('dream_careers', 'doctor', expect.objectContaining({ id: 'v2', lockVersion: 3 }), 'approve'));
+    await waitFor(() => expect(versions.action).toHaveBeenCalledWith('dream_careers', 'doctor', expect.objectContaining({ id: 'v2', lockVersion: 3 }), 'approve', undefined));
   });
 
   it('opens a separate evidence tab and does not treat failed history as empty', async () => {
@@ -352,14 +354,83 @@ describe('AdminContentEditorPage', () => {
     render(<AdminContentEditorPage contentType="dream-careers" recordId={draft.id} />);
     await screen.findByRole('heading', { name: 'Approval Career', level: 1 });
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
 
     await waitFor(() => expect(approval.approve).toHaveBeenCalledWith('dream_careers', [draft.id]));
     expect(await screen.findByText('Approved and verified. This record is ready to publish.')).toBeInTheDocument();
     expect(screen.getAllByText('In review').length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['future-directions', 'future_directions', 'approve'],
+    ['dream-careers', 'dream_careers', 'approve'],
+    ['dream-careers', 'dream_careers', 'approve-english-guide'],
+  ])('approves a saved %s draft in one click using the returned lock (%s, %s)', async (contentType, collectionName, action) => {
+    auth.useAuth.mockReturnValue({ user: { uid: 'reviewer' }, userProfile: { adminRole: 'super_admin' } });
+    const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true,
+      ...(action === 'approve-english-guide' ? { studentGuide: {
+        locale: 'en', sources: [], additionalTopics: [],
+        whatYouCanDoNow: { learningResourceIds: [], skills: [], tools: [], entranceExams: [] },
+        howToGetThere: { subjects: [], educationRoutes: [], firstJobBridge: [], careerProgression: [], employerLinkIds: [], opportunityQuery: { careerId: 'arts' } },
+        aboutCareer: { whatYouDo: 'Draw', whyItMatters: 'Tell stories', activities: [], dayInLife: [], earnings: [], notablePeople: [], relatedCareerIds: [] },
+        provenance: { sourceVersion: 'xtara-catalog:' + 'b'.repeat(40) + ':' + 'c'.repeat(64) } } } : {}) };
+    const active = { id: 'v2', recordId: 'arts', collectionName, revision: 2, status: 'draft', lockVersion: 5, content };
+    const review = { ...active, status: 'inReview', lockVersion: 6 };
+    const approved = { ...review, status: 'approved', lockVersion: 7, approvedBy: 'reviewer' };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValueOnce({ active, versions: [active] }).mockResolvedValue({ active: approved, versions: [approved] });
+    versions.action.mockResolvedValueOnce(review).mockResolvedValueOnce(approved);
+    render(<AdminContentEditorPage contentType={contentType} recordId="arts" />);
+    const button = await screen.findByRole('button', { name: action === 'approve' ? 'Approve version' : 'Approve English guide' });
+    expect(screen.queryByText('Submit for review')).toBeNull();
+    expect(screen.queryByText('Back to draft')).toBeNull();
+    fireEvent.click(button);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(await screen.findByText(/Version 2 approved/)).toBeVisible();
+    expect(versions.action.mock.calls).toEqual([
+      [collectionName, 'arts', active, 'submit', 'reviewer'],
+      [collectionName, 'arts', review, action, 'reviewer'],
+    ]);
+    expect(versions.history).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['editor', 'admin'])('keeps the submission flow for %s', async adminRole => {
+    auth.useAuth.mockReturnValue({ userProfile: { adminRole } });
+    const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true };
+    const active = { id: 'v2', recordId: 'arts', revision: 2, status: 'draft', content };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValue({ active, versions: [active] });
+    render(<AdminContentEditorPage contentType="future-directions" recordId="arts" />);
+    expect(await screen.findByRole('button', { name: 'Submit for review' })).toBeEnabled();
+    expect(screen.queryByText('Approve version')).toBeNull();
+  });
+
+  it.each(['different version', 'wrong lock', 'interrupted', 'stale readback', 'evidence'])('handles a direct approval failure without publishing (%s)', async issue => {
+    const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true };
+    const draft = { id: 'v2', recordId: 'arts', collectionName: 'dream_careers', revision: 2, status: 'draft', lockVersion: 1, content };
+    const review = { ...draft, status: 'inReview', lockVersion: 2 };
+    const mismatch = issue === 'different version' || issue === 'wrong lock';
+    const active = mismatch ? draft : review;
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValueOnce({ active: draft, versions: [draft] }).mockResolvedValue({ active, versions: [active] });
+    versions.action.mockResolvedValueOnce({ ...review, id: issue === 'different version' ? 'other' : review.id, lockVersion: issue === 'wrong lock' ? 3 : 2 });
+    if (issue === 'stale readback') versions.action.mockResolvedValueOnce({ ...review, status: 'approved' });
+    else versions.action.mockRejectedValueOnce(new Error(issue === 'evidence' ? 'Human review evidence incomplete: missing' : 'Interrupted'));
+    evidence.getReviewSnapshot.mockRejectedValue(new Error('Evidence unavailable'));
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="arts" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve version' }));
+    await screen.findByText(mismatch ? /draft changed/ : issue === 'evidence' ? /Complete the missing/ : issue === 'stale readback' ? /Could not verify approval/ : 'Interrupted');
+    expect(versions.action).toHaveBeenCalledTimes(mismatch ? 1 : 2);
+    expect(screen.queryByText(/Version 2 approved/)).toBeNull();
+    if (issue === 'evidence') expect(screen.getByLabelText('Content version')).toHaveValue('v2');
+    if (issue === 'interrupted') {
+      versions.action.mockResolvedValueOnce({ ...review, status: 'approved' });
+      fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
+      await waitFor(() => expect(versions.action.mock.calls.map(call => call[3])).toEqual(['submit', 'approve', 'approve']));
+    }
+  });
+
   it('shows the separate draft, review, approval, and live-promotion flow for a published career', async () => {
+    auth.useAuth.mockReturnValue({ userProfile: { adminRole: 'admin' } });
     const live = {
       ...createEmptyDreamCareer(), id: 'versioned-role', slug: 'versioned-role',
       status: 'published' as const, published: true, draft: false,

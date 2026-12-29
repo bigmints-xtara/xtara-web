@@ -45,7 +45,7 @@ function basePath(contentType: string, recordId: string): string {
 
 export const careerContentVersionsApi = {
   history: (contentType: string, recordId: string) =>
-    xtaraApi.get<CareerContentVersionHistory>(basePath(contentType, recordId)),
+    xtaraApi.get<CareerContentVersionHistory>(basePath(contentType, recordId), { cache: 'no-store' }),
   createDraft: (contentType: string, recordId: string) =>
     xtaraApi.post<CareerContentVersion>(basePath(contentType, recordId)),
   saveDraft: (contentType: string, recordId: string, version: CareerContentVersion, content: Record<string, unknown>) =>
@@ -53,9 +53,10 @@ export const careerContentVersionsApi = {
       `${basePath(contentType, recordId)}/${encodeURIComponent(version.id)}`,
       { content, lockVersion: version.lockVersion },
     ),
-  action: (contentType: string, recordId: string, version: CareerContentVersion, action: CareerVersionAction) =>
+  action: (contentType: string, recordId: string, version: CareerContentVersion, action: CareerVersionAction, expectedUserId?: string) =>
     xtaraApi.post<CareerContentVersion>(
       `${basePath(contentType, recordId)}/${encodeURIComponent(version.id)}/${action}`,
       { lockVersion: version.lockVersion },
+      { expectedUserId },
     ),
 };

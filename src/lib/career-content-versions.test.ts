@@ -21,12 +21,12 @@ describe('careerContentVersionsApi', () => {
     api.post.mockResolvedValue({ ...version, status: 'live' });
 
     await careerContentVersionsApi.history('dream_careers', 'software/engineer');
-    await careerContentVersionsApi.action('dream_careers', 'software/engineer', version, 'promote');
+    await careerContentVersionsApi.action('dream_careers', 'software/engineer', version, 'promote', 'reviewer');
 
-    expect(api.get).toHaveBeenCalledWith('/admin/content/dream_careers/software%2Fengineer/versions');
+    expect(api.get).toHaveBeenCalledWith('/admin/content/dream_careers/software%2Fengineer/versions', { cache: 'no-store' });
     expect(api.post).toHaveBeenCalledWith(
       '/admin/content/dream_careers/software%2Fengineer/versions/dream_careers__software-engineer__v000002/promote',
-      { lockVersion: 3 },
+      { lockVersion: 3 }, { expectedUserId: 'reviewer' },
     );
   });
 
