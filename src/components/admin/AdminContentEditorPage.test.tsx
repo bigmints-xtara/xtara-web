@@ -274,7 +274,7 @@ describe('AdminContentEditorPage', () => {
   it('uses the advanced receipt lock when approving the same content version', async () => {
     const live = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published' as const, published: true };
     const version = { id: 'v2', collectionName: 'dream_careers', recordId: 'doctor', revision: 2, schemaVersion: 1, lockVersion: 2, status: 'inReview', content: live, basedOnVersionId: null, createdAt: '2026-11-02', createdBy: 'editor', updatedAt: '2026-11-02', updatedBy: 'editor' };
-    const snapshot = { versionId: 'v2', lockVersion: 2, contentChecksum: 'digest', status: 'inReview', content: { ...live, studentGuide: { sources: [{ id: 'source1', label: 'Career handbook', organization: 'Education Board', url: 'https://example.org', reviewStatus: 'reviewed' }] } }, receipts: [], coverage: { complete: false, blockers: [] }, allowedScopes: { grades: ['grade11'], locales: ['en'], jurisdictions: ['Kerala'] } };
+    const snapshot = { versionId: 'v2', lockVersion: 2, contentChecksum: 'digest', status: 'inReview', content: { ...live, studentGuide: { howToGetThere: { subjects: [{ guidance: 'Study maths.' }] }, sources: [{ id: 'source1', label: 'Career handbook', organization: 'Education Board', url: 'https://example.org', reviewStatus: 'reviewed' }] } }, receipts: [], coverage: { complete: false, blockers: [] }, allowedScopes: { grades: ['grade11'], locales: ['en'], jurisdictions: ['Kerala'] } };
     service.getById.mockResolvedValue(live);
     versions.history.mockResolvedValue({ active: version, live: null, versions: [version] });
     evidence.getReviewSnapshot.mockResolvedValue(snapshot);
@@ -285,8 +285,9 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Review evidence' }));
     fireEvent.change(screen.getByLabelText('Content version'), { target: { value: 'v2' } });
     await screen.findByText(/Saved version · In review/);
-    for (const label of ['grade11', 'en', 'Kerala']) fireEvent.click(screen.getByLabelText(label));
-    fireEvent.change(screen.getByLabelText(/Content paths reviewed/), { target: { value: 'studentGuide.aboutCareer.whatYouDo' } });
+    fireEvent.click(screen.getByText('Record a review'));
+    for (const label of ['Grade 11', 'English', 'Kerala']) fireEvent.click(screen.getByLabelText(label));
+    fireEvent.click(screen.getByLabelText(/Study maths/));
     fireEvent.click(screen.getByLabelText(/Career handbook/));
     fireEvent.change(screen.getByLabelText(/Supported claims/), { target: { value: 'Checked claim' } });
     fireEvent.change(screen.getByLabelText(/Applicability rationale/), { target: { value: 'Applies to the selected scope.' } });

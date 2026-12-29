@@ -171,7 +171,7 @@ export type DreamCareerStudentGuideTranslationPatchV1 = DeepPartial<Omit<DreamCa
   locale: Exclude<DreamCareerGuideLocale, 'en'>;
 };
 
-const TRANSLATABLE_STUDENT_GUIDE_PATHS = new Set([
+export const TRANSLATABLE_STUDENT_GUIDE_PATHS = new Set([
   '$.aboutCareer.whatYouDo',
   '$.aboutCareer.activities[*].title',
   '$.aboutCareer.activities[*].description',

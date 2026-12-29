@@ -8,7 +8,7 @@ vi.mock('@/lib/api/client', () => ({ xtaraApi: api }));
 const props = { careerId: 'research', userId: 'staff', mayPublish: true };
 const citation = { label: 'Role listing', url: 'https://example.org/jobs', locator: 'Page 4', checkedOn: '2026-12-28' };
 const role = { kind: 'jobRole', id: 'field', title: 'Field researcher', stage: 'experienced',
-  description: 'Observe interviews.', editorialReview: 'Role check', editorialPath: 'Work', sources: [citation] };
+  description: 'Observe interviews.', editorialReview: 'features/queue/replay-receipt.json@abc', editorialPath: 'content.studentGuidance.items[work]', sources: [citation] };
 const draft = { id: '12345678-abcd-4fff-8123-000000000001', state: 'draft', canonical_revision: 6,
   career_id: 'research', lock_version: 1, checksum: 'a'.repeat(64), previous_id: null, review_note: null,
   facts: { careerId: 'research', schemaVersion: 1, catalogueCommit: 'abc', englishSha256: 'b'.repeat(64), facts: [role] } };
@@ -26,6 +26,8 @@ it('opens only on demand, and requires separate, version-bound decisions and rea
   expect(api.get).not.toHaveBeenCalled();
   click('Review overview');
   expect(await screen.findByText(role.title)).toBeVisible();
+  expect(screen.getByText('Based on career version 6')).toBeVisible();
+  expect(document.body.textContent).not.toMatch(/12345678-abcd|replay-receipt|studentGuidance|Lock 1/);
   expect(screen.getByRole('link', { name: citation.label })).toHaveAttribute('href', citation.url);
   expect(api.get).toHaveBeenCalledWith(path, { cache: 'no-store', expectedUserId: 'staff' });
   expect(screen.getByRole('button', { name: 'Approve overview' })).toBeDisabled();

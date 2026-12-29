@@ -10,7 +10,7 @@ const phase = { grades8To10: 'Grades 8–10', afterGrade10: 'After Grade 10', af
 
 function scope(fact: ReviewFact) {
   switch (fact.kind) {
-    case 'jobRole': return 'Work · ' + fact.stage.replaceAll('_', ' ');
+    case 'jobRole': return fact.stage === 'unspecified' ? 'Work' : 'Work · ' + fact.stage.replaceAll('_', ' ');
     case 'study': return [phase[fact.phase], ...fact.gradeIds.map(id => id.replace('grade', 'Grade ')),
       fact.geography, fact.requirement].join(' · ');
     case 'qualitativePay': return [fact.geography, fact.experience, fact.population, fact.measure, fact.asOf].join(' · ');
@@ -26,10 +26,9 @@ function entries(facts: ReviewFact[], live?: ReviewFact[]) {
       <h4 className="font-semibold">{fact.kind === 'qualitativePay' ? 'Earnings' : fact.title}</h4>
       <p>{fact.description}</p>
       {fact.sources.map((source, index) => <div key={index} className="text-sm">
-        <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">{source.label}</a>
+        <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4">{source.label}</a>
         <p className="text-muted-foreground">{source.locator} · Checked {source.checkedOn}</p>
       </div>)}
-      <p className="text-sm text-muted-foreground">{fact.editorialPath} · {fact.editorialReview}</p>
     </article>;
   });
 }
@@ -72,7 +71,7 @@ export default function OverviewReleaseReview({ careerId, userId, mayPublish }: 
   }
   return <Card className="gap-3 p-4 text-sm [overflow-wrap:anywhere]" aria-label="English overview release">
     <h2 className="text-lg font-semibold">English overview</h2>
-    <p>Review Work, Earnings and study guidance for Explore. Publishing this overview leaves the career record and student guide unchanged.</p>
+    <p>This overview is published separately from the career and student guide.</p>
     <Button type="button" variant="outline" className="self-start" disabled={busy} onClick={() => void run('load')}>
       {busy ? 'Checking release…' : error ? 'Retry overview' : snapshot ? 'Refresh overview' : 'Review overview'}
     </Button>
@@ -85,7 +84,7 @@ export default function OverviewReleaseReview({ careerId, userId, mayPublish }: 
       </details> : <p>No live overview entries.</p>}
       {!active ? <p>No overview is awaiting review or publication.</p> : <>
         <h3 className="font-semibold">{active.state === 'approved' ? 'Approved' : 'Draft'} · {active.facts.facts.length} entries</h3>
-        <p className="text-muted-foreground">Career revision {active.canonical_revision} · Release {active.id} · Lock {active.lock_version}</p>
+        <p className="text-muted-foreground">Based on career version {active.canonical_revision}</p>
         {removed.length > 0 && <p role="alert">Publication removes {removed.length} live entries. Review the current list above.</p>}
         {entries(active.facts.facts, live)}
         {!currentOverview(snapshot) ? <p role="alert">This overview is empty or out of date. A new draft is required before publication.</p>
