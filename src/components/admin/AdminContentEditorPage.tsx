@@ -31,7 +31,8 @@ import { getAdminContentDefinition } from './adminContentRegistry';
 import CareerRevisionChanges from './CareerRevisionChanges';
 import RequestRefinement from './RequestRefinement';
 import CareerReviewEvidencePanel from './CareerReviewEvidencePanel';
-import type { ReviewSnapshot } from '@/lib/career-review-evidence';
+import { publicationSummary } from '@/lib/career-publication-summary';
+import { getReviewSnapshot, type ReviewSnapshot } from '@/lib/career-review-evidence';
 
 export default function AdminContentEditorPage({ contentType, recordId }: { contentType: string; recordId: string }) {
   const router = useRouter();
@@ -143,6 +144,23 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
 
   const careerRecord = versionedCollection === 'dream_careers' || versionedCollection === 'future_directions';
   const activeVersion = versionHistory?.active || null;
+  const approvedCareer = versionedCollection === 'dream_careers' && activeVersion?.status === 'approved' ? activeVersion : null;
+  const [publication, setPublication] = useState<{ version: CareerContentVersion; tasks: string[] | null }>();
+  const [retryCheck, setRetryCheck] = useState(0);
+  useEffect(() => {
+    if (!approvedCareer) return;
+    let cancelled = false;
+    const { id: versionId, collectionName: collection, recordId } = approvedCareer;
+    void getReviewSnapshot({ versionId, collection, recordId, ...(isEnglishCatalogueGuideCandidate(approvedCareer) ? { scope: 'english-guide' } : {}) })
+      .then(snapshot => {
+        if (snapshot.status !== 'approved' || snapshot.lockVersion !== approvedCareer.lockVersion) throw new Error('Version changed');
+        if (!cancelled) setPublication({ version: approvedCareer, tasks: publicationSummary(snapshot) });
+      })
+      .catch(() => { if (!cancelled) setPublication({ version: approvedCareer, tasks: null }); });
+    return () => { cancelled = true; };
+  }, [approvedCareer, retryCheck]);
+  const tasks = approvedCareer && publication?.version === approvedCareer ? publication.tasks : undefined;
+  const publicationBlocked = Boolean(approvedCareer && tasks?.length !== 0);
   const sourceIds = careerRecord && versionHistory ? linkedSourceIds((activeVersion?.content ?? liveEntity) as GuidanceRecord | null) : [];
   const previousIds = careerRecord && activeVersion && versionHistory?.live ? linkedSourceIds(versionHistory.live.content) : [];
   const sourceKey = JSON.stringify([contentType, persistedId, activeVersion?.id, activeVersion?.lockVersion, sourceIds]);
@@ -243,7 +261,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     if (!versionedCollection || !persistedId || unsaved || versionAction || savingDraft || versionsLoading || versionsError || historical) return;
     const approving = action === 'approve' || action === 'approve-english-guide';
     const promoting = action === 'promote' || action === 'promote-english-guide';
-    if ((approving || promoting) && (!mayApprove || sources.blocked)) return;
+    if ((approving || promoting) && (!mayApprove || sources.blocked || publicationBlocked)) return;
     const confirmations: Partial<Record<typeof action, string>> = {
       approve: 'Approve this version? Your Admin identity will be recorded as the reviewer.',
       promote: 'Promote this approved version to live? Learners will receive it immediately after the persisted write succeeds.',
@@ -301,10 +319,11 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Unable to update this version.';
       // A draft may have entered review before approval failed. Resume from the saved state.
-      const saved = direct ? (await loadVersions())?.active : null;
-      if (saved && saved.id === activeVersion?.id && saved.status === 'inReview' && /human review evidence incomplete/i.test(message)) {
+      if (direct) await loadVersions();
+      if (versionedCollection === 'dream_careers' && /human review evidence incomplete|publication checks are incomplete/i.test(message)) {
         setActiveTab('evidence');
-        setActionError('Complete the missing review evidence before approval.');
+        if (promoting) setRetryCheck(n => n + 1);
+        setActionError(promoting ? 'This version is still approved. Complete the publication checks below.' : 'Complete the missing review evidence before approval.');
       } else if (careerRecord && /(?:career|authority) source .*?(?:must be published|does not exist)/i.test(message)) {
         sources.refresh();
         setActionError('A linked source needs review. Check the source before continuing.');
@@ -350,7 +369,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       }
       const result = await adminContentApprovalApi.approve(definition.config.collectionName, [persistedId]);
       if (result.failed.length) {
-        setActionError(result.failed.map((failure) => failure.error).join(' '));
+        const reason = result.failed.map(failure => failure.error).join(' ');
+        setActionError(careerRecord && /human review evidence incomplete|publication checks are incomplete/i.test(reason)
+          ? 'Check the sources and translations in Review evidence.' : reason);
         return;
       }
       const approved = await service.getById(persistedId);
@@ -387,7 +408,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         careerRecord={careerRecord}
         active={activeVersion}
         busy={versionsLoading || versionsError || savingDraft ? 'blocked' : versionAction}
-        mayApprove={mayApprove && !sources.blocked}
+        mayApprove={mayApprove && !sources.blocked && !publicationBlocked}
         onAction={runVersionAction}
       />
     </div>
@@ -442,6 +463,13 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             mayApprove={mayApprove && !versionsLoading && !versionAction && !approving}
             onChange={() => setActionError('')} />
         )}
+          {approvedCareer && !historical && publicationBlocked && (
+            <div className="mb-2 text-sm text-muted-foreground" role="status">
+              {tasks === undefined ? 'Checking publication requirements…' : tasks === null ? <>
+                Couldn’t verify publication requirements. <Button size="sm" variant="link" onClick={() => void loadVersions()}>Retry</Button>
+              </> : view !== 'evidence' && <><span className="font-medium text-foreground">Before publishing</span> · {tasks.join(' ')}</>}
+            </div>
+          )}
         {historical ? (
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm" role="status">
             Viewing revision {historical.revision} in read-only mode.

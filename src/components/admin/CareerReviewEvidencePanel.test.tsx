@@ -18,7 +18,7 @@ it('pins an explicit version and keeps editors read-only', async () => {
   await selectVersion(false);
   expect(screen.getByText(/verified human Admin/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Record review evidence' })).toBeNull();
-  expect(screen.getByText('Missing Hindi review')).toBeInTheDocument();
+  expect(screen.getByText('Finish recording the required reviews.')).toBeInTheDocument();
   expect(api.get).toHaveBeenCalledWith({ collection: 'dream_careers', recordId: 'doctor', versionId: 'v2' });
 });
 it('submits only explicitly selected scope and retains notes/idempotency after a failure', async () => {
@@ -49,7 +49,7 @@ it('retries snapshot failures without manufacturing review coverage', async () =
   fireEvent.change(screen.getByLabelText('Content version'), { target: { value: 'v2' } });
   await screen.findByRole('alert');
   fireEvent.click(screen.getByRole('button', { name: 'Retry snapshot' }));
-  await waitFor(() => expect(screen.getByText('Review coverage is incomplete.')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText('Before publishing')).toBeInTheDocument());
 });
 it('shows server receipt identity and requires a reason before revocation', async () => {
   const receipt = { id: 'review-1', versionId: 'v2', contentChecksum: 'digest-v2', idempotencyKey: 'request-1', kind: 'factual' as const, scope: { grades: ['grade11'], locales: ['en'], jurisdictions: ['Kerala'] }, contentPaths: ['studentGuide.aboutCareer.whatYouDo'], sourceIds: ['official'], supportedClaims: ['Checked statement'], applicabilityRationale: 'Applies to this selected scope.', reviewedBy: 'human-admin', reviewedAt: '2026-11-02T00:00:00Z', revoked: false };
@@ -63,4 +63,17 @@ it('shows server receipt identity and requires a reason before revocation', asyn
   await screen.findByText(/Review revocation saved and verified/);
   expect(api.revoke).toHaveBeenCalledWith(expect.objectContaining({ versionId: 'v2' }), 'review-1', expect.objectContaining({ reason: 'Evidence is no longer applicable.', expectedLockVersion: 3, expectedContentChecksum: 'digest-v2' }));
   expect(screen.getByText('factual · Revoked')).toBeInTheDocument();
+});
+
+it('keeps approved versions reviewable and groups repeated diagnostics into publication tasks', async () => {
+  const sources = Array.from({ length: 20 }, (_, i) => ({ id: 's' + i, reviewStatus: 'pending' }));
+  const blockers = ['ml profile title is missing', 'ml profile dailyWork.0 is missing', 'hi has 97 untranslated guide fields before fallback',
+    'ta profile summary is missing', 'translation: 720 grade/language/jurisdiction combinations lack current human evidence',
+    ...sources.map((_, i) => 'Guide: $.sources[' + i + '].reviewStatus: source must be reviewed before publication')];
+  api.get.mockResolvedValue({ ...snapshot, status: 'approved', content: { studentGuide: { sources } }, coverage: { complete: false, blockers } });
+  render(<Panel collection="dream_careers" recordId="doctor" versions={[{ ...versions[0], status: 'approved' }]} mayRecord directApproval />);
+  expect(await screen.findByText('Complete the Malayalam, Hindi, and Tamil text.')).toBeVisible();
+  expect(screen.getAllByText('Review 20 guide sources.')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Record review evidence' })).toBeVisible();
+  expect(screen.queryByText(/dailyWork|720|reviewStatus:/)).toBeNull();
 });

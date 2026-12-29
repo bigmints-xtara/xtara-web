@@ -1,4 +1,5 @@
 'use client';
+import { publicationSummary } from '@/lib/career-publication-summary';
 import OverviewReleaseReview from './OverviewReleaseReview';
 import type { CareerProfileSource } from '@/types/dream-career-student-guide';
 import { Input } from "@/components/ui/input";
@@ -15,13 +16,13 @@ export default function CareerReviewEvidencePanel({ directApproval, userId, coll
   directApproval?: boolean; userId?: string; collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
 }) {
   const [versionId, setVersionId] = useState(() => directApproval
-    ? versions.find(version => version.status === 'inReview' || version.status === 'draft')?.id ?? ''
+    ? versions.find(version => version.status === 'inReview' || version.status === 'draft' || version.status === 'approved')?.id ?? ''
     : '');
   const englishGuide = isEnglishCatalogueGuideCandidate(versions.find(version => version.id === versionId));
   return <section className="h-full space-y-5 overflow-y-auto p-4 sm:p-6" role="tabpanel">
     {collection === 'dream_careers' && userId && <OverviewReleaseReview key={userId + ':' + recordId} careerId={recordId} userId={userId} mayPublish={mayRecord} />}
-    <h2 className="text-lg font-semibold">Human review evidence</h2>
-    <p className="text-sm text-muted-foreground">Record what you actually reviewed against an exact saved content revision. Evidence does not approve or publish content. English fallback previews, machine translations and completeness labels are not proof of human review.</p>
+    <h2 className="text-lg font-semibold">Publication checks</h2>
+    <p className="text-sm text-muted-foreground">Record only what you checked in this version. Approval does not publish changes.</p>
     <label className="block text-sm font-medium">Content version
       <NativeSelect className="mt-2 w-full" value={versionId} onChange={(event) => setVersionId(event.target.value)}>
         <option value="">Choose a version to review</option>
@@ -66,12 +67,13 @@ function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation
   if (loadError) return <div role="alert">{loadError}<Button onClick={reload} variant="outline">Retry snapshot</Button></div>;
   if (!snapshot) return <p role="status">Loading exact content snapshot…</p>;
   const allowed = snapshot.allowedScopes;
+  const canRecord = snapshot.status === 'inReview' || snapshot.status === 'approved';
   const references = (snapshot.content.studentGuide as { sources?: CareerProfileSource[] } | undefined)?.sources ?? [];
   const names = new Map(references.map(source => [source.id, source.label]));
   const sourceLabel = (id: string) => names.get(id) || 'Unlisted source';
   const record = async () => {
     setError(''); setMessage('');
-    if (!mayRecord || !readSnapshot || snapshot.status !== 'inReview') return;
+    if (!mayRecord || !readSnapshot || !canRecord) return;
     if (!scope.grades.length || !scope.locales.length || !scope.jurisdictions.length || !lines(paths).length || !sources.length || !lines(claims).length || !rationale.trim()) {
       setError('Choose the scope you reviewed and provide content paths, sources, supported claims and an applicability rationale.'); return;
     }
@@ -105,8 +107,11 @@ function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation
       if (/^(id|.*Ids?|sourceVersion|reviewedBy|updatedBy|createdBy|versionControl|_revision)$/.test(key)) return undefined;
       return value;
     }, 2)}</pre></details>
-    <div className="rounded-lg border p-4"><h3 className="font-medium">Server review coverage</h3><p className="mt-2 text-sm">{snapshot.coverage.complete ? 'Recorded review coverage is complete. This is not publication approval.' : 'Review coverage is incomplete.'}</p><ul className="mt-2 list-disc pl-5 text-sm">{snapshot.coverage.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul></div>
-    {!mayRecord ? <p className="rounded-lg border p-4 text-sm">Read-only access. A verified human Admin must record or revoke evidence.</p> : snapshot.status !== 'inReview' ? <p className="rounded-lg border p-4 text-sm">{snapshot.status !== 'draft' ? 'Evidence for this version is read-only.' : directApproval ? 'Approve the saved draft to check which reviews are required.' : 'Submit the draft for review before recording evidence.'}</p> : <fieldset disabled={busy} className="space-y-4 rounded-lg border p-4">
+    <div className="rounded-lg border p-4">
+      <h3 className="font-medium">{snapshot.coverage.complete ? 'Reviews complete' : 'Before publishing'}</h3>
+      {!snapshot.coverage.complete && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{publicationSummary(snapshot).map(task => <li key={task}>{task}</li>)}</ul>}
+    </div>
+    {!mayRecord ? <p className="rounded-lg border p-4 text-sm">Read-only access. A verified human Admin must record or revoke evidence.</p> : !canRecord ? <p className="rounded-lg border p-4 text-sm">{snapshot.status !== 'draft' ? 'Evidence for this version is read-only.' : directApproval ? 'You can approve this draft before completing publication checks.' : 'Submit the draft for review before recording evidence.'}</p> : <fieldset disabled={busy} className="space-y-4 rounded-lg border p-4">
       <legend className="px-1 font-medium">Record a review</legend>
       <label className="block text-sm font-medium">Review type<NativeSelect className="mt-1 w-full" value={kind} onChange={(event) => { setKind(event.target.value as ReviewKind); setScope(emptyScope()); setReadSnapshot(false); }}>
         <option value="factual">Factual accuracy</option><option value="translation">Language review</option><option value="grade">Grade suitability</option><option value="jurisdiction">State or union territory pathways</option>

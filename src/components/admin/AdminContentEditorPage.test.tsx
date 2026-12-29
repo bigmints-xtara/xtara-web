@@ -63,6 +63,7 @@ describe('AdminContentEditorPage', () => {
 
   beforeEach(() => {
     Object.values(evidence).forEach((mock) => mock.mockReset());
+    evidence.getReviewSnapshot.mockResolvedValue({ lockVersion: 3, status: 'approved', coverage: { complete: true } });
     service.publish.mockReset();
     service.create.mockReset();
     service.getById.mockReset();
@@ -393,6 +394,20 @@ describe('AdminContentEditorPage', () => {
     expect(versions.history).toHaveBeenCalledTimes(2);
   });
 
+  it('shows missing translations after approval and stops publication before a failing write', async () => {
+    const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true };
+    const active = { id: 'v2', recordId: 'arts', collectionName: 'dream_careers', revision: 2, status: 'approved', lockVersion: 7, content };
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValue({ active, versions: [active] });
+    evidence.getReviewSnapshot.mockResolvedValue({ status: 'approved', lockVersion: 7, content,
+      coverage: { complete: false, blockers: ['ml profile dailyWork.0 is missing', 'ml profile title is missing'] } });
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="arts" />);
+    await screen.findByText(/Complete the Malayalam text/);
+    expect(screen.getByRole('button', { name: 'Promote to live' })).toBeDisabled();
+    expect(screen.queryByText(/dailyWork/)).toBeNull();
+    expect(versions.action).not.toHaveBeenCalled();
+  });
+
   it.each(['editor', 'admin'])('keeps the submission flow for %s', async adminRole => {
     auth.useAuth.mockReturnValue({ userProfile: { adminRole } });
     const content = { ...createEmptyDreamCareer(), id: 'arts', status: 'published', published: true };
@@ -479,6 +494,7 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
     expect(await screen.findByRole('button', { name: 'Promote to live' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Promote to live' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Promote to live' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
 

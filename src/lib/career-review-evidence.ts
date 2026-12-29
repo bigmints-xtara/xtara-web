@@ -41,7 +41,7 @@ function sameRevision(snapshot: ReviewSnapshot, target: ReviewTarget, expected: 
   }
 }
 export async function getReviewSnapshot(target: ReviewTarget): Promise<ReviewSnapshot> {
-  const snapshot = await xtaraApi.get<ReviewSnapshot>(path(target) + (target.scope ? '?scope=english-guide' : ''));
+  const snapshot = await xtaraApi.get<ReviewSnapshot>(path(target) + (target.scope ? '?scope=english-guide' : ''), { cache: 'no-store' });
   if (snapshot.versionId !== target.versionId) throw new Error('The server returned a different content version.');
   return snapshot;
 }
