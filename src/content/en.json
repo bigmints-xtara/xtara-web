@@ -254,7 +254,7 @@
     "cta": {
       "badge": "Early access",
       "title": "Download the App and Start Exploring",
-      "description": "Available for Android and iOS - for students, parents, schools, and companies."
+      "description": "Use Xtara on Android or in your browser."
     },
     "waitlist": {
       "title": "Join the Xtara waitlist",
@@ -811,7 +811,7 @@
   "download": {
     "metadata": {
       "title": "Download - Xtara",
-      "description": "Download the Xtara app for iOS and Android.",
+      "description": "Explore careers on the web or get Xtara on Google Play.",
       "keywords": "download xtara, xtara app, career guidance app",
       "ogImage": "/images/og-download.jpg"
     },
@@ -821,10 +821,10 @@
     },
     "downloadSection": {
       "title": "Get the app",
-      "subtitle": "Available on iOS and Android for students, parents, and educators.",
+      "subtitle": "Get Xtara on Android or use your browser on any phone.",
       "mockupImage": "/images/hero-mockup.png",
       "mockupAlt": "Xtara app mockup",
-      "appStoreUrl": "https://apps.apple.com/app/xtara-career-guidance/id1234567890",
+      "browserLabel": "Explore on the web",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.bigmints.xtara"
     },
     "features": {
@@ -847,7 +847,7 @@
     },
     "finalCta": {
       "title": "Ready to explore your future?",
-      "subtitle": "Download the app and start your journey today."
+      "subtitle": "No download needed. Explore careers here or get the Android app."
     },
     "storeButtons": {
       "appStore": {

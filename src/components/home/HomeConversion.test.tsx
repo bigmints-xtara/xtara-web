@@ -80,6 +80,8 @@ describe("value-led homepage conversion journey", () => {
     expect(container.querySelector("#hero #download-app")).toBeNull();
     expect(container.querySelector("main")?.lastElementChild).toHaveAttribute("id", "download-app");
     expect(container.querySelector('#download-app a[href="https://play.google.com/store/apps/details?id=com.bigmints.xtara"]')).not.toBeNull();
+    expect(container.querySelector('#download-app a[href="/explore"]')).toHaveTextContent("Explore on the web");
+    expect(container.querySelector('#download-app a[href*="apps.apple.com"]')).toBeNull();
     expect(container.querySelector('header a[href="/parents"]')).not.toBeNull();
     expect(container.querySelector('header a[href="/about"]')).toBeNull();
 

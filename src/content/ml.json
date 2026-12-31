@@ -254,7 +254,7 @@
     "cta": {
       "badge": "ഇപ്പൊൾ തന്നെ തുടങ്ങാം",
       "title": "ആപ്പ് ഡൗൺലോഡ് ചെയ്യൂ, മുന്നേറൂ",
-      "description": "Android-ലും iOS-ലും ലഭ്യമാണ്. വിദ്യാർത്ഥികൾക്കും രക്ഷിതാക്കൾക്കും അധ്യാപകർക്കും സൗജന്യമായി ഉപയോഗിക്കാം."
+      "description": "Android ഫോണിലോ ബ്രൗസറിലോ Xtara ഉപയോഗിക്കാം."
     },
     "waitlist": {
       "title": "Xtara വെയ്റ്റ്‌ലിസ്റ്റിൽ ചേരൂ",
@@ -811,7 +811,7 @@
   "download": {
     "metadata": {
       "title": "Download - Xtara",
-      "description": "Download Xtara for Android and iOS",
+      "description": "ബ്രൗസറിൽ കരിയറുകൾ കാണുക അല്ലെങ്കിൽ Google Play-യിൽ നിന്ന് Xtara നേടുക.",
       "keywords": "download xtara app",
       "ogImage": "/images/og-download.jpg"
     },
@@ -821,10 +821,10 @@
     },
     "downloadSection": {
       "title": "ആപ്പ് സ്വന്തമാക്കൂ",
-      "subtitle": "iOS-ലും Android-ലും ലഭ്യമാണ്. വിദ്യാർത്ഥികൾക്കും രക്ഷിതാക്കൾക്കും ഉപകാരപ്രദം.",
+      "subtitle": "Android ആപ്പ് ഉപയോഗിക്കാം. ഏത് ഫോണിലും ബ്രൗസറിലും തുറക്കാം.",
       "mockupImage": "/images/hero-mockup.png",
       "mockupAlt": "Xtara app mockup",
-      "appStoreUrl": "https://apps.apple.com/app/xtara-career-guidance/id1234567890",
+      "browserLabel": "ബ്രൗസറിൽ തുറക്കുക",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.bigmints.xtara"
     },
     "features": {
@@ -847,7 +847,7 @@
     },
     "finalCta": {
       "title": "ഭാവിയെ നേരിടാൻ തയ്യാറാണോ?",
-      "subtitle": "ഇന്നുതന്നെ ആപ്പ് ഡൗൺലോഡ് ചെയ്ത് തുടങ്ങാം."
+      "subtitle": "ഡൗൺലോഡ് ചെയ്യാതെ തന്നെ കരിയറുകൾ കാണാം. Android ആപ്പും ലഭ്യമാണ്."
     },
     "storeButtons": {
       "appStore": {

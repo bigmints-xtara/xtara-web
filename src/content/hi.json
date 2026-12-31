@@ -254,7 +254,7 @@
     "cta": {
       "badge": "अभी शुरू करें",
       "title": "App download करें और explore शुरू करें",
-      "description": "Android और iOS पर उपलब्ध - छात्र, माता-पिता और शिक्षकों के लिए एकदम फ्री।"
+      "description": "Xtara का इस्तेमाल Android या ब्राउज़र में करें।"
     },
     "waitlist": {
       "title": "Xtara वेटलिस्ट में जुड़ें",
@@ -857,7 +857,7 @@
   "download": {
     "metadata": {
       "title": "Download - Xtara",
-      "description": "Download Xtara for Android and iOS",
+      "description": "ब्राउज़र में करियर देखें या Google Play से Xtara डाउनलोड करें।",
       "keywords": "download xtara app",
       "ogImage": "/images/og-download.jpg"
     },
@@ -867,10 +867,10 @@
     },
     "downloadSection": {
       "title": "ऐप इंस्टॉल करें",
-      "subtitle": "iOS और Android पर उपलब्ध। छात्रों और अभिभावकों के लिए।",
+      "subtitle": "Android ऐप डाउनलोड करें या किसी भी फ़ोन के ब्राउज़र में Xtara खोलें।",
       "mockupImage": "/images/hero-mockup.png",
       "mockupAlt": "Xtara app mockup",
-      "appStoreUrl": "https://apps.apple.com/app/xtara-career-guidance/id1234567890",
+      "browserLabel": "ब्राउज़र में खोलें",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.bigmints.xtara"
     },
     "features": {
@@ -893,7 +893,7 @@
     },
     "finalCta": {
       "title": "तैयार हैं अपने भविष्य के लिए?",
-      "subtitle": "आज ही ऐप डाउनलोड करें और शुरुआत करें।"
+      "subtitle": "बिना डाउनलोड किए करियर देखें या Android ऐप लें।"
     },
     "storeButtons": {
       "appStore": {

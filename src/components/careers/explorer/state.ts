@@ -32,9 +32,9 @@ export function readExploreState(
   const p = new URLSearchParams(search);
   const state: ExploreState = {
     view: p.get("view") === "cards" ? "cards" : "map",
-    direction: p.get("direction"),
+    direction: p.get("direction") ?? p.get("area"),
     industry: p.get("industry"),
-    career: p.get("career"),
+    career: p.get("career") ?? p.get("role"),
     step: "directions",
     q: (p.get("q") || "").slice(0, 200),
   };

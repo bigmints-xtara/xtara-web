@@ -1,7 +1,8 @@
 import publicType from "@/components/MarketingLayout.module.css";
 import Container from "@/components/Container";
 import Breadcrumb from "@/components/Breadcrumb";
-import AppStoreButton from "@/components/AppStoreButton";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import PlayStoreButton from "@/components/PlayStoreButton";
 import MarketingLayout from "@/components/MarketingLayout";
 import Image from "next/image";
@@ -71,7 +72,9 @@ const DownloadPage = async () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <AppStoreButton url={messages.download.downloadSection.appStoreUrl} />
+                  <Button asChild variant="outline" className="min-h-14 w-full bg-white text-gray-900 sm:w-auto">
+                    <Link href="/explore">{messages.download.downloadSection.browserLabel}</Link>
+                  </Button>
                   <PlayStoreButton url={messages.download.downloadSection.playStoreUrl} />
                 </div>
               </div>
@@ -136,7 +139,9 @@ const DownloadPage = async () => {
                   {messages.download.finalCta.subtitle}
                 </p>
                 <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <AppStoreButton dark={true} url={messages.download.downloadSection.appStoreUrl} />
+                  <Button asChild variant="outline" className="min-h-14 w-full bg-white text-gray-900 sm:w-auto">
+                    <Link href="/explore">{messages.download.downloadSection.browserLabel}</Link>
+                  </Button>
                   <PlayStoreButton dark={true} url={messages.download.downloadSection.playStoreUrl} />
                 </div>
               </div>

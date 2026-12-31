@@ -129,6 +129,20 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/explore");
 });
 describe("career exploration", () => {
+  it("opens shared area and role links and keeps generated links canonical", () => {
+    const legacy = readExploreState("?view=map&area=health&role=doctor&step=work", fixture);
+    expect(legacy).toMatchObject({ direction: "health", career: "doctor", step: "work" });
+    const query = new URLSearchParams(exploreUrl(legacy).split("?")[1]);
+    expect(query.get("direction")).toBe("health");
+    expect(query.get("career")).toBe("doctor");
+    expect(query.has("area")).toBe(false);
+    expect(query.has("role")).toBe(false);
+    expect(readExploreState("?direction=build&area=health&career=civil&role=doctor", fixture))
+      .toMatchObject({ direction: "build", career: "civil" });
+    expect(readExploreState("?area=health&role=civil", fixture)).toMatchObject({ career: null });
+    expect(readExploreState("?area=health&role=missing", fixture)).toMatchObject({ career: null });
+  });
+
   it('keeps one career carousel when paging updates the focused position', async () => {
     const graph = structuredClone(fixture);
     const careers = Array.from({ length: 5 }, (_, index) => ({

@@ -254,7 +254,7 @@
     "cta": {
       "badge": "முன்கூட்டிய அணுகல்",
       "title": "ஆப்-ஐ பதிவிறக்கம் செய்து ஆராயத் தொடங்குங்கள்.",
-      "description": "மாணவர்கள், பெற்றோர், பள்ளிகள் மற்றும் நிறுவனங்களுக்காக Android மற்றும் iOS தளங்களில் கிடைக்கிறது."
+      "description": "ஆண்ட்ராய்டு அல்லது உலாவியில் Xtara பயன்படுத்தலாம்."
     },
     "waitlist": {
       "title": "Xtara காத்திருப்புப் பட்டியலில் சேருங்கள்",
@@ -857,7 +857,7 @@
   "download": {
     "metadata": {
       "title": "Download - Xtara",
-      "description": "ஐஓஎஸ் மற்றும் ஆண்ட்ராய்டுக்கான Xtara செயலியைப் பதிவிறக்கம் செய்யுங்கள்.",
+      "description": "உலாவியில் தொழில் வாய்ப்புகளைப் பாருங்கள் அல்லது Google Play இல் Xtara பெறுங்கள்.",
       "keywords": "xtara, xtara app, career guidance app ஆகியவற்றை பதிவிறக்கம் செய்யவும்.",
       "ogImage": "/images/og-download.jpg"
     },
@@ -867,10 +867,10 @@
     },
     "downloadSection": {
       "title": "ஆப்-ஐப் பெறுங்கள்",
-      "subtitle": "இது ஐஓஎஸ் மற்றும் ஆண்ட்ராய்டில் மாணவர்கள், பெற்றோர்கள் மற்றும் கல்வியாளர்களுக்காகக் கிடைக்கிறது.",
+      "subtitle": "ஆண்ட்ராய்டு செயலியைப் பெறலாம் அல்லது எந்தத் தொலைபேசியிலும் உலாவியில் திறக்கலாம்.",
       "mockupImage": "/images/hero-mockup.png",
       "mockupAlt": "Xtara app mockup",
-      "appStoreUrl": "https://apps.apple.com/app/xtara-career-guidance/id1234567890",
+      "browserLabel": "உலாவியில் திறக்கவும்",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.bigmints.xtara"
     },
     "features": {
@@ -893,7 +893,7 @@
     },
     "finalCta": {
       "title": "உங்கள் எதிர்காலத்தை ஆராயத் தயாரா?",
-      "subtitle": "இந்த செயலியை பதிவிறக்கம் செய்து இன்றே உங்கள் பயணத்தைத் தொடங்குங்கள்."
+      "subtitle": "பதிவிறக்காமலே தொழில் வாய்ப்புகளைப் பார்க்கலாம். ஆண்ட்ராய்டு செயலியையும் பெறலாம்."
     },
     "storeButtons": {
       "appStore": {
