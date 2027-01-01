@@ -114,3 +114,29 @@ it('does not report success when the readback does not match the signer', async 
   await waitFor(() => expect(screen.getByText(/0 approved. 1 needs attention/)).toBeVisible());
   expect(api.post).toHaveBeenCalledTimes(1);
 });
+
+it('keeps approvals separate from publication and stops at missing evidence', async () => {
+  const versions = setup('dream_careers', 105);
+  const approved = versions[2];
+  Object.assign(approved, { approvedBy: 'reviewer', approvedAt: approved.updatedAt,
+    content: { studentGuide: { careerId: approved.recordId, locale: 'en', schemaVersion: 1,
+      provenance: { sourceVersion: 'editor-123abcd-' + 'a'.repeat(64) } } } });
+  const original = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (path: string) => path.includes('review-evidence')
+    ? { versionId: approved.id, status: 'approved', lockVersion: approved.lockVersion,
+        coverage: { complete: false, blockers: ['Review the guide sources'] } } : original(path));
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  try {
+    fireEvent.click(await select(0));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish English guides' }));
+    await select(2);
+    expect(screen.queryByRole('button', { name: 'Approve selected' })).toBeNull();
+    fireEvent.click(screen.getByText('Select all results'));
+    await screen.findByText('1 selected');
+    fireEvent.click(screen.getByText('Publish selected'));
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Publish selected'));
+    await screen.findByText(/Review the guide sources/);
+    expect(api.post).not.toHaveBeenCalled();
+  } finally { confirm.mockRestore(); }
+});

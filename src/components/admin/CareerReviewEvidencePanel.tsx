@@ -8,7 +8,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { isEnglishCatalogueGuideCandidate, type CareerContentVersion } from '@/lib/career-content-versions';
+import { isEnglishGuideRelease, type CareerContentVersion } from '@/lib/career-content-versions';
 import { getReviewSnapshot, recordReviewEvidence, revokeReviewEvidence, type ReviewKind, type ReviewScope, type ReviewSnapshot, type ReviewTarget } from '@/lib/career-review-evidence';
 
 const lines = (value: string) => [...new Set(value.split('\n').map((item) => item.trim()).filter(Boolean))];
@@ -19,7 +19,7 @@ export default function CareerReviewEvidencePanel({ directApproval, userId, coll
   const [versionId, setVersionId] = useState(() => directApproval
     ? versions.find(version => version.status === 'inReview' || version.status === 'draft' || version.status === 'approved')?.id ?? ''
     : '');
-  const englishGuide = isEnglishCatalogueGuideCandidate(versions.find(version => version.id === versionId));
+  const englishGuide = isEnglishGuideRelease(versions.find(version => version.id === versionId));
   return <section className="h-full space-y-5 overflow-y-auto p-4 sm:p-6" role="tabpanel">
     <h2 className="text-lg font-semibold">Publication checks</h2>
     <p className="text-sm text-muted-foreground">Record only what you checked in this version. Approval does not publish changes.</p>

@@ -1,4 +1,5 @@
-import { careerContentVersionsApi, isEnglishCatalogueGuideCandidate, type CareerContentVersion } from './career-content-versions';
+import { getReviewSnapshot } from './career-review-evidence';
+import { careerContentVersionsApi, isEnglishGuideRelease, isEnglishCatalogueGuideCandidate, type CareerContentVersion } from './career-content-versions';
 import { linkedSourceIds, isPublished, readSource } from './career-source-review';
 import type { Revision } from './career-revisions';
 import type { CareerCollection } from './career-refinement';
@@ -47,15 +48,45 @@ async function approveSelected(collection: CareerCollection, selected: Revision,
       saved.lockVersion !== current.lockVersion + (status === 'draft' ? 2 : 1)) return reason;
 }
 
-export async function approveSelection(collection: CareerCollection, selected: Revision[], uid: string,
-  signal: AbortSignal, progress: (completed: number) => void) {
+async function publishEnglish(row: Revision, uid: string, signal: AbortSignal) {
+  const { recordId, versionId, revision, updatedAt } = row;
+  const history = () => careerContentVersionsApi.history('dream_careers', recordId);
+  const { active } = await history();
+  if (!active || row.status !== 'approved' || !updatedAt || active.updatedAt !== updatedAt ||
+      active.id !== versionId || active.revision !== revision || active.recordId !== recordId ||
+      active.status !== 'approved' || !active.approvedBy) return 'Approval changed. Check the latest version.';
+  if (!isEnglishGuideRelease(active)) return 'Review this version in the full editor.';
+  if (signal.aborted) return;
+  const snapshot = await getReviewSnapshot({ collection: 'dream_careers', recordId, versionId, scope: 'english-guide' });
+  if (snapshot.status !== 'approved' || snapshot.lockVersion !== active.lockVersion ||
+      snapshot.versionId !== versionId) return 'Review changed. Reload the version.';
+  if (!snapshot.coverage.complete || snapshot.coverage.blockers.length) {
+    return snapshot.coverage.blockers[0] || 'Complete the publication checks.';
+  }
+  if (signal.aborted) return;
+  try {
+    await careerContentVersionsApi.action('dream_careers', recordId, active, 'promote-english-guide', uid);
+  } catch {
+    // A response can be lost after promotion. Read back without repeating the write.
+  }
+  const { live } = await history();
+  if (live?.id !== versionId || live.status !== 'live' || live.recordId !== recordId ||
+      live.collectionName !== 'dream_careers' || live.revision !== revision || live.promotedBy !== uid ||
+      live.approvedBy !== active.approvedBy || live.lockVersion !== active.lockVersion + 1) {
+    return 'Publication unconfirmed. Check the live version and sources.';
+  }
+}
+
+export async function processSelection(collection: CareerCollection, selected: Revision[], uid: string,
+  signal: AbortSignal, progress: (completed: number) => void, publish = false) {
+  if (publish && collection !== 'dream_careers') throw new Error('English publication requires dream careers.');
   let cursor = 0;
   let completed = 0;
   const issues: ApprovalIssue[] = [];
   async function worker() {
     while (!signal.aborted && cursor < selected.length) {
       const row = selected[cursor++];
-      const reason = await approveSelected(collection, row, uid, signal)
+      const reason = await (publish ? publishEnglish(row, uid, signal) : approveSelected(collection, row, uid, signal))
         .catch(() => 'Could not verify the version. Try again.');
       if (signal.aborted) return;
       if (reason) issues.push({ recordId: row.recordId, title: row.title, reason });

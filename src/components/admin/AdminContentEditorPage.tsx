@@ -18,7 +18,7 @@ import { canPublishContent, resolveAdminRole } from '@/lib/admin-access';
 import { adminContentApprovalApi } from '@/lib/admin-content-approval';
 import {
   careerContentVersionsApi,
-  isEnglishCatalogueGuideCandidate,
+  isEnglishGuideRelease,
   type CareerContentVersion,
   type CareerContentVersionHistory,
   type CareerVersionAction,
@@ -152,7 +152,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     if (!approvedCareer) return;
     let cancelled = false;
     const { id: versionId, collectionName: collection, recordId } = approvedCareer;
-    void getReviewSnapshot({ versionId, collection, recordId, ...(isEnglishCatalogueGuideCandidate(approvedCareer) ? { scope: 'english-guide' } : {}) })
+    void getReviewSnapshot({ versionId, collection, recordId, ...(isEnglishGuideRelease(approvedCareer) ? { scope: 'english-guide' } : {}) })
       .then(snapshot => {
         if (snapshot.status !== 'approved' || snapshot.lockVersion !== approvedCareer.lockVersion) throw new Error('Version changed');
         if (!cancelled) setPublication({ version: approvedCareer, tasks: publicationSummary(snapshot) });
@@ -569,7 +569,7 @@ function VersionActions({ active, busy, mayApprove, onAction, careerRecord, dire
 }) {
   if (!active) return <Button disabled={Boolean(busy)} onClick={() => void onAction('create')} type="button"><GitBranch />{busy === 'create' ? 'Creating…' : careerRecord ? 'Edit in draft' : 'Create draft'}</Button>;
   if (active.status === 'draft' && !directApproval) return <Button disabled={Boolean(busy)} onClick={() => void onAction('submit')} type="button"><Send />{busy === 'submit' ? 'Submitting…' : 'Submit for review'}</Button>;
-  const englishGuide = isEnglishCatalogueGuideCandidate(active);
+  const englishGuide = isEnglishGuideRelease(active);
   const approveAction = englishGuide ? 'approve-english-guide' : 'approve';
   const promoteAction = englishGuide ? 'promote-english-guide' : 'promote';
   if (active.status === 'inReview' || active.status === 'draft') return (

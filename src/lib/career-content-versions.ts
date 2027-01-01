@@ -31,6 +31,25 @@ export interface CareerContentVersionHistory {
 }
 export type CareerVersionAction = 'submit' | 'approve' | 'return-to-draft' | 'promote' | 'approve-english-guide' | 'promote-english-guide';
 
+// Editor revisions keep standard editorial approval. Only an approved
+// revision is eligible for the English release and evidence scope.
+export function isApprovedEditorGuide(version?: CareerContentVersion | null) {
+  if (!version || version.collectionName !== 'dream_careers' || version.status !== 'approved' ||
+    !version.approvedBy?.trim() || !version.approvedAt) return false;
+  const guide = version.content.studentGuide as {
+    careerId?: string; locale?: string; schemaVersion?: number; provenance?: { sourceVersion?: string };
+  } | undefined;
+  const translated = version.content.studentGuideTranslations;
+  return guide?.careerId === version.recordId && guide.locale === 'en' && guide.schemaVersion === 1 &&
+    /^editor-[a-f0-9]{7}-[a-f0-9]{64}$/.test(guide.provenance?.sourceVersion ?? '') &&
+    (translated === undefined || (translated !== null && typeof translated === 'object' &&
+      !Array.isArray(translated) && Object.keys(translated).length === 0));
+}
+
+export function isEnglishGuideRelease(version?: CareerContentVersion | null) {
+  return isEnglishCatalogueGuideCandidate(version) || isApprovedEditorGuide(version);
+}
+
 export function isEnglishCatalogueGuideCandidate(version?: CareerContentVersion | null) {
   const guide = version?.content?.studentGuide as { provenance?: { sourceVersion?: string } } | undefined;
   const translated = version?.content?.studentGuideTranslations;

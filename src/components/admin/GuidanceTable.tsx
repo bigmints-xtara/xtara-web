@@ -17,7 +17,7 @@ import { loadRevisions, revisionLabels } from '@/lib/career-revisions';
 import { languages, locales, summaryState, type GuidanceRecord } from '@/lib/guidance-languages';
 import { AdminService } from '@/lib/services/adminService';
 import { resolveAdminRole } from '@/lib/admin-access';
-import { approveSelection, type ApprovalIssue } from '@/lib/career-approval';
+import { processSelection, type ApprovalIssue } from '@/lib/career-approval';
 import type { Revision } from '@/lib/career-revisions';
 import { cn } from '@/lib/utils';
 
@@ -60,23 +60,30 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   const retry = () => setAttempt(value => value + 1);
   const status = query.filters.status?.[0] ?? '';
 
+  const [publishing, setPublishing] = useState(false);
   const [selected, setSelected] = useState(new Map<string, Revision>());
   const [progress, setProgress] = useState<number | 'selecting' | null>(null);
   const [result, setResult] = useState<{ count: number; issues: ApprovalIssue[] }>();
   const [selectionError, setSelectionError] = useState('');
   const operation = useRef<AbortController | null>(null);
   const busy = progress !== null;
+  const releaseMode = useRef<HTMLButtonElement>(null);
+  const report = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (publishing && result) report.current?.focus();
+  }, [publishing, result]);
   useEffect(() => {
     setSelected(new Map());
     setProgress(null);
     setResult(undefined);
     setSelectionError('');
     return () => { operation.current?.abort(); operation.current = null; };
-  }, [identity, query.search, status]);
+  }, [identity, query.search, status, publishing]);
 
   function candidate(row: GuidanceRecord) {
     const item = revisions?.get(row.id);
     if (!canApprove || !item || item.refining || row.deletedAt || ['retired', 'archived'].includes(row.status)) return;
+    if (publishing) return !directions && item.status === 'approved' ? item : undefined;
     if (item.status === 'inReview' || (item.status === 'draft' && role === 'super_admin')) return item;
   }
   const page = data?.items.flatMap(row => candidate(row) ?? []) ?? [];
@@ -118,7 +125,7 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
       }
       if (seen.size !== data.total) throw new Error();
       setSelected(next);
-      if (!next.size) setSelectionError('No versions are available to approve.');
+      if (!next.size) setSelectionError(publishing ? 'No approved versions match these results.' : 'No versions are available to approve.');
     } catch {
       if (!controller.signal.aborted) setSelectionError('Could not select all results. Try again.');
     } finally {
@@ -126,14 +133,15 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
     }
   }
 
-  async function approve() {
+  async function processSelected() {
     if (!canApprove || !user || !selected.size || operation.current || !revisions) return;
+    if (publishing && !window.confirm(`Publish eligible English guides from ${selected.size} selected approved versions? Learners will see changes immediately. Guides with missing publication checks stay unpublished.`)) { releaseMode.current?.focus(); return; }
     const controller = new AbortController();
     operation.current = controller;
     setProgress(0);
     setResult(undefined);
     setSelectionError('');
-    const issues = await approveSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress);
+    const issues = await processSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress, publishing);
     if (controller.signal.aborted) return;
     operation.current = null;
     setResult({ count: selected.size - issues.length, issues });
@@ -190,8 +198,13 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </NativeSelect>
     </div>
-    {result && <div role="status" className="text-sm">
-      <p>{result.count} approved. {result.issues.length ? result.issues.length + (result.issues.length === 1 ? ' needs attention. ' : ' need attention. ') : ''}Nothing published.</p>
+    {canApprove && !directions && <div className="flex flex-wrap items-center gap-2 text-sm">
+      <Button size="sm" variant={publishing ? 'default' : 'outline'} type="button" ref={releaseMode} aria-pressed={publishing}
+        disabled={busy} onClick={() => setPublishing(value => !value)}>Publish English guides</Button>
+      {publishing && <span>Only approved versions with completed publication checks can go live.</span>}
+    </div>}
+    {result && <div ref={report} tabIndex={-1} role="status" className="rounded-md text-sm focus-visible:ring-2 focus-visible:ring-ring">
+      <p>{result.count} {publishing ? 'published in English' : 'approved'}. {result.issues.length ? result.issues.length + (result.issues.length === 1 ? ' needs attention. ' : ' need attention. ') : ''}{!publishing && 'Nothing published.'}</p>
       {result.issues.length > 0 && <ul className="mt-2 max-h-44 space-y-1 overflow-auto">
         {result.issues.map(issue => <li key={issue.recordId}>
           <Link className="font-medium underline" href={base + '/' + encodeURIComponent(issue.recordId)}>{issue.title}</Link> · {issue.reason}
@@ -208,13 +221,13 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         {canApprove && revisions && (page.length > 0 || selected.size > 0 || data.totalPages > 1) && (
           <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 bg-background py-1 text-sm">
             {selected.size > 0 && <span role="status" className="tabular-nums">{typeof progress === 'number'
-              ? `Approving ${progress} of ${selected.size}…` : `${selected.size} selected`}</span>}
+              ? `${publishing ? 'Publishing' : 'Approving'} ${progress} of ${selected.size}…` : `${selected.size} selected`}</span>}
             {(data.totalPages > 1 || checked < page.length) && <Button variant="link" size="sm" className="px-0 text-foreground" disabled={busy} onClick={selectAll}>
               {progress === 'selecting' ? 'Selecting…' : data.totalPages > 1 ? 'Select all results' : 'Select all'}
             </Button>}
             {selected.size > 0 && <>
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => toggle([...selected.values()], false)}>Clear</Button>
-              <Button size="sm" disabled={busy} className="ml-auto" onClick={approve}>Approve selected</Button>
+              <Button size="sm" disabled={busy} className="ml-auto" onClick={processSelected}>{publishing ? 'Publish selected' : 'Approve selected'}</Button>
             </>}
           </div>
         )}

@@ -1,7 +1,7 @@
 import type { CuratedCareerSource } from '@/types/curated-career';
 import { sourceName } from '@/lib/career-source-review';
 import type { CareerContentVersion } from '@/lib/career-content-versions';
-import { isEnglishCatalogueGuideCandidate } from '@/lib/career-content-versions';
+import { isEnglishGuideRelease } from '@/lib/career-content-versions';
 
 const labels = new Map(Object.entries({
   en: 'English', ml: 'Malayalam', hi: 'Hindi', ta: 'Tamil',
@@ -99,7 +99,7 @@ export default function CareerRevisionChanges({ published, proposed, sources }: 
       <p className="mt-1 text-sm text-muted-foreground/80">
         {rows.length ? `${rows.length} changed ${rows.length === 1 ? 'field' : 'fields'}` : 'No content changes in this revision.'}
       </p>
-      {isEnglishCatalogueGuideCandidate(proposed) && <p className="mt-2 text-sm font-medium">Only the English guide will be published. Existing translations stay in place.</p>}
+      {isEnglishGuideRelease(proposed) && <p className="mt-2 text-sm font-medium">Only the English guide will be published. Existing translations stay in place.</p>}
     </header>
     {Array.from(groups, ([group, entries]) => (
       <details key={group} open={rows.length <= 8 || groups.size === 1} className="border-t">
