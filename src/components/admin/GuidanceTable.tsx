@@ -35,7 +35,7 @@ async function currentWork(collection: CareerCollection, signal: AbortSignal) {
     const refining = job && job.recordId === version.recordId && version.status === 'draft' && job.state !== 'inReview';
     const state = refining
       ? (job.state === 'queued' ? 'Queued' : stateLabels[job.state]) : revisionLabels[version.status];
-    return [version.recordId, { ...version, refining, label: 'v' + version.revision + ' · ' + state }];
+    return [version.recordId, { ...version, refining: refining && job.state !== 'blocked', label: 'v' + version.revision + ' · ' + state }];
   }));
 }
 
@@ -141,7 +141,7 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
     setProgress(0);
     setResult(undefined);
     setSelectionError('');
-    const issues = await processSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress, publishing);
+    const issues = await processSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress, publishing, role === 'super_admin');
     if (controller.signal.aborted) return;
     operation.current = null;
     setResult({ count: selected.size - issues.length, issues });

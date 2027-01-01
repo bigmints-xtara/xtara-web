@@ -111,16 +111,17 @@ describe('AdminContentEditorPage', () => {
     versions.history.mockResolvedValue({ active, live, versions: [active, live] });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
     await screen.findByRole('button', { name: 'View source' });
-    expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Changes' }));
     expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
     expect(screen.getByText('Changes since revision 1')).toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Preview' })[1]);
     expect(screen.getByText(/Viewing revision 1/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'View source' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Approve version' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Return to revision 2' }));
-    expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'View source' })).toBeEnabled();
   });
 
@@ -144,8 +145,9 @@ describe('AdminContentEditorPage', () => {
     render(<AdminContentEditorPage contentType={contentType} recordId="arts" />);
     const trigger = await screen.findByRole('button', { name: 'Review source' });
     await waitFor(() => expect(trigger).toBeEnabled());
-    expect(screen.getByRole('button', { name: 'Approve version' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Back to draft' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Ask for changes' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Back to draft' })).toBeNull();
     expect(document.body.textContent).not.toContain(id);
     expect(document.body.textContent).not.toContain('[]');
     fireEvent.click(trigger);
@@ -157,7 +159,7 @@ describe('AdminContentEditorPage', () => {
     expect(approval.approve).toHaveBeenCalledWith('career_sources', [id]);
     expect(service.publish).toHaveBeenCalledWith(id);
     expect(service.getById.mock.calls.filter(([key]) => key === id)).toHaveLength(4);
-    expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
     expect(versions.action).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -209,14 +211,14 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Details' }));
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Unsaved description');
     expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Approve version' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
     expect(versions.saveDraft).not.toHaveBeenCalled();
     expect(versions.action).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
     expect(screen.getByLabelText('Summary')).toHaveValue('Unsaved description');
     versions.saveDraft.mockResolvedValue({ ...draft, lockVersion: 2 });
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Approve version' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled());
     expect(versions.saveDraft).toHaveBeenCalledWith('dream_careers', 'doctor', draft,
       expect.objectContaining({ translations: expect.objectContaining({ en: expect.objectContaining({ summary: 'Unsaved description' }) }) }));
   });
@@ -230,6 +232,9 @@ describe('AdminContentEditorPage', () => {
       .mockResolvedValueOnce({ active: draft, live: null, versions: [draft] });
     versions.action.mockResolvedValue(draft);
     render(<AdminContentEditorPage contentType="future-directions" recordId="arts" />);
+    await screen.findByRole('button', { name: 'Ask for changes' });
+    expect(screen.queryByRole('button', { name: 'Promote to live' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     await screen.findByRole('button', { name: 'Back to draft' });
     expect(screen.queryByRole('tab', { name: 'Edit' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to draft' }));
@@ -299,7 +304,7 @@ describe('AdminContentEditorPage', () => {
     evidence.getReviewSnapshot.mockResolvedValueOnce({ ...snapshot, ...active })
       .mockResolvedValue({ ...snapshot, ...saved, contentChecksum: 'saved' });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="designer" />);
-    await screen.findByRole('button', { name: 'Approve version' });
+    await screen.findByRole('button', { name: 'Approve' });
     fireEvent.click(screen.getByRole('tab', { name: /Evidence/i }));
     const panel = within(await screen.findByRole('region', { name: 'Guide sources' }));
     fireEvent.click(panel.getByText('Design handbook · Pending'));
@@ -324,7 +329,7 @@ describe('AdminContentEditorPage', () => {
     evidence.recordReviewEvidence.mockResolvedValue({ ...snapshot, lockVersion: 3 });
     versions.action.mockResolvedValue({ ...version, status: 'approved', lockVersion: 4 });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
-    await screen.findByRole('button', { name: 'Approve version' });
+    await screen.findByRole('button', { name: 'Approve' });
     fireEvent.click(screen.getByRole('tab', { name: 'Review evidence' }));
     fireEvent.change(screen.getByLabelText('Content version'), { target: { value: 'v2' } });
     await screen.findByText(/Saved version · In review/);
@@ -337,7 +342,7 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(screen.getByLabelText(/I reviewed this exact/));
     fireEvent.click(screen.getByRole('button', { name: 'Record review evidence' }));
     await screen.findByText(/Review evidence saved and verified/);
-    fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(versions.action).toHaveBeenCalledWith('dream_careers', 'doctor', expect.objectContaining({ id: 'v2', lockVersion: 3 }), 'approve', undefined));
   });
 
@@ -425,7 +430,7 @@ describe('AdminContentEditorPage', () => {
     versions.history.mockResolvedValueOnce({ active, versions: [active] }).mockResolvedValue({ active: approved, versions: [approved] });
     versions.action.mockResolvedValueOnce(review).mockResolvedValueOnce(approved);
     render(<AdminContentEditorPage contentType={contentType} recordId="arts" />);
-    const button = await screen.findByRole('button', { name: action === 'approve' ? 'Approve version' : 'Approve English guide' });
+    const button = await screen.findByRole('button', { name: action === 'approve' ? 'Approve' : 'Approve English guide' });
     expect(screen.queryByText('Submit for review')).toBeNull();
     expect(screen.queryByText('Back to draft')).toBeNull();
     fireEvent.click(button);
@@ -446,6 +451,9 @@ describe('AdminContentEditorPage', () => {
     evidence.getReviewSnapshot.mockResolvedValue({ status: 'approved', lockVersion: 7, content,
       coverage: { complete: false, blockers: ['ml profile dailyWork.0 is missing', 'ml profile title is missing'] } });
     render(<AdminContentEditorPage contentType="dream-careers" recordId="arts" />);
+    await screen.findByRole('button', { name: 'Ask for changes' });
+    expect(screen.queryByRole('button', { name: 'Promote to live' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     await screen.findByText(/Complete the Malayalam text/);
     expect(screen.getByRole('button', { name: 'Promote to live' })).toBeDisabled();
     expect(screen.queryByText(/dailyWork/)).toBeNull();
@@ -460,7 +468,7 @@ describe('AdminContentEditorPage', () => {
     versions.history.mockResolvedValue({ active, versions: [active] });
     render(<AdminContentEditorPage contentType="future-directions" recordId="arts" />);
     expect(await screen.findByRole('button', { name: 'Submit for review' })).toBeEnabled();
-    expect(screen.queryByText('Approve version')).toBeNull();
+    expect(screen.queryByText('Approve')).toBeNull();
   });
 
   it.each(['different version', 'wrong lock', 'interrupted', 'stale readback', 'evidence'])('handles a direct approval failure without publishing (%s)', async issue => {
@@ -476,14 +484,14 @@ describe('AdminContentEditorPage', () => {
     else versions.action.mockRejectedValueOnce(new Error(issue === 'evidence' ? 'Human review evidence incomplete: missing' : 'Interrupted'));
     evidence.getReviewSnapshot.mockRejectedValue(new Error('Evidence unavailable'));
     render(<AdminContentEditorPage contentType="dream-careers" recordId="arts" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve version' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await screen.findByText(mismatch ? /draft changed/ : issue === 'evidence' ? /Complete the missing/ : issue === 'stale readback' ? /Could not verify approval/ : 'Interrupted');
     expect(versions.action).toHaveBeenCalledTimes(mismatch ? 1 : 2);
     expect(screen.queryByText(/Version 2 approved/)).toBeNull();
     if (issue === 'evidence') expect(screen.getByLabelText('Content version')).toHaveValue('v2');
     if (issue === 'interrupted') {
       versions.action.mockResolvedValueOnce({ ...review, status: 'approved' });
-      fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
       await waitFor(() => expect(versions.action.mock.calls.map(call => call[3])).toEqual(['submit', 'approve', 'approve']));
     }
   });
@@ -534,9 +542,12 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit in draft' }));
     expect(await screen.findByRole('button', { name: 'Submit for review' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
-    expect(await screen.findByRole('button', { name: 'Approve version' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Approve version' }));
+    expect(await screen.findByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
+    await screen.findByRole('button', { name: 'Ask for changes' });
+    expect(screen.queryByRole('button', { name: 'Promote to live' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     expect(await screen.findByRole('button', { name: 'Promote to live' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Promote to live' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Promote to live' }));
@@ -583,6 +594,9 @@ describe('AdminContentEditorPage', () => {
 
     render(<AdminContentEditorPage contentType="dream-careers" recordId={live.id} />);
     await screen.findByRole('heading', { name: 'Versioned Career', level: 1 });
+    await screen.findByRole('button', { name: 'Ask for changes' });
+    expect(screen.queryByRole('button', { name: 'Promote to live' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Promote to live' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
 
@@ -616,6 +630,9 @@ describe('AdminContentEditorPage', () => {
 
     render(<AdminContentEditorPage contentType="dream-careers" recordId={live.id} />);
     await screen.findByRole('heading', { name: 'Versioned Career', level: 1 });
+    await screen.findByRole('button', { name: 'Ask for changes' });
+    expect(screen.queryByRole('button', { name: 'Promote to live' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Versions' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Promote to live' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
 

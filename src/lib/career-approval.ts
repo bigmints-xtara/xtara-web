@@ -22,7 +22,7 @@ export async function approveCareerVersion(version: CareerContentVersion, action
 export type ApprovalIssue = { recordId: string; title: string; reason: string };
 
 // Never silently substitute a newer draft for the version selected in the table.
-async function approveSelected(collection: CareerCollection, selected: Revision, uid: string, signal: AbortSignal) {
+async function approveSelected(collection: CareerCollection, selected: Revision, uid: string, signal: AbortSignal, directApproval: boolean) {
   const { recordId, versionId, revision, updatedAt, status } = selected;
   const history = async () => (await careerContentVersionsApi.history(collection, recordId)).active;
   const current = await history();
@@ -30,7 +30,7 @@ async function approveSelected(collection: CareerCollection, selected: Revision,
       current.id !== versionId || current.revision !== revision || current.status !== status ||
       !updatedAt || current.updatedAt !== updatedAt) return 'Version changed. Check the latest version.';
   if (isEnglishCatalogueGuideCandidate(current)) return 'Review the English guide separately.';
-  for (const id of linkedSourceIds(current.content)) {
+  if (!directApproval) for (const id of linkedSourceIds(current.content)) {
     if (signal.aborted) return;
     if (!isPublished(await readSource(id))) return 'Review the linked source first.';
   }
@@ -78,7 +78,7 @@ async function publishEnglish(row: Revision, uid: string, signal: AbortSignal) {
 }
 
 export async function processSelection(collection: CareerCollection, selected: Revision[], uid: string,
-  signal: AbortSignal, progress: (completed: number) => void, publish = false) {
+  signal: AbortSignal, progress: (completed: number) => void, publish = false, directApproval = false) {
   if (publish && collection !== 'dream_careers') throw new Error('English publication requires dream careers.');
   let cursor = 0;
   let completed = 0;
@@ -86,7 +86,7 @@ export async function processSelection(collection: CareerCollection, selected: R
   async function worker() {
     while (!signal.aborted && cursor < selected.length) {
       const row = selected[cursor++];
-      const reason = await (publish ? publishEnglish(row, uid, signal) : approveSelected(collection, row, uid, signal))
+      const reason = await (publish ? publishEnglish(row, uid, signal) : approveSelected(collection, row, uid, signal, directApproval))
         .catch(() => 'Could not verify the version. Try again.');
       if (signal.aborted) return;
       if (reason) issues.push({ recordId: row.recordId, title: row.title, reason });

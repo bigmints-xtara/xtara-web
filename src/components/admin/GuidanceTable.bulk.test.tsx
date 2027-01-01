@@ -6,7 +6,7 @@ const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), role: 'super_admin'
 vi.mock('@/lib/api/client', () => ({ xtaraApi: api }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { uid: 'staff' }, userProfile: { adminRole: api.role } }) }));
 
-function setup(collection: 'dream_careers' | 'future_directions', count = 6) {
+function setup(collection: 'dream_careers' | 'future_directions', count = 6, jobState = 'queued') {
   const rows = Array.from({ length: count }, (_, i) => ({
     id: 'r' + i, translations: { en: { title: 'Name ' + i, summary: 'Summary' } }, status: i === 4 ? 'retired' : 'published',
   }));
@@ -16,7 +16,7 @@ function setup(collection: 'dream_careers' | 'future_directions', count = 6) {
     content: {} as Record<string, unknown>, lockVersion: 2, approvedBy: '',
   }));
   api.get.mockImplementation(async (path: string) => {
-    if (path.includes('career-refinement')) return { items: [{ collection, recordId: 'r3', versionId: 'v-r3', state: 'queued', requestId: 'req', requirements: [] }] };
+    if (path.includes('career-refinement')) return { items: [{ collection, recordId: 'r3', versionId: 'v-r3', state: jobState, requestId: 'req', requirements: [] }] };
     if (path.includes('career-revisions')) return { view: 'career-revisions', collection, items: structuredClone(versions) };
     if (path.includes('/career_sources/')) return { id: 'pending', status: 'draft', published: false };
     if (path.endsWith('/versions')) return { active: structuredClone(versions.find(v => v.recordId === path.split('/').at(-2))) };
@@ -78,18 +78,17 @@ it('selects eligible records across pages, preserves exclusions and clears on fi
   expect(api.post).not.toHaveBeenCalled();
 });
 
-it('skips changed drafts and unpublished sources and preserves other approvals', async () => {
-  const versions = setup('dream_careers');
+it.each(['dream_careers', 'future_directions'] as const)('signs %s without publishing linked sources and skips changed drafts', async collection => {
+  const versions = setup(collection);
   fireEvent.click(await screen.findByText('Select all'));
   expect(screen.getByText('3 selected')).toBeVisible();
   versions[0].updatedAt += 'T01:00:00Z';
   versions[5].content = { provenance: { sourceIds: ['pending'] } };
   approve();
-  await screen.findByText('1 approved. 2 need attention. Nothing published.');
+  await screen.findByText('2 approved. 1 needs attention. Nothing published.');
   expect(screen.getByText(/Version changed/)).toBeVisible();
-  expect(screen.getByText(/Review the linked source/)).toBeVisible();
-  expect(api.post).toHaveBeenCalledTimes(1);
-  expect(api.post.mock.calls[0][0]).toMatch(/v-r1\/approve$/);
+  expect(api.post.mock.calls.map(call => call[0].split('/').at(-1)).sort()).toEqual(['approve','approve','submit']);
+  expect(api.post.mock.calls.some(call => call[0].includes('career_sources'))).toBe(false);
 });
 
 it('allows admins to approve in-review versions only', async () => {
@@ -139,4 +138,22 @@ it('keeps approvals separate from publication and stops at missing evidence', as
     await screen.findByText(/Review the guide sources/);
     expect(api.post).not.toHaveBeenCalled();
   } finally { confirm.mockRestore(); }
+});
+
+it('allows the saved draft when an earlier refinement has stopped', async () => {
+  setup('dream_careers', 6, 'blocked');
+  fireEvent.click(await select(3));
+  approve();
+  await screen.findByText('1 approved. Nothing published.');
+  expect(api.post.mock.calls.map(call => call[0].split('/').at(-1))).toEqual(['submit', 'approve']);
+});
+
+it('retains the source check for other admins', async () => {
+  api.role = 'admin';
+  const versions = setup('future_directions');
+  versions[1].content = { provenance: { sourceIds: ['pending'] } };
+  fireEvent.click(await select(1));
+  approve();
+  await screen.findByText(/Review the linked source/);
+  expect(api.post).not.toHaveBeenCalled();
 });

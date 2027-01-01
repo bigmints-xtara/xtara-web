@@ -124,8 +124,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       if (history.active) {
         setEntity(definition!.config.fromFirestore(history.active.content, persistedId));
         if (versionedCollection !== 'assessment_definitions') {
-          if (history.active.status === 'draft') setActiveTab(afterAction ? 'edit' : 'preview');
-          else setActiveTab(history.live ? 'changes' : 'preview');
+          setActiveTab(afterAction && history.active.status === 'draft' ? 'edit' : 'preview');
         }
       }
       return history;
@@ -183,6 +182,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   const role = resolveAdminRole(userProfile);
   const mayApprove = canPublishContent(role);
   const directApproval = careerRecord && role === 'super_admin';
+  const editorialApproval = directApproval && !isEnglishGuideRelease(activeVersion) &&
+    (activeVersion?.status === 'draft' || activeVersion?.status === 'inReview');
+  const decisionAllowed = mayApprove && (editorialApproval || (!sources.blocked && !publicationBlocked));
   const versionManaged = Boolean(
     versionedCollection
     && persistedId
@@ -288,7 +290,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     if (!versionedCollection || !persistedId || unsaved || versionAction || savingDraft || versionsLoading || versionsError || historical) return;
     const approving = action === 'approve' || action === 'approve-english-guide';
     const promoting = action === 'promote' || action === 'promote-english-guide';
-    if ((approving || promoting) && (!mayApprove || sources.blocked || publicationBlocked)) return;
+    if (approving && !decisionAllowed) return;
+    if (promoting && (!mayApprove || sources.blocked || publicationBlocked)) return;
     const confirmations: Partial<Record<typeof action, string>> = {
       approve: 'Approve this version? Your Admin identity will be recorded as the reviewer.',
       promote: 'Promote this approved version to live? Learners will receive it immediately after the persisted write succeeds.',
@@ -423,21 +426,24 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
   ) : versionManaged && !historical && (
     <div className="flex flex-wrap items-center gap-2 max-sm:[&_svg]:hidden max-sm:[&_button]:px-2">
       {mayApprove && persistedId && !versionsLoading && !versionsError && versionHistory && !versionAction &&
-        !savingDraft && (versionedCollection === 'dream_careers' || versionedCollection === 'future_directions') && activeVersion?.status !== 'approved' &&
+        !savingDraft && (versionedCollection === 'dream_careers' || versionedCollection === 'future_directions') &&
         <RequestRefinement key={versionedCollection + persistedId} collection={versionedCollection} recordId={persistedId}
-          title={title} active={activeVersion} onQueued={() => {
+          title={title} active={activeVersion} userId={user?.uid} onRefresh={() => void loadVersions()} onQueued={() => {
             setActionError('');
             setActionMessage('Added to the refinement queue. Learners still see the published version.');
             void loadVersions();
           }} />}
-      <VersionActions
+      {careerRecord && activeVersion?.status === 'inReview' && (view === 'versions' || view === 'evidence') && (
+        <Button disabled={!!versionAction || versionsLoading || !!versionsError || savingDraft} onClick={() => void runVersionAction('return-to-draft')} type="button" variant="outline"><RotateCcw />Back to draft</Button>
+      )}
+      {(!careerRecord || activeVersion?.status !== 'approved' || view === 'versions' || view === 'evidence') && <VersionActions
         directApproval={directApproval}
         careerRecord={careerRecord}
         active={activeVersion}
         busy={versionsLoading || versionsError || savingDraft ? 'blocked' : versionAction}
-        mayApprove={mayApprove && !sources.blocked && !publicationBlocked}
+        mayApprove={decisionAllowed}
         onAction={runVersionAction}
-      />
+      />}
     </div>
   );
 
@@ -490,7 +496,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
             mayApprove={mayApprove && !versionsLoading && !versionAction && !approving}
             onChange={() => setActionError('')} />
         )}
-          {approvedCareer && !historical && publicationBlocked && (
+          {approvedCareer && !historical && publicationBlocked && (view === 'versions' || view === 'evidence') && (
             <div className="mb-2 text-sm text-muted-foreground" role="status">
               {tasks === undefined ? 'Checking publication requirements…' : tasks === null ? <>
                 Couldn’t verify publication requirements. <Button size="sm" variant="link" onClick={() => void loadVersions()}>Retry</Button>
@@ -514,8 +520,8 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         {actionError ? <div className="mb-3 rounded-md border border-destructive bg-destructive/5 px-3 py-2 text-sm text-foreground [overflow-wrap:anywhere]" role="alert">{actionError}</div> : null}
         <div aria-label="Content editor views" className={cn("flex flex-wrap gap-1", careerRecord && "max-sm:justify-between max-sm:gap-0 [&_button]:px-0.5 [&_svg]:hidden sm:[&_button]:px-3 sm:[&_svg]:block")} role="tablist">
           {canEdit && <TabButton active={view === 'edit'} disabled={savingDraft} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />}
-          {locked && <TabButton active={view === 'changes'} icon={FileDiff} label="Changes" onClick={() => selectTab('changes')} />}
           <TabButton active={view === 'preview'} disabled={!entity || savingDraft} icon={Eye} label={careerRecord ? "Details" : "Preview"} onClick={() => selectTab('preview')} />
+          {locked && <TabButton active={view === 'changes'} icon={FileDiff} label="Changes" onClick={() => selectTab('changes')} />}
           {versionedCollection === 'dream_careers' && persistedId && <TabButton active={view === 'evidence'} disabled={!!unsaved || savingDraft} icon={ShieldCheck} label="Review evidence" compactLabel={careerRecord ? "Evidence" : undefined} onClick={() => selectTab('evidence')} />}
           {versionedCollection && persistedId && (
             <TabButton active={view === 'versions'} disabled={!!unsaved || savingDraft} icon={GitBranch} label="Versions" onClick={() => selectTab('versions')} />
@@ -602,8 +608,8 @@ function VersionActions({ active, busy, mayApprove, onAction, careerRecord, dire
   const promoteAction = englishGuide ? 'promote-english-guide' : 'promote';
   if (active.status === 'inReview' || active.status === 'draft') return (
     <div className="flex flex-wrap gap-2">
-      {active.status === 'inReview' && <Button disabled={Boolean(busy)} onClick={() => void onAction('return-to-draft')} type="button" variant="outline"><RotateCcw />Back to draft</Button>}
-      <Button disabled={Boolean(busy) || !mayApprove} onClick={() => void onAction(approveAction)} type="button"><ShieldCheck />{busy === approveAction ? 'Approving…' : englishGuide ? 'Approve English guide' : <><span className="sr-only sm:not-sr-only">Approve version</span><span aria-hidden className="sm:hidden">Approve</span></>}</Button>
+      {!careerRecord && active.status === 'inReview' && <Button disabled={Boolean(busy)} onClick={() => void onAction('return-to-draft')} type="button" variant="outline"><RotateCcw />Back to draft</Button>}
+      <Button disabled={Boolean(busy) || !mayApprove} onClick={() => void onAction(approveAction)} type="button"><ShieldCheck />{busy === approveAction ? 'Approving…' : englishGuide ? 'Approve English guide' : careerRecord ? 'Approve' : 'Approve version'}</Button>
     </div>
   );
   if (active.status === 'approved') return (

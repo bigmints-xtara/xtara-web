@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { xtaraApi } from '@/lib/api/client';
 import { endpoint, requests, stateLabels, type CareerCollection, type RequestItem } from '@/lib/career-refinement';
-import type { CareerContentVersion } from '@/lib/career-content-versions';
+import { careerContentVersionsApi, type CareerContentVersion } from '@/lib/career-content-versions';
 
-export default function RequestRefinement({ collection, recordId, title, active, onQueued }: {
+export default function RequestRefinement({ collection, recordId, title, active, userId, onRefresh, onQueued }: {
   collection: CareerCollection; recordId: string; title: string;
+  userId?: string; onRefresh?: () => void;
   active: CareerContentVersion | null; onQueued: () => void;
 }) {
+  const [reopened, setReopened] = useState<CareerContentVersion>();
   const [open, setOpen] = useState(false);
   const [prior, setPrior] = useState<RequestItem>();
   const [instructions, setInstructions] = useState('');
@@ -35,37 +37,46 @@ export default function RequestRefinement({ collection, recordId, title, active,
     if (!note || busy || occupied || !ready) return;
     setBusy(true);
     setError('');
+    let target = reopened ?? active;
     try {
+      if (!reopened && active?.status === 'approved') {
+        if (!userId || !onRefresh) throw new Error();
+        const draft = await careerContentVersionsApi.action(collection, recordId, active, 'return-to-draft', userId);
+        if (draft.id !== active.id || draft.revision !== active.revision || draft.recordId !== recordId ||
+            draft.collectionName !== collection || draft.status !== 'draft' || draft.lockVersion !== active.lockVersion + 1) throw new Error();
+        target = draft;
+        setReopened(draft);
+      }
       const { item } = await xtaraApi.post<{ item: RequestItem }>(endpoint, {
         action: 'request', collection, recordId, instructions: note,
-        versionId: active?.id ?? null, lockVersion: active?.lockVersion ?? null,
-      });
+        versionId: target?.id ?? null, lockVersion: target?.lockVersion ?? null,
+      }, { expectedUserId: userId });
       if (item?.state !== 'queued' || item.collection !== collection || item.recordId !== recordId ||
           (active && item.versionId !== active.id) || item.requirements.at(-1) !== note) throw new Error();
       setInstructions('');
       setOpen(false);
       onQueued();
-    } catch { setError('Could not confirm the request. Refresh this record before retrying.'); }
+    } catch {
+      setError(target !== active ? 'Returned to draft. Could not confirm your request. Check the saved instructions before retrying.'
+        : 'Could not confirm the request. Refresh this record before retrying.');
+    }
     finally { setBusy(false); }
   };
   return <Dialog.Root open={open} onOpenChange={next => {
     if (busy) return;
     setOpen(next);
     if (next) void load();
+    else if (reopened || (error && active?.status === 'approved')) onRefresh?.();
   }}>
     <Dialog.Trigger asChild>
-      <Button type="button" variant="outline"><Flag />{feedback ? <>
-        <span className="sr-only sm:not-sr-only">Send back with feedback</span>
-        <span aria-hidden className="sm:hidden">Feedback</span>
-      </> : 'Request refinement'}</Button>
+      <Button type="button" variant="outline" className="hover:bg-muted hover:text-foreground dark:hover:bg-muted"><Flag />Ask for changes</Button>
     </Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
       <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-xl border bg-background p-5 shadow-lg">
         <Dialog.Title className="break-words text-lg font-semibold">{title}</Dialog.Title>
         <Dialog.Description className="text-sm text-muted-foreground">
-          {feedback ? 'Return revision '+active.revision+' to draft and add your feedback to the same request.' :
-            'Describe what to change in this record. The published version stays live until a new version is approved and published.'}
+          {!reopened && active?.status === 'approved' && 'Sending clears this approval and returns the version to draft. '}The published version stays unchanged.{feedback && ' This version will return to draft.'}
         </Dialog.Description>
         {busy && <p role="status">{ready ? 'Saving request…' : 'Checking queue…'}</p>}
         {ready && prior && <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
@@ -83,7 +94,7 @@ export default function RequestRefinement({ collection, recordId, title, active,
           <Dialog.Close asChild><Button disabled={busy} variant="outline">{occupied ? 'Close' : 'Cancel'}</Button></Dialog.Close>
           {!ready && error && <Button onClick={load}>Retry</Button>}
           {ready && !occupied && <Button disabled={busy || !instructions.trim()} onClick={submit}>
-            {feedback || prior ? 'Requeue revision' : 'Send request'}
+            Send request
           </Button>}
         </div>
       </Dialog.Content>
