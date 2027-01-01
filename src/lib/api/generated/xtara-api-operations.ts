@@ -25,6 +25,7 @@ export const XTARA_API_OPERATIONS = {
   "getAdminConfigs": { method: "GET", path: "/api/v1/admin/configs", authenticated: true },
   "postAdminConfigs": { method: "POST", path: "/api/v1/admin/configs", authenticated: true },
   "patchAdminConfigsConfigId": { method: "PATCH", path: "/api/v1/admin/configs/{configId}", authenticated: true },
+  "postAdminContentApprovedEnglishRelease": { method: "POST", path: "/api/v1/admin/content/approved-english-release", authenticated: true },
   "postAdminContentImport": { method: "POST", path: "/api/v1/admin/content/import", authenticated: true },
   "getAdminContentImportJobId": { method: "GET", path: "/api/v1/admin/content/import/{jobId}", authenticated: true },
   "getAdminContentStats": { method: "GET", path: "/api/v1/admin/content/stats", authenticated: true },

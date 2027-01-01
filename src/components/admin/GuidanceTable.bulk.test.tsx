@@ -6,7 +6,7 @@ const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), role: 'super_admin'
 vi.mock('@/lib/api/client', () => ({ xtaraApi: api }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { uid: 'staff' }, userProfile: { adminRole: api.role } }) }));
 
-function setup(collection: 'dream_careers' | 'future_directions', count = 6, jobState = 'queued') {
+function setup(collection: 'dream_careers' | 'future_directions', count = 6, jobState = 'queued', approvedBatch = false) {
   const rows = Array.from({ length: count }, (_, i) => ({
     id: 'r' + i, translations: { en: { title: 'Name ' + i, summary: 'Summary' } }, status: i === 4 ? 'retired' : 'published',
   }));
@@ -15,6 +15,9 @@ function setup(collection: 'dream_careers' | 'future_directions', count = 6, job
     title: translations.en.title, status: i === 2 ? 'approved' : i === 1 ? 'inReview' : 'draft',
     content: {} as Record<string, unknown>, lockVersion: 2, approvedBy: '',
   }));
+  if (approvedBatch) for (const i of [2, 104]) Object.assign(versions[i], {
+    approvedBy: 'signer', approvedAt: '2027-01-01', status: 'approved',
+  });
   api.get.mockImplementation(async (path: string) => {
     if (path.includes('career-refinement')) return { items: [{ collection, recordId: 'r3', versionId: 'v-r3', state: jobState, requestId: 'req', requirements: [] }] };
     if (path.includes('career-revisions')) return { view: 'career-revisions', collection, items: structuredClone(versions) };
@@ -156,4 +159,61 @@ it('retains the source check for other admins', async () => {
   approve();
   await screen.findByText(/Review the linked source/);
   expect(api.post).not.toHaveBeenCalled();
+});
+
+it.each(['dream_careers', 'future_directions'] as const)('runs one-time publication only for approved %s across pages', async collection => {
+  const versions = setup(collection, 105, 'queued', true);
+  const published = new Set<string>();
+  const original = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (path: string) => {
+    const id = path.split('/').at(-2)!;
+    if (path.endsWith('/versions') && published.has(id)) {
+      const saved = versions.find(v => v.recordId === id)!;
+      return { live: { ...saved, status: 'live', lockVersion: 3, promotedBy: 'staff',
+        content: { versionControl: { provisionalEnglish: true, liveVersionId: saved.id } } } };
+    }
+    return original(path);
+  });
+  api.post.mockImplementation(async (path, body, options) => {
+    if (path !== '/admin/content/approved-english-release' || body.collection !== collection ||
+        options.expectedUserId !== 'staff' || body.lockVersion !== 2 || body.batchId !== 'english-20270101') throw new Error();
+    published.add(body.recordId);
+    return { ...body, lockVersion: 3, status: 'live', provisional: true };
+  });
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  try {
+    fireEvent.click(await select(0));
+    const mode = screen.getByRole('button', { name: 'Publish provisional English' });
+    fireEvent.click(mode);
+    await select(2);
+    expect(screen.queryByRole('button', { name: 'Approve selected' })).toBeNull();
+    expect(screen.queryByLabelText('Select Name 1')).toBeNull();
+    fireEvent.click(screen.getByText('Select all results'));
+    await screen.findByText('2 selected');
+    fireEvent.click(screen.getByText('Publish selected'));
+    expect(confirm.mock.calls[0][0]).toMatch(/provisional label.*Pending sources stay pending.*translations are preserved/);
+    expect(mode).toHaveFocus();
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Publish selected'));
+    await screen.findByText(/2 published as provisional English/);
+    expect(published).toEqual(new Set(['r2', 'r104']));
+    expect(api.post).toHaveBeenCalledTimes(2);
+  } finally { confirm.mockRestore(); }
+});
+
+it('clears selected approvals when switching from strict to provisional publication', async () => {
+  setup('dream_careers');
+  fireEvent.click(screen.getByText('Publish English guides'));
+  fireEvent.click(await select(2));
+  fireEvent.click(screen.getByText('Publish provisional English'));
+  expect(screen.queryByText('Publish selected')).toBeNull();
+  expect(screen.getByText('Publish English guides')).toHaveAttribute('aria-pressed', 'false');
+  expect(api.post).not.toHaveBeenCalled();
+});
+
+it.each(['admin', 'editor'])('hides the one-time release from %s accounts', async role => {
+  api.role = role;
+  setup('dream_careers');
+  await screen.findByText('Name 1');
+  expect(screen.queryByText('Publish provisional English')).toBeNull();
 });

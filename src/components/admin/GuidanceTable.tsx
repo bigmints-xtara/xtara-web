@@ -60,7 +60,10 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   const retry = () => setAttempt(value => value + 1);
   const status = query.filters.status?.[0] ?? '';
 
-  const [publishing, setPublishing] = useState(false);
+  const [mode, setMode] = useState<'approve' | 'english' | 'provisional'>('approve');
+  const provisional = mode === 'provisional';
+  const publishing = mode !== 'approve';
+  const provisionalMode = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState(new Map<string, Revision>());
   const [progress, setProgress] = useState<number | 'selecting' | null>(null);
   const [result, setResult] = useState<{ count: number; issues: ApprovalIssue[] }>();
@@ -78,11 +81,12 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
     setResult(undefined);
     setSelectionError('');
     return () => { operation.current?.abort(); operation.current = null; };
-  }, [identity, query.search, status, publishing]);
+  }, [identity, query.search, status, mode]);
 
   function candidate(row: GuidanceRecord) {
     const item = revisions?.get(row.id);
     if (!canApprove || !item || item.refining || row.deletedAt || ['retired', 'archived'].includes(row.status)) return;
+    if (provisional) return role === 'super_admin' && item.status === 'approved' ? item : undefined;
     if (publishing) return !directions && item.status === 'approved' ? item : undefined;
     if (item.status === 'inReview' || (item.status === 'draft' && role === 'super_admin')) return item;
   }
@@ -135,13 +139,19 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
 
   async function processSelected() {
     if (!canApprove || !user || !selected.size || operation.current || !revisions) return;
-    if (publishing && !window.confirm(`Publish eligible English guides from ${selected.size} selected approved versions? Learners will see changes immediately. Guides with missing publication checks stay unpublished.`)) { releaseMode.current?.focus(); return; }
+    if (provisional) {
+      if (role !== 'super_admin') return;
+      if (!window.confirm(`Publish provisional English guidance for ${selected.size} approved ${directions ? 'career directions' : 'dream careers'}? Learners will see a provisional label immediately. Pending sources stay pending. Existing translations are preserved.`)) {
+        provisionalMode.current?.focus();
+        return;
+      }
+    } else if (publishing && !window.confirm(`Publish eligible English guides from ${selected.size} selected approved versions? Learners will see changes immediately. Guides with missing publication checks stay unpublished.`)) { releaseMode.current?.focus(); return; }
     const controller = new AbortController();
     operation.current = controller;
     setProgress(0);
     setResult(undefined);
     setSelectionError('');
-    const issues = await processSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress, publishing, role === 'super_admin');
+    const issues = await processSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress, provisional ? 'provisional' : publishing, role === 'super_admin');
     if (controller.signal.aborted) return;
     operation.current = null;
     setResult({ count: selected.size - issues.length, issues });
@@ -198,13 +208,16 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </NativeSelect>
     </div>
-    {canApprove && !directions && <div className="flex flex-wrap items-center gap-2 text-sm">
-      <Button size="sm" variant={publishing ? 'default' : 'outline'} type="button" ref={releaseMode} aria-pressed={publishing}
-        disabled={busy} onClick={() => setPublishing(value => !value)}>Publish English guides</Button>
-      {publishing && <span>Only approved versions with completed publication checks can go live.</span>}
+    {canApprove && (!directions || role === 'super_admin') && <div className="flex flex-wrap items-center gap-2 text-sm">
+      {!directions && <Button size="sm" variant={mode === 'english' ? 'default' : 'outline'} type="button" ref={releaseMode}
+        aria-pressed={mode === 'english'} disabled={busy} onClick={() => setMode(mode === 'english' ? 'approve' : 'english')}>Publish English guides</Button>}
+      {role === 'super_admin' && <Button size="sm" variant={provisional ? 'default' : 'outline'} type="button" ref={provisionalMode}
+        aria-pressed={provisional} disabled={busy} onClick={() => setMode(provisional ? 'approve' : 'provisional')}>Publish provisional English</Button>}
+      {mode === 'english' && <span>Only approved versions with completed publication checks can go live.</span>}
+      {provisional && <span className="basis-full">One-time release for approved versions only. Learners see a provisional label. Pending sources stay pending and existing translations are preserved.</span>}
     </div>}
     {result && <div ref={report} tabIndex={-1} role="status" className="rounded-md text-sm focus-visible:ring-2 focus-visible:ring-ring">
-      <p>{result.count} {publishing ? 'published in English' : 'approved'}. {result.issues.length ? result.issues.length + (result.issues.length === 1 ? ' needs attention. ' : ' need attention. ') : ''}{!publishing && 'Nothing published.'}</p>
+      <p>{result.count} {provisional ? 'published as provisional English' : publishing ? 'published in English' : 'approved'}. {result.issues.length ? result.issues.length + (result.issues.length === 1 ? ' needs attention. ' : ' need attention. ') : ''}{!publishing && 'Nothing published.'}</p>
       {result.issues.length > 0 && <ul className="mt-2 max-h-44 space-y-1 overflow-auto">
         {result.issues.map(issue => <li key={issue.recordId}>
           <Link className="font-medium underline" href={base + '/' + encodeURIComponent(issue.recordId)}>{issue.title}</Link> · {issue.reason}

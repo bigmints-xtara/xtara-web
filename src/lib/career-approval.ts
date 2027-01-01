@@ -1,3 +1,4 @@
+import { xtaraApi } from '@/lib/api/client';
 import { getReviewSnapshot } from './career-review-evidence';
 import { careerContentVersionsApi, isEnglishGuideRelease, isEnglishCatalogueGuideCandidate, type CareerContentVersion } from './career-content-versions';
 import { linkedSourceIds, isPublished, readSource } from './career-source-review';
@@ -77,16 +78,62 @@ async function publishEnglish(row: Revision, uid: string, signal: AbortSignal) {
   }
 }
 
+type ProvisionalResult = {
+  collection: CareerCollection;
+  recordId: string;
+  versionId: string;
+  status: 'live';
+  lockVersion: number;
+  provisional: true;
+};
+
+// The one-time release has its own signed approval and frozen batch checks on the server.
+// It never records source checks, changes existing approvals or retries a write.
+async function publishProvisional(collection: CareerCollection, row: Revision, uid: string, signal: AbortSignal) {
+  const { recordId, versionId, revision, updatedAt } = row;
+  const history = () => careerContentVersionsApi.history(collection, recordId, { expectedUserId: uid });
+  const { active } = await history();
+  if (signal.aborted) return;
+  if (!active || !uid || !updatedAt || row.status !== 'approved' || active.status !== 'approved' ||
+      active.id !== versionId || active.recordId !== recordId || active.collectionName !== collection ||
+      active.revision !== revision || active.updatedAt !== updatedAt || !active.approvedBy?.trim() ||
+      !active.approvedAt || !Number.isFinite(Date.parse(active.approvedAt)) ||
+      !Number.isSafeInteger(active.lockVersion) || active.lockVersion < 1) {
+    return 'Approval changed. Check the latest version.';
+  }
+  const nextLock = active.lockVersion + 1;
+  let invalidResponse = false;
+  try {
+    const result = await xtaraApi.post<ProvisionalResult>('/admin/content/approved-english-release',
+      { batchId: 'english-20270101', collection, recordId, versionId, lockVersion: active.lockVersion },
+      { expectedUserId: uid });
+    invalidResponse = result?.collection !== collection || result?.recordId !== recordId ||
+      result?.versionId !== versionId || result?.status !== 'live' || result?.provisional !== true ||
+      result?.lockVersion !== nextLock;
+  } catch {
+    // A lost response can still correspond to a committed release. Check the saved record.
+  }
+  const { live } = await history();
+  const control = live?.content?.versionControl as { provisionalEnglish?: boolean; liveVersionId?: string } | undefined;
+  if (invalidResponse || live?.status !== 'live' || live.id !== versionId || live.collectionName !== collection ||
+      live.recordId !== recordId || live.revision !== revision || live.promotedBy !== uid ||
+      live.approvedBy !== active.approvedBy || live.approvedAt !== active.approvedAt || live.lockVersion !== nextLock ||
+      control?.provisionalEnglish !== true || control.liveVersionId !== versionId) {
+    return 'Provisional publication unconfirmed. Check the live version and batch eligibility.';
+  }
+}
+
 export async function processSelection(collection: CareerCollection, selected: Revision[], uid: string,
-  signal: AbortSignal, progress: (completed: number) => void, publish = false, directApproval = false) {
-  if (publish && collection !== 'dream_careers') throw new Error('English publication requires dream careers.');
+  signal: AbortSignal, progress: (completed: number) => void, publish: boolean | 'provisional' = false, directApproval = false) {
+  if (publish === true && collection !== 'dream_careers') throw new Error('English publication requires dream careers.');
   let cursor = 0;
   let completed = 0;
   const issues: ApprovalIssue[] = [];
   async function worker() {
     while (!signal.aborted && cursor < selected.length) {
       const row = selected[cursor++];
-      const reason = await (publish ? publishEnglish(row, uid, signal) : approveSelected(collection, row, uid, signal, directApproval))
+      const reason = await (publish === 'provisional' ? publishProvisional(collection, row, uid, signal)
+        : publish ? publishEnglish(row, uid, signal) : approveSelected(collection, row, uid, signal, directApproval))
         .catch(() => 'Could not verify the version. Try again.');
       if (signal.aborted) return;
       if (reason) issues.push({ recordId: row.recordId, title: row.title, reason });
