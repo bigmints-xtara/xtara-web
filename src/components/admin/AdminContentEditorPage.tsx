@@ -13,6 +13,7 @@ import { linkedSourceIds, publishReviewedSource, sameSourceContent, useLinkedSou
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { saveGuideSourceChecks } from '@/lib/guide-source-checks';
 import { approveCareerVersion } from '@/lib/career-approval';
 import { canPublishContent, resolveAdminRole } from '@/lib/admin-access';
 import { adminContentApprovalApi } from '@/lib/admin-content-approval';
@@ -76,6 +77,7 @@ useEffect(() => {
 }, [recordId, contentType]);
 const [versionAction, setVersionAction] = useState<string | null>(null);
   const [versionHistory, setVersionHistory] = useState<CareerContentVersionHistory | null>(null);
+  const [checkedDraftLock, setCheckedDraftLock] = useState(0);
   const currentVersion = useRef<CareerContentVersion | null>(null);
   const [versionsLoading, setVersionsLoading] = useState(false);
   const [versionsError, setVersionsError] = useState('');
@@ -230,6 +232,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         draft,
         { ...draft.content, ...data, id: persistedId },
       );
+      currentVersion.current = saved;
       setUnsaved(null);
       setEntity(definition.config.fromFirestore(saved.content, persistedId));
       setPreviewVersion(null);
@@ -258,6 +261,29 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
     }
   };
 
+  const saveSourceChecks = async (ids: string[]) => {
+    if (!user?.uid || !mayApprove || !activeVersion || activeVersion.status !== 'draft' || unsaved ||
+      versionAction || savingDraft || versionsLoading || versionsError || historical || !definition || !persistedId) {
+      throw new Error('Open the latest saved draft as an Admin to check sources.');
+    }
+    setSavingDraft(true);
+    setActionMessage('');
+    setActionError('');
+    try {
+      const saved = await saveGuideSourceChecks(activeVersion, ids, user.uid);
+      if (currentVersion.current?.id !== saved.id || currentVersion.current.lockVersion !== activeVersion.lockVersion) {
+        throw new Error('The version changed. Reload the page to check the latest draft.');
+      }
+      currentVersion.current = saved;
+      setCheckedDraftLock(saved.lockVersion);
+      setVersionHistory(history => replaceVersion(history, saved));
+      setEntity(definition.config.fromFirestore(saved.content, persistedId));
+      setSavedAt(new Date());
+      setActionMessage(`Saved and verified ${ids.length} source ${ids.length === 1 ? 'check' : 'checks'} in the draft. The live guide is unchanged.`);
+    } finally {
+      setSavingDraft(false);
+    }
+  };
   const runVersionAction = async (action: 'create' | CareerVersionAction) => {
     if (!versionedCollection || !persistedId || unsaved || versionAction || savingDraft || versionsLoading || versionsError || historical) return;
     const approving = action === 'approve' || action === 'approve-english-guide';
@@ -487,9 +513,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
         {actionMessage && !unsaved && !historical ? <div className="mb-3 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><CheckCircle2 className="size-4" />{actionMessage}</div> : null}
         {actionError ? <div className="mb-3 rounded-md border border-destructive bg-destructive/5 px-3 py-2 text-sm text-foreground [overflow-wrap:anywhere]" role="alert">{actionError}</div> : null}
         <div aria-label="Content editor views" className={cn("flex flex-wrap gap-1", careerRecord && "max-sm:justify-between max-sm:gap-0 [&_button]:px-0.5 [&_svg]:hidden sm:[&_button]:px-3 sm:[&_svg]:block")} role="tablist">
-          {canEdit && <TabButton active={view === 'edit'} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />}
+          {canEdit && <TabButton active={view === 'edit'} disabled={savingDraft} icon={FilePenLine} label="Edit" onClick={() => selectTab('edit')} />}
           {locked && <TabButton active={view === 'changes'} icon={FileDiff} label="Changes" onClick={() => selectTab('changes')} />}
-          <TabButton active={view === 'preview'} disabled={!entity} icon={Eye} label={careerRecord ? "Details" : "Preview"} onClick={() => selectTab('preview')} />
+          <TabButton active={view === 'preview'} disabled={!entity || savingDraft} icon={Eye} label={careerRecord ? "Details" : "Preview"} onClick={() => selectTab('preview')} />
           {versionedCollection === 'dream_careers' && persistedId && <TabButton active={view === 'evidence'} disabled={!!unsaved || savingDraft} icon={ShieldCheck} label="Review evidence" compactLabel={careerRecord ? "Evidence" : undefined} onClick={() => selectTab('evidence')} />}
           {versionedCollection && persistedId && (
             <TabButton active={view === 'versions'} disabled={!!unsaved || savingDraft} icon={GitBranch} label="Versions" onClick={() => selectTab('versions')} />
@@ -504,7 +530,7 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
       ) : (
         <div className="min-h-0 flex-1">
           {(view === 'edit' || !!unsaved) && canEdit && (
-            <div inert={careerRecord && (savingDraft || !!versionAction)} hidden={view !== 'edit'} className="h-full" key={activeVersion?.id || persistedId || 'new'} role="tabpanel">
+            <div inert={careerRecord && (savingDraft || !!versionAction)} hidden={view !== 'edit'} className="h-full" key={activeVersion ? activeVersion.id + ':' + checkedDraftLock : persistedId || 'new'} role="tabpanel">
               {definition.renderEditor(entity, save, () => router.push(listHref), careerRecord ? setUnsaved : undefined)}
             </div>
           )}
@@ -523,7 +549,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
               {selectedPreviewEntity ? definition.renderPreview(selectedPreviewEntity) : null}
             </div>
           ) : view === 'evidence' && versionedCollection && persistedId ? (
-            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel directApproval={directApproval} userId={user?.uid} collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
+            versionsLoading ? <p role="status" className="p-5">Loading saved versions…</p> : versionsError ? <div role="alert" className="p-5">{versionsError}<Button onClick={() => { void loadVersions(); }} variant="outline">Retry versions</Button></div> : <CareerReviewEvidencePanel
+              sourceChecks={activeVersion ? { active: activeVersion, saving: savingDraft, save: saveSourceChecks } : undefined}
+              directApproval={directApproval} userId={user?.uid} collection={versionedCollection} recordId={persistedId} versions={versionHistory?.versions || []} mayRecord={mayApprove} onSnapshotMutation={(snapshot) => setVersionHistory((history) => updateReviewLock(history, snapshot))} />
           ) : (
             <VersionHistoryPanel
               error={versionsError}

@@ -103,5 +103,12 @@
     "gap": "Career revisions and linked sources do not own the separate overview release or its checksum and version lock.",
     "consumer": "Dream careers in Admin, Review evidence tab",
     "verification": "OverviewReleaseReview.test.tsx, authenticated API contract and compact review checks."
+  },
+  "src/components/admin/GuideSourceChecks.tsx#GuideSourceChecks": {
+    "purpose": "Compare saved claims with each original and save explicit checks on draft sources.",
+    "closest": "LinkedSourceReview and CareerReviewEvidencePanel with the shared Button, Input and disclosure pattern.",
+    "gap": "Library publication leaves embedded sources pending. Evidence recording requires a dated source check first.",
+    "consumer": "Web Admin Dream Careers evidence tab. Flutter has no Admin editor.",
+    "verification": "GuideSourceChecks.test.tsx and compact and desktop review in editor-english-publishing."
   }
 }

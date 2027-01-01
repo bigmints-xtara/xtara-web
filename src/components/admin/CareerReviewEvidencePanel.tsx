@@ -1,6 +1,8 @@
 'use client';
 import { fieldLabel, reviewFields, scopeLabel } from '@/lib/career-review-fields';
 import { publicationSummary } from '@/lib/career-publication-summary';
+import { GuideSourceChecks, originalAvailable, sourceState, type SourceCheckActions } from './GuideSourceChecks';
+import { canCheckGuide } from '@/lib/guide-source-checks';
 import OverviewReleaseReview from './OverviewReleaseReview';
 import type { CareerProfileSource } from '@/types/dream-career-student-guide';
 import { Input } from "@/components/ui/input";
@@ -13,29 +15,34 @@ import { getReviewSnapshot, recordReviewEvidence, revokeReviewEvidence, type Rev
 
 const lines = (value: string) => [...new Set(value.split('\n').map((item) => item.trim()).filter(Boolean))];
 const emptyScope = (): ReviewScope => ({ grades: [], locales: [], jurisdictions: [] });
-export default function CareerReviewEvidencePanel({ directApproval, userId, collection, recordId, versions, mayRecord, onSnapshotMutation }: {
+export default function CareerReviewEvidencePanel({ directApproval, userId, collection, recordId, versions, mayRecord, onSnapshotMutation, sourceChecks }: {
+  sourceChecks?: SourceCheckActions;
   directApproval?: boolean; userId?: string; collection: string; recordId: string; versions: CareerContentVersion[]; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void;
 }) {
   const [versionId, setVersionId] = useState(() => directApproval
     ? versions.find(version => version.status === 'inReview' || version.status === 'draft' || version.status === 'approved')?.id ?? ''
     : '');
   const englishGuide = isEnglishGuideRelease(versions.find(version => version.id === versionId));
+  const checks = sourceChecks && sourceChecks.active.id === versionId && sourceChecks.active.recordId === recordId &&
+    sourceChecks.active.collectionName === collection && canCheckGuide(sourceChecks.active) ? sourceChecks : undefined;
   return <section className="h-full space-y-5 overflow-y-auto p-4 sm:p-6" role="tabpanel">
     <h2 className="text-lg font-semibold">Publication checks</h2>
     <p className="text-sm text-muted-foreground">Record only what you checked in this version. Approval does not publish changes.</p>
     <label className="block text-sm font-medium">Content version
-      <NativeSelect className="mt-2 w-full" value={versionId} onChange={(event) => setVersionId(event.target.value)}>
+      <NativeSelect className="mt-2 w-full" disabled={sourceChecks?.saving} value={versionId} onChange={(event) => setVersionId(event.target.value)}>
         <option value="">Choose a version to review</option>
         {versions.map((version) => <option key={version.id} value={version.id}>Version {version.revision} · {version.status === 'inReview' ? 'In review' : version.status[0].toUpperCase() + version.status.slice(1)}</option>)}
       </NativeSelect>
     </label>
     {!versions.length ? <p>No saved versions are available. Create a content draft first.</p> : null}
     {englishGuide ? <p className="text-sm text-muted-foreground">This release publishes the English guide only. Existing translations are preserved.</p> : null}
-    {versionId ? <VersionEvidence directApproval={directApproval} key={versionId} target={{ collection, recordId, versionId, ...(englishGuide ? { scope: 'english-guide' } : {}) }} mayRecord={mayRecord} onSnapshotMutation={onSnapshotMutation} /> : null}
+    {versionId ? <VersionEvidence directApproval={directApproval} key={[userId, versionId, mayRecord, checks?.active.status, checks?.active.status === 'draft' ? checks.active.lockVersion : ''].join(':')}
+      checks={checks} signedIn={!!userId} target={{ collection, recordId, versionId, ...(englishGuide ? { scope: 'english-guide' } : {}) }} mayRecord={mayRecord} onSnapshotMutation={onSnapshotMutation} /> : null}
     {collection === 'dream_careers' && userId && <OverviewReleaseReview key={userId + ':' + recordId} careerId={recordId} userId={userId} mayPublish={mayRecord} />}
   </section>;
 }
-function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation }: { directApproval?: boolean; target: ReviewTarget; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void }) {
+function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation, checks, signedIn }: { checks?: SourceCheckActions; signedIn: boolean; directApproval?: boolean; target: ReviewTarget; mayRecord: boolean; onSnapshotMutation?: (snapshot: ReviewSnapshot) => void }) {
+  const [now] = useState(() => Date.now());
   const [snapshot, setSnapshot] = useState<ReviewSnapshot | null>(null);
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -110,11 +117,13 @@ function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation
     <div className="rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-muted-foreground">Saved version · {snapshot.status === 'inReview' ? 'In review' : snapshot.status[0].toUpperCase() + snapshot.status.slice(1)}</span>
-        <Button size="sm" disabled={busy} onClick={reload} variant="link">Refresh</Button>
+        <Button size="sm" disabled={busy || checks?.saving} onClick={reload} variant="link">Refresh</Button>
       </div>
       <h3 className="font-medium">{snapshot.coverage.complete ? 'Reviews complete' : 'Before publishing'}</h3>
       {!snapshot.coverage.complete && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{publicationSummary(snapshot).map(task => <li key={task}>{task}</li>)}</ul>}
     </div>
+    {checks && <GuideSourceChecks key={snapshot.contentChecksum} actions={checks} snapshot={snapshot}
+      mayCheck={mayRecord && signedIn} references={references} />}
     <details className="rounded-lg border p-4">
       <summary className="cursor-pointer font-medium">Saved text by language</summary>
       <dl className="mt-3 max-h-96 space-y-3 overflow-auto text-sm">
@@ -152,11 +161,11 @@ function VersionEvidence({ directApproval, target, mayRecord, onSnapshotMutation
         {!references.length && <p>No sources in this saved guide.</p>}
         {references.map(source => <div key={source.id} className="flex flex-wrap items-center justify-between gap-2">
           <label className="flex min-w-0 items-center gap-2 [overflow-wrap:anywhere]">
-            <Input type="checkbox" checked={sources.includes(source.id)}
+            <Input type="checkbox" disabled={!!checks && sourceState(source, now) !== 'Reviewed'} checked={sources.includes(source.id)}
               onChange={event => { setReadSnapshot(false); setSources(event.target.checked ? [...sources, source.id] : sources.filter(id => id !== source.id)); }} />
-            {source.label} · {source.organization}
+            {source.label} · {source.organization}{checks && ' · ' + sourceState(source, now)}
           </label>
-          {/^https?:\/\//i.test(source.url) && <a className="underline" href={source.url} rel="noopener noreferrer" target="_blank">Open original</a>}
+          {originalAvailable(source) && <a className="underline" href={source.url} rel="noopener noreferrer" target="_blank">Open original</a>}
         </div>)}
       </fieldset>
       <Notes label="Supported claims (one per line)" value={claims} onChange={setClaims} hint="Describe the specific statements you checked." />

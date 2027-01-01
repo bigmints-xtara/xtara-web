@@ -63,14 +63,15 @@ function basePath(contentType: string, recordId: string): string {
 }
 
 export const careerContentVersionsApi = {
-  history: (contentType: string, recordId: string) =>
-    xtaraApi.get<CareerContentVersionHistory>(basePath(contentType, recordId), { cache: 'no-store' }),
+  history: (contentType: string, recordId: string, identity?: { expectedUserId: string; onServerDate?: (value: string | null) => void }) =>
+    xtaraApi.get<CareerContentVersionHistory>(basePath(contentType, recordId), { cache: 'no-store', ...identity }),
   createDraft: (contentType: string, recordId: string) =>
     xtaraApi.post<CareerContentVersion>(basePath(contentType, recordId)),
-  saveDraft: (contentType: string, recordId: string, version: CareerContentVersion, content: Record<string, unknown>) =>
+  saveDraft: (contentType: string, recordId: string, version: CareerContentVersion, content: Record<string, unknown>, expectedUserId?: string) =>
     xtaraApi.patch<CareerContentVersion>(
       `${basePath(contentType, recordId)}/${encodeURIComponent(version.id)}`,
       { content, lockVersion: version.lockVersion },
+      ...(expectedUserId ? [{ expectedUserId }] as const : []),
     ),
   action: (contentType: string, recordId: string, version: CareerContentVersion, action: CareerVersionAction, expectedUserId?: string) =>
     xtaraApi.post<CareerContentVersion>(

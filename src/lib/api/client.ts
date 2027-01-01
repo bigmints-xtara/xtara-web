@@ -20,7 +20,7 @@ type ApiEnvelope<T> =
   | { success: true; data?: T; user?: T; authenticated?: boolean; requestId?: string }
   | T;
 
-export type XtaraRequestOptions = RequestInit & { expectedUserId?: string };
+export type XtaraRequestOptions = RequestInit & { expectedUserId?: string; onServerDate?: (value: string | null) => void };
 type XtaraRequestInit = Omit<XtaraRequestOptions, "body"> & { body?: unknown };
 
 async function authHeader(expectedUserId?: string): Promise<Record<string, string>> {
@@ -55,7 +55,7 @@ function unwrap<T>(payload: ApiEnvelope<T>): T {
 }
 
 export async function apiRequest<T>(path: string, init: XtaraRequestInit = {}): Promise<T> {
-  const { body, expectedUserId, ...requestInit } = init;
+  const { body, expectedUserId, onServerDate, ...requestInit } = init;
   const headers = new Headers(requestInit.headers);
   if (!headers.has("Content-Type") && body !== undefined) {
     headers.set("Content-Type", "application/json");
@@ -103,6 +103,7 @@ export async function apiRequest<T>(path: string, init: XtaraRequestInit = {}): 
     throw new XtaraApiError(message, response.status, requestId || error?.requestId, error?.details);
   }
 
+  onServerDate?.(response.headers.get("Date"));
   const result = unwrap<T>(payload as ApiEnvelope<T>);
   if (typeof window !== 'undefined' && /^(POST|PUT|PATCH|DELETE)$/i.test(init.method ?? '') &&
       /^(?:\/api\/v1)?\/(?:me|assessment|auth)(?:[/?]|$)/.test(path)) {

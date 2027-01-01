@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -269,6 +269,49 @@ describe('AdminContentEditorPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm action' }));
     await screen.findByText('Source published and verified.');
     expect(service.publish).toHaveBeenCalledWith('source');
+  });
+
+  it('refreshes the evidence tab and edit state from a verified source save without approving the draft', async () => {
+    auth.useAuth.mockReturnValue({ user: { uid: 'reviewer' }, userProfile: { adminRole: 'super_admin' } });
+    const live = { ...createEmptyDreamCareer(), id: 'designer', status: 'published', published: true };
+    const source = { id: 'example', label: 'Design handbook', organization: 'School', url: 'https://example.org/design', reviewStatus: 'pending' };
+    const guide = {
+      careerId: 'designer', schemaVersion: 1, locale: 'en', sources: [source],
+      provenance: { sourceVersion: 'editor-123abcd-' + 'd'.repeat(64), sourceIds: ['example'] },
+      aboutCareer: { whatYouDo: 'Study how people use screens.', whyItMatters: '', activities: [], dayInLife: [], earnings: [], notablePeople: [], relatedCareerIds: [] },
+      howToGetThere: { subjects: [], educationRoutes: [], firstJobBridge: [], careerProgression: [], employerLinkIds: [], opportunityQuery: { careerId: 'designer' } },
+      whatYouCanDoNow: { learningResourceIds: [], skills: [], tools: [], entranceExams: [], starterActivity: null }, additionalTopics: [],
+    };
+    const active = { id: 'v2', recordId: 'designer', collectionName: 'dream_careers', revision: 2, status: 'draft',
+      lockVersion: 7, content: { ...live, studentGuide: guide } };
+    const date = '2025-11-02T08:00:00.000Z';
+    const updated = { ...guide, sources: [{ ...source, reviewStatus: 'reviewed', lastVerifiedAt: date }] };
+    const saved = { ...active, updatedBy: 'reviewer', lockVersion: 8, content: { ...live, studentGuide: updated } };
+    const snapshot = { versionId: 'v2', contentChecksum: 'digest', receipts: [], coverage: { complete: false, blockers: [] },
+      allowedScopes: { grades: ['grade8'], locales: ['en'], jurisdictions: ['Kerala'] } };
+    service.getById.mockResolvedValue(live);
+    versions.history.mockResolvedValueOnce({ active, versions: [active] })
+      .mockImplementationOnce((_type, _id, options) => {
+        options.onServerDate(date);
+        return { active, versions: [active] };
+      }).mockResolvedValue({ active: saved, versions: [saved] });
+    versions.saveDraft.mockResolvedValue(saved);
+    evidence.getReviewSnapshot.mockResolvedValueOnce({ ...snapshot, ...active })
+      .mockResolvedValue({ ...snapshot, ...saved, contentChecksum: 'saved' });
+    render(<AdminContentEditorPage contentType="dream-careers" recordId="designer" />);
+    await screen.findByRole('button', { name: 'Approve version' });
+    fireEvent.click(screen.getByRole('tab', { name: /Evidence/i }));
+    const panel = within(await screen.findByRole('region', { name: 'Guide sources' }));
+    fireEvent.click(panel.getByText('Design handbook · Pending'));
+    fireEvent.click(panel.getByRole('link'));
+    fireEvent.click(panel.getByRole('checkbox'));
+    fireEvent.click(panel.getByRole('button', { name: 'Save source checks (1)' }));
+    expect(await screen.findByText('Design handbook · Reviewed')).toBeVisible();
+    expect(versions.saveDraft).toHaveBeenCalledWith('dream_careers', 'designer', active, saved.content, 'reviewer');
+    expect(versions.action).not.toHaveBeenCalled();
+    expect(evidence.recordReviewEvidence).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Edit' }));
+    expect(screen.getByText('Sources marked reviewed')).toBeInTheDocument();
   });
 
   it('uses the advanced receipt lock when approving the same content version', async () => {
