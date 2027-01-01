@@ -13,6 +13,7 @@ import { linkedSourceIds, publishReviewedSource, sameSourceContent, useLinkedSou
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { approveCareerVersion } from '@/lib/career-approval';
 import { canPublishContent, resolveAdminRole } from '@/lib/admin-access';
 import { adminContentApprovalApi } from '@/lib/admin-content-approval';
 import {
@@ -556,21 +557,6 @@ function hasPromotedVersionIdentity(canonical: AdminEntity | null, promoted: Car
     && (versionControl as { liveVersionId?: unknown }).liveVersionId === promoted.id
     && (versionControl as { revision?: unknown }).revision === promoted.revision,
   );
-}
-
-// Keep both audited transitions behind one decision. Never approve a different revision.
-async function approveCareerVersion(version: CareerContentVersion, action: 'approve' | 'approve-english-guide', userId?: string) {
-  const { collectionName, recordId } = version;
-  let target = version;
-  if (version.status === 'draft') {
-    target = await careerContentVersionsApi.action(collectionName, recordId, version, 'submit', userId);
-    if (target.lockVersion !== version.lockVersion + 1) throw new Error('The draft changed. Check the latest version.');
-  }
-  if (target.status !== 'inReview' || target.id !== version.id || target.revision !== version.revision ||
-      target.recordId !== recordId || target.collectionName !== collectionName) {
-    throw new Error('The draft changed. Check the latest version.');
-  }
-  await careerContentVersionsApi.action(collectionName, recordId, target, action, userId);
 }
 
 function VersionActions({ active, busy, mayApprove, onAction, careerRecord, directApproval }: {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Ellipsis, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,9 @@ import { requests, stateLabels, type CareerCollection } from '@/lib/career-refin
 import { loadRevisions, revisionLabels } from '@/lib/career-revisions';
 import { languages, locales, summaryState, type GuidanceRecord } from '@/lib/guidance-languages';
 import { AdminService } from '@/lib/services/adminService';
+import { resolveAdminRole } from '@/lib/admin-access';
+import { approveSelection, type ApprovalIssue } from '@/lib/career-approval';
+import type { Revision } from '@/lib/career-revisions';
 import { cn } from '@/lib/utils';
 
 const statuses: Record<string, string> = { published: 'Published', draft: 'Draft', inReview: 'In review', archived: 'Archived' };
@@ -29,14 +32,17 @@ async function currentWork(collection: CareerCollection, signal: AbortSignal) {
   const byVersion = new Map(jobs.filter(job => job.collection === collection).map(job => [job.versionId, job]));
   return new Map(versions.map(version => {
     const job = byVersion.get(version.versionId);
-    const state = job && job.recordId === version.recordId && version.status === 'draft' && job.state !== 'inReview'
+    const refining = job && job.recordId === version.recordId && version.status === 'draft' && job.state !== 'inReview';
+    const state = refining
       ? (job.state === 'queued' ? 'Queued' : stateLabels[job.state]) : revisionLabels[version.status];
-    return [version.recordId, 'v' + version.revision + ' · ' + state];
+    return [version.recordId, { ...version, refining, label: 'v' + version.revision + ' · ' + state }];
   }));
 }
 
 export default function GuidanceTable({ collection }: { collection: CareerCollection }) {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
+  const role = resolveAdminRole(userProfile);
+  const canApprove = !!user && (role === 'super_admin' || role === 'admin');
   const directions = collection === 'future_directions';
   const title = directions ? 'Career directions' : 'Dream careers';
   const base = directions ? '/admin/future-directions' : '/admin/dream-careers';
@@ -45,13 +51,96 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   }, { sortFields: ['title'] }, base);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState<{ key: string; data?: AdminTableResult<GuidanceRecord> }>();
-  const [work, setWork] = useState<{ key: string; data?: Map<string, string> }>();
-  const workKey = JSON.stringify([user?.uid, collection, attempt]);
+  const [work, setWork] = useState<{ key: string; data?: Awaited<ReturnType<typeof currentWork>> }>();
+  const identity = JSON.stringify([user?.uid, role, collection]);
+  const workKey = JSON.stringify([identity, attempt]);
   const key = JSON.stringify([workKey, query]);
   const data = list?.key === key ? list.data : undefined;
   const revisions = work?.key === workKey ? work.data : undefined;
   const retry = () => setAttempt(value => value + 1);
   const status = query.filters.status?.[0] ?? '';
+
+  const [selected, setSelected] = useState(new Map<string, Revision>());
+  const [progress, setProgress] = useState<number | 'selecting' | null>(null);
+  const [result, setResult] = useState<{ count: number; issues: ApprovalIssue[] }>();
+  const [selectionError, setSelectionError] = useState('');
+  const operation = useRef<AbortController | null>(null);
+  const busy = progress !== null;
+  useEffect(() => {
+    setSelected(new Map());
+    setProgress(null);
+    setResult(undefined);
+    setSelectionError('');
+    return () => { operation.current?.abort(); operation.current = null; };
+  }, [identity, query.search, status]);
+
+  function candidate(row: GuidanceRecord) {
+    const item = revisions?.get(row.id);
+    if (!canApprove || !item || item.refining || row.deletedAt || ['retired', 'archived'].includes(row.status)) return;
+    if (item.status === 'inReview' || (item.status === 'draft' && role === 'super_admin')) return item;
+  }
+  const page = data?.items.flatMap(row => candidate(row) ?? []) ?? [];
+  const checked = page.filter(item => selected.has(item.recordId)).length;
+  function toggle(items: Revision[], include: boolean) {
+    setResult(undefined);
+    setSelectionError('');
+    setSelected(before => {
+      const next = new Map(before);
+      for (const item of items) {
+        if (include) next.set(item.recordId, item);
+        else next.delete(item.recordId);
+      }
+      return next;
+    });
+  }
+
+  async function selectAll() {
+    if (!data || !revisions || operation.current) return;
+    if (data.totalPages === 1) { toggle(page, true); return; }
+    const controller = new AbortController();
+    operation.current = controller;
+    setProgress('selecting');
+    setSelectionError('');
+    setResult(undefined);
+    try {
+      const service = directions ? new AdminService(futureDirectionsConfig) : new AdminService(curatedDreamCareersConfig);
+      const seen = new Set<string>();
+      const next = new Map<string, Revision>();
+      for (let i = 1; i <= Math.ceil(data.total / 100); i++) {
+        const batch = await service.getTable({ ...query, pageSize: 100, page: i });
+        if (controller.signal.aborted) return;
+        if (batch.total !== data.total || batch.page !== i) throw new Error();
+        for (const row of batch.items) {
+          seen.add(row.id);
+          const item = candidate(row);
+          if (item) next.set(row.id, item);
+        }
+      }
+      if (seen.size !== data.total) throw new Error();
+      setSelected(next);
+      if (!next.size) setSelectionError('No versions are available to approve.');
+    } catch {
+      if (!controller.signal.aborted) setSelectionError('Could not select all results. Try again.');
+    } finally {
+      if (!controller.signal.aborted) { operation.current = null; setProgress(null); }
+    }
+  }
+
+  async function approve() {
+    if (!canApprove || !user || !selected.size || operation.current || !revisions) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setProgress(0);
+    setResult(undefined);
+    setSelectionError('');
+    const issues = await approveSelection(collection, [...selected.values()], user.uid, controller.signal, setProgress);
+    if (controller.signal.aborted) return;
+    operation.current = null;
+    setResult({ count: selected.size - issues.length, issues });
+    setSelected(new Map());
+    setProgress(null);
+    retry();
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,15 +181,23 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
     <div className="grid grid-cols-[minmax(0,1fr)_8.25rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
       <div className="relative min-w-0">
         <Search className="absolute left-3 top-3 size-4 text-muted-foreground" aria-hidden />
-        <Input type="search" className="h-10 pl-9" aria-label={'Search ' + title.toLowerCase()} placeholder="Search"
+        <Input type="search" disabled={busy} className="h-10 pl-9" aria-label={'Search ' + title.toLowerCase()} placeholder="Search"
           value={query.search} onChange={event => setQuery({ ...query, page: 1, search: event.target.value })} />
       </div>
-      <NativeSelect className="w-full px-2 text-sm" aria-label="Publication status" value={status}
+      <NativeSelect disabled={busy} className="w-full px-2 text-sm" aria-label="Publication status" value={status}
         onChange={event => setQuery({ ...query, page: 1, filters: event.target.value ? { status: [event.target.value] } : {} })}>
         <option value="">All statuses</option>
         {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </NativeSelect>
     </div>
+    {result && <div role="status" className="text-sm">
+      <p>{result.count} approved. {result.issues.length ? result.issues.length + (result.issues.length === 1 ? ' needs attention. ' : ' need attention. ') : ''}Nothing published.</p>
+      {result.issues.length > 0 && <ul className="mt-2 max-h-44 space-y-1 overflow-auto">
+        {result.issues.map(issue => <li key={issue.recordId}>
+          <Link className="font-medium underline" href={base + '/' + encodeURIComponent(issue.recordId)}>{issue.title}</Link> · {issue.reason}
+        </li>)}
+      </ul>}
+    </div>}
     {list?.key !== key ? <p role="status">Loading {title.toLowerCase()}…</p> : !data ?
       <p role="alert">Could not load {title.toLowerCase()}. <Button variant="outline" onClick={retry}>Try again</Button></p> :
       !data.items.length ? <div className="space-y-3 border-t py-10 text-center text-sm">
@@ -108,8 +205,30 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         {(query.search || status || query.page > 1) && <Button variant="outline" onClick={() => setQuery({ ...query, page: 1, search: '', filters: {} })}>Reset filters</Button>}
       </div> : <>
         {work?.key === workKey && !revisions && <p role="alert" className="text-sm">Revision status unavailable. <Button variant="outline" size="sm" onClick={retry}>Retry</Button></p>}
+        {canApprove && revisions && (page.length > 0 || selected.size > 0 || data.totalPages > 1) && (
+          <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 bg-background py-1 text-sm">
+            {selected.size > 0 && <span role="status" className="tabular-nums">{typeof progress === 'number'
+              ? `Approving ${progress} of ${selected.size}…` : `${selected.size} selected`}</span>}
+            {(data.totalPages > 1 || checked < page.length) && <Button variant="link" size="sm" className="px-0 text-foreground" disabled={busy} onClick={selectAll}>
+              {progress === 'selecting' ? 'Selecting…' : data.totalPages > 1 ? 'Select all results' : 'Select all'}
+            </Button>}
+            {selected.size > 0 && <>
+              <Button variant="ghost" size="sm" disabled={busy} onClick={() => toggle([...selected.values()], false)}>Clear</Button>
+              <Button size="sm" disabled={busy} className="ml-auto" onClick={approve}>Approve selected</Button>
+            </>}
+          </div>
+        )}
+        {selectionError && <p role="alert" className="text-sm">{selectionError}</p>}
         <Table aria-label={title} className="table-fixed border-y">
           <TableHeader><TableRow>
+            {canApprove && <TableHead className="w-10 p-0">
+              <label className="flex size-10 items-center justify-center">
+                <Input type="checkbox" aria-label="Select all eligible versions on this page"
+                  ref={input => { if (input) input.indeterminate = checked > 0 && checked < page.length; }}
+                  disabled={busy || !page.length} checked={checked > 0 && checked === page.length}
+                  onChange={event => toggle(page, event.target.checked)} />
+              </label>
+            </TableHead>}
             <TableHead className="pl-1">{directions ? 'Direction' : 'Career'}</TableHead>
             <TableHead className="w-28 px-1 sm:w-32">Status</TableHead>
             <TableHead className="hidden w-44 px-1 md:table-cell">Version</TableHead>
@@ -118,7 +237,8 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
           </TableRow></TableHeader>
           <TableBody>{data.items.map(row => {
             const state = row.deletedAt || row.status === 'retired' ? 'archived' : row.status;
-            const version = revisions?.get(row.id) ?? (revisions ? 'v' + (row.versionControl?.revision ?? row.version) : '—');
+            const item = candidate(row);
+            const version = revisions?.get(row.id)?.label ?? (revisions ? 'v' + (row.versionControl?.revision ?? row.version) : '—');
             const mapped = <span className="flex flex-wrap gap-x-2 text-xs">
               {locales.map(locale => {
                 const coverage = summaryState(row, locale);
@@ -128,7 +248,13 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
                 </span>;
               })}
             </span>;
-            return <TableRow key={row.id} className="group relative focus-within:bg-muted/60">
+            return <TableRow key={row.id} data-state={selected.has(row.id) ? 'selected' : undefined} className="group relative focus-within:bg-muted/60">
+              {canApprove && <TableCell className="relative z-10 p-0">
+                {item && <label className="flex size-10 cursor-pointer items-center justify-center">
+                  <Input type="checkbox" aria-label={'Select ' + (row.translations?.en?.title || item.title)}
+                    disabled={busy} checked={selected.has(row.id)} onChange={event => toggle([item], event.target.checked)} />
+                </label>}
+              </TableCell>}
               <TableCell className="py-3 pl-1 pr-2">
                 <Link className="font-medium [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:underline group-hover:underline underline-offset-4"
                   href={base + '/' + encodeURIComponent(row.id)}>{row.translations?.en?.title || row.slug || row.id}</Link>
@@ -145,9 +271,9 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
           })}</TableBody>
         </Table>
         {data.totalPages > 1 && <div className="flex items-center justify-between gap-2 text-sm">
-          <Button variant="outline" size="sm" disabled={data.page <= 1} onClick={() => setQuery({ ...query, page: data.page - 1 })}>Previous</Button>
+          <Button variant="outline" size="sm" disabled={busy || data.page <= 1} onClick={() => setQuery({ ...query, page: data.page - 1 })}>Previous</Button>
           <span>{data.page} of {data.totalPages}</span>
-          <Button variant="outline" size="sm" disabled={data.page >= data.totalPages} onClick={() => setQuery({ ...query, page: data.page + 1 })}>Next</Button>
+          <Button variant="outline" size="sm" disabled={busy || data.page >= data.totalPages} onClick={() => setQuery({ ...query, page: data.page + 1 })}>Next</Button>
         </div>}
       </>}
   </div>;
