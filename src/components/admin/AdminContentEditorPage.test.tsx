@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { useRouter } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { xtaraApi } from '@/lib/api/client';
 import type { Story } from '@/types/admin';
 
 const service = vi.hoisted(() => ({
@@ -103,6 +104,22 @@ describe('AdminContentEditorPage', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(approval.approve).not.toHaveBeenCalled();
   });
+  it('distinguishes the draft from an unpublished version in the editor', async () => {
+    const content = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published', published: true };
+    const live = { id: 'v3', recordId: 'doctor', revision: 3, status: 'live', content, updatedAt: '2026-12-11' };
+    const active = { ...live, id: 'v4', status: 'draft', revision: 4 };
+    auth.useAuth.mockReturnValue({ user: { uid: 'admin' }, userProfile: { adminRole: 'super_admin' } });
+    service.getById.mockResolvedValue(content);
+    versions.history.mockResolvedValue({ active, live, versions: [active, live] });
+    const get = vi.spyOn(xtaraApi, 'get').mockResolvedValue({ stamp: 'latest',
+      rows: [{ id: 'doctor', title: 'Doctor', revision: 3, hidden: true, score: 55, required: [], fields: [] }] });
+    try {
+      render(<AdminContentEditorPage contentType="dream-careers" recordId="doctor" />);
+      expect(await screen.findByText(/Version 4 · Unpublished v3/)).toBeVisible();
+      expect(screen.queryByText(/Live v3/)).toBeNull();
+    } finally { get.mockRestore(); }
+  });
+
   it('opens the submitted revision and separates earlier previews from the active decision', async () => {
     const content = { ...createEmptyDreamCareer(), id: 'doctor', status: 'published', published: true };
     const live = { id: 'v1', recordId: 'doctor', revision: 1, status: 'live', content, updatedAt: '2026-12-11' };

@@ -7,6 +7,8 @@ export const XTARA_API_OPERATIONS = {
   "postAdminAiReviewContentBatch": { method: "POST", path: "/api/v1/admin/ai/review-content/batch", authenticated: true },
   "getAdminAnalytics": { method: "GET", path: "/api/v1/admin/analytics", authenticated: true },
   "postAdminCareerCatalogBasicsRelease": { method: "POST", path: "/api/v1/admin/career-catalog/basics-release", authenticated: true },
+  "getAdminCareerCatalogConfidence": { method: "GET", path: "/api/v1/admin/career-catalog/confidence", authenticated: true },
+  "postAdminCareerCatalogConfidence": { method: "POST", path: "/api/v1/admin/career-catalog/confidence", authenticated: true },
   "postAdminCareerCatalogCoreEnglishRelease": { method: "POST", path: "/api/v1/admin/career-catalog/core-english-release", authenticated: true },
   "getAdminCareerCatalogMvpReadiness": { method: "GET", path: "/api/v1/admin/career-catalog/mvp-readiness", authenticated: true },
   "getAdminCareerCatalogRelationshipAmendments": { method: "GET", path: "/api/v1/admin/career-catalog/relationship-amendments", authenticated: true },

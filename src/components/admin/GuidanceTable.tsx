@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ConfidenceScore, ConfidenceTable, useConfidence, visibilityLabel } from './CareerConfidence';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Ellipsis, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,8 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   const [work, setWork] = useState<{ key: string; data?: Awaited<ReturnType<typeof currentWork>> }>();
   const identity = JSON.stringify([user?.uid, role, collection]);
   const workKey = JSON.stringify([identity, attempt]);
+  const [scoring, setScoring] = useState(false);
+  const confidence = useConfidence(directions ? undefined : user?.uid, workKey);
   const key = JSON.stringify([workKey, query]);
   const data = list?.key === key ? list.data : undefined;
   const revisions = work?.key === workKey ? work.data : undefined;
@@ -63,6 +66,7 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
   const [mode, setMode] = useState<'approve' | 'english' | 'provisional'>('approve');
   const provisional = mode === 'provisional';
   const publishing = mode !== 'approve';
+  const hasApproved = revisions && Array.from(revisions.values()).some(item => item.status === 'approved');
   const provisionalMode = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState(new Map<string, Revision>());
   const [progress, setProgress] = useState<number | 'selecting' | null>(null);
@@ -196,6 +200,8 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         </DropdownMenu>
       </div>
     </header>
+    {scoring && !directions && user ? <ConfidenceTable key={identity} confidence={confidence} uid={user.uid}
+      canChange={role === 'super_admin'} onBack={() => { setScoring(false); retry(); }} /> : <>
     <div className="grid grid-cols-[minmax(0,1fr)_8.25rem] gap-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
       <div className="relative min-w-0">
         <Search className="absolute left-3 top-3 size-4 text-muted-foreground" aria-hidden />
@@ -208,7 +214,13 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
         {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </NativeSelect>
     </div>
-    {canApprove && (!directions || role === 'super_admin') && <div className="flex flex-wrap items-center gap-2 text-sm">
+    {!directions && user && <div className="flex items-center gap-2 text-sm">
+      <Button variant="outline" size="sm" disabled={busy || !!selected.size} onClick={() => {setMode('approve');setScoring(true);}}>
+        Confidence{confidence.data ? ' · '+confidence.data.rows.filter(row=>row.weak && !row.hidden).length+' need work' : ''}
+      </Button>
+      {confidence.failed && <Button variant="link" size="sm" onClick={confidence.retry}>Retry scores</Button>}
+    </div>}
+    {canApprove && (publishing || hasApproved) && (!directions || role === 'super_admin') && <div className="flex flex-wrap items-center gap-2 text-sm">
       {!directions && <Button size="sm" variant={mode === 'english' ? 'default' : 'outline'} type="button" ref={releaseMode}
         aria-pressed={mode === 'english'} disabled={busy} onClick={() => setMode(mode === 'english' ? 'approve' : 'english')}>Publish English guides</Button>}
       {role === 'super_admin' && <Button size="sm" variant={provisional ? 'default' : 'outline'} type="button" ref={provisionalMode}
@@ -262,6 +274,7 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
             <TableHead className="w-5 px-0"><span className="sr-only">Open</span></TableHead>
           </TableRow></TableHeader>
           <TableBody>{data.items.map(row => {
+            const score = confidence.data?.rows.find(item => item.id === row.id);
             const state = row.deletedAt || row.status === 'retired' ? 'archived' : row.status;
             const item = candidate(row);
             const version = revisions?.get(row.id)?.label ?? (revisions ? 'v' + (row.versionControl?.revision ?? row.version) : '—');
@@ -285,9 +298,10 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
                 <Link className="font-medium [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:underline group-hover:underline underline-offset-4"
                   href={base + '/' + encodeURIComponent(row.id)}>{row.translations?.en?.title || row.slug || row.id}</Link>
                 <div className="mt-1 sm:hidden">{mapped}</div>
+                {score && <div className="text-xs text-muted-foreground"><ConfidenceScore compact row={score}/> · {score.provisional ? 'Provisional' : score.complete ? 'Sources reviewed' : 'Review pending'}</div>}
               </TableCell>
               <TableCell className="px-1">
-                <span className="inline-flex items-center gap-2 text-sm"><span aria-hidden className={cn('size-1.5 rounded-full bg-muted-foreground', state === 'published' && 'bg-emerald-600 dark:bg-emerald-400', state === 'inReview' && 'bg-amber-500')} />{statuses[state] ?? state}</span>
+                <span className="inline-flex items-center gap-2 text-sm"><span aria-hidden className={cn('size-1.5 rounded-full bg-muted-foreground', state === 'published' && (directions || (score && !score.hidden)) && 'bg-emerald-600 dark:bg-emerald-400', state === 'inReview' && 'bg-amber-500')} />{!directions && state === 'published' ? visibilityLabel(score, !!confidence.data || confidence.failed) : statuses[state] ?? state}</span>
                 <div className="text-xs text-muted-foreground md:hidden">{version}</div>
               </TableCell>
               <TableCell className="hidden px-1 text-sm text-muted-foreground md:table-cell">{version}</TableCell>
@@ -302,5 +316,6 @@ export default function GuidanceTable({ collection }: { collection: CareerCollec
           <Button variant="outline" size="sm" disabled={busy || data.page >= data.totalPages} onClick={() => setQuery({ ...query, page: data.page + 1 })}>Next</Button>
         </div>}
       </>}
+    </>}
   </div>;
 }

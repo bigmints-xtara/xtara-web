@@ -1,4 +1,18 @@
 {
+  "src/components/admin/CareerConfidence.tsx#ConfidenceScore": {
+    "purpose": "Show the evidence points for one English guide version without certifying its sources.",
+    "closest": "Button, existing Radix dialog and admin evidence panel",
+    "gap": "The evidence panel records reviews. This read-only breakdown explains version-specific points, coverage and required fields.",
+    "consumer": "Dream careers list and editor on web. No Flutter admin route.",
+    "verification": "CareerConfidence tests and compact and desktop score dialog captures."
+  },
+  "src/components/admin/CareerConfidence.tsx#ConfidenceTable": {
+    "purpose": "Sort by evidence score and preview a reversible change to learner visibility.",
+    "closest": "GuidanceTable, Table, Button, Input, NativeSelect and Radix dialog",
+    "gap": "The live catalogue includes separate dependency checks and a preview of direction counts across pages.",
+    "consumer": "Dream careers admin on web. Flutter reads the same published catalogue.",
+    "verification": "CareerConfidence selection, stale preview, dependency, permission and restoration tests."
+  },
   "src/components/admin/RequestRefinement.tsx#RequestRefinement": {
     "purpose": "Flag a saved Dream Career or Direction with requirements and send a revision back with feedback.",
     "closest": "Button, Textarea and the existing Radix Admin dialog",

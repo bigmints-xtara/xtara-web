@@ -203,7 +203,7 @@ it.each(['dream_careers', 'future_directions'] as const)('runs one-time publicat
 
 it('clears selected approvals when switching from strict to provisional publication', async () => {
   setup('dream_careers');
-  fireEvent.click(screen.getByText('Publish English guides'));
+  fireEvent.click(await screen.findByText('Publish English guides'));
   fireEvent.click(await select(2));
   fireEvent.click(screen.getByText('Publish provisional English'));
   expect(screen.queryByText('Publish selected')).toBeNull();

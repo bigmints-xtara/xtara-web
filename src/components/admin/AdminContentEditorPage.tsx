@@ -4,6 +4,7 @@ import type { CuratedCareerSource } from '@/types/curated-career';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ConfidenceScore, useConfidence, visibilityLabel } from './CareerConfidence';
 import { AlertDialog } from 'radix-ui';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, FileDiff, Eye, FilePenLine, GitBranch, Loader2, RotateCcw, Rocket, Send, ShieldCheck } from 'lucide-react';
@@ -146,6 +147,9 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
 
   const careerRecord = versionedCollection === 'dream_careers' || versionedCollection === 'future_directions';
   const activeVersion = versionHistory?.active || null;
+  const confidence = useConfidence(versionedCollection === 'dream_careers' && persistedId ? user?.uid : undefined,
+    JSON.stringify([persistedId, versionHistory?.live?.id, activeVersion?.lockVersion]));
+  const score = confidence.data?.rows.find(row => row.id === persistedId);
   const approvedCareer = versionedCollection === 'dream_careers' && activeVersion?.status === 'approved' ? activeVersion : null;
   const [publication, setPublication] = useState<{ version: CareerContentVersion; tasks: string[] | null }>();
   const [retryCheck, setRetryCheck] = useState(0);
@@ -473,11 +477,14 @@ const [versionAction, setVersionAction] = useState<string | null>(null);
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className={cn("text-xl font-semibold tracking-tight", careerRecord ? "[overflow-wrap:anywhere]" : "truncate")}>{title || `Untitled ${definition.config.entityName}`}</h1>
-              <Badge variant="secondary">{versionLabel(displayedStatus)}</Badge>
+              <Badge variant="secondary">{versionedCollection === 'dream_careers' && !displayedVersion && displayedStatus === 'published'
+                ? visibilityLabel(score, !!confidence.data || confidence.failed) : versionLabel(displayedStatus)}</Badge>
             </div>
             {!historical && <p className="mt-1 break-all text-sm text-muted-foreground/80">
               {guidance ? `Version ${displayedVersion?.revision ?? versionHistory?.live?.revision ?? guidance.version}`
                 : source ? source.organization : persistedId ? `Record ${persistedId}` : 'Create and save this record before previewing it.'}
+              {score && !historical && <> · {activeVersion && visibilityLabel(score, true, true)+' '}<ConfidenceScore row={score}/></>}
+              {confidence.failed && <Button variant="link" size="sm" onClick={confidence.retry}>Retry scores</Button>}
               {!careerRecord && displayedVersion ? ` · Revision ${displayedVersion.revision}` : ''}
               {unsaved && !historical ? ' · Unsaved changes' : ''}
               {savedAt && !unsaved ? ` · Saved ${savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
